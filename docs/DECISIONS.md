@@ -5,6 +5,9 @@ Newest first. A changed decision is not deleted: a new entry is added that repla
 
 | Date | Decision | Reason |
 |---|---|---|
+| 29 Nov 2026 | A CAD drawing has a name that need not be unique; older drawings stay without one until edited | Nihal: "each cad drawing need names but not neccessary to be unique"; "yes" to old ones showing their number |
+| 29 Nov 2026 | Older references stay blank for Physical piece / Concept only | Nihal: "let then as blank" |
+| 29 Nov 2026 | Primary accessories are sorted most used first, references least used first; the count is of different designs or samples | Nihal: "sorting should be ascending because we tend to use new references" |
 | 28 Nov 2026 | Process remarks are kept apart from the normal remarks of a sample, each tagged to departments and processes, and hold text, voice and pictures | Nihal: "its like we normal remarks but tagged to departments and processes", needed for production |
 | 28 Nov 2026 | The people who work on a sample write its process remarks; everyone who can see the sample reads them | Suggested to Nihal with the build; not yet confirmed by him |
 | 28 Nov 2026 | A voice note is at most 90 seconds everywhere, no limit for authority All; the recording stops by itself and is kept. Checked on the screen only | Nihal: "everywhere voice present the max length is 90s except all permission holder" |

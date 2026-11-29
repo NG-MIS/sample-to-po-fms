@@ -13,7 +13,7 @@ import { PageHead } from '../components/Layout.jsx'
 import { useAuth } from '../lib/auth.jsx'
 import { nameMap, useLoad } from '../lib/data.js'
 import { cleanTagName, formatDate, formatDateTime, friendlyError, todayLocal } from '../lib/format.js'
-import { uploadFile } from '../lib/images.js'
+import { copyStoredImage, uploadFile } from '../lib/images.js'
 import { nextSampleNo } from '../lib/numbering.js'
 import { remarksSummary } from '../lib/remarks.js'
 import {
@@ -675,8 +675,27 @@ function SampleForm({ sample, lists, onClose, onSaved }) {
     )
   }
 
+  // References with the number of samples each is used on; the least used first, since
+  // new references are the ones mostly picked.
+  const referenceUse = (id) => lists.samples.filter((item) => (item.reference_ids ?? []).includes(id)).length
   const referenceOptions = manyOptions(lists.references, sample.reference_ids)
+    .map((option) => ({ ...option, used: referenceUse(option.value) }))
+    .map((option) => ({ ...option, label: `${option.label} (${option.used})` }))
+    .sort((a, b) => a.used - b.used || a.label.localeCompare(b.label))
   const chosenReferences = sampleReferences(form, lists)
+  // The picture of a chosen reference can be taken as the concept image, with no upload.
+  const referencePictures = chosenReferences.filter((reference) => reference.image_path)
+  const [copying, setCopying] = useState(null)
+  const takeReferencePicture = async (reference) => {
+    setCopying(reference.id)
+    setError('')
+    try {
+      setConceptFile(await copyStoredImage(BUCKET, reference.image_path))
+    } catch (failure) {
+      setError(friendlyError(failure))
+    }
+    setCopying(null)
+  }
 
   // Tags: the list from Masters, plus the ones typed here. A typed tag is
   // added to the list when the sample is saved.
@@ -925,6 +944,16 @@ function SampleForm({ sample, lists, onClose, onSaved }) {
                 set('concept_image_path')(null)
               }}
             />
+            {referencePictures.length > 0 && (
+              <div className="concept-from-reference" data-concept-from-reference>
+                <span className="hint">Or use the picture of a chosen reference:</span>
+                {referencePictures.map((reference) => (
+                  <button key={reference.id} type="button" className="btn btn--small" disabled={copying !== null} onClick={() => takeReferencePicture(reference)}>
+                    {copying === reference.id ? 'Taking…' : reference.name}
+                  </button>
+                ))}
+              </div>
+            )}
           </Field>
         </div>
         <div className="picture-box">

@@ -25,6 +25,15 @@ const ACCESSORY_VENDOR_CODE = { ...VENDOR_CODE }
 
 // Reference pictures live with the other sample pictures.
 const REFERENCE_PICTURE = { bucket: 'samples', folder: 'reference' }
+const REFERENCE_PIECE = {
+  key: 'piece_type',
+  label: 'Physical piece',
+  header: 'PHYSICAL PIECE',
+  options: [
+    { value: 'physical', label: 'Physical piece present', word: 'Physical' },
+    { value: 'concept', label: 'Concept only', word: 'Concept' },
+  ],
+}
 
 const MastersLayout = () => (
   <MastersPage>
@@ -87,6 +96,7 @@ export default function App() {
                 title="References"
                 singular="reference"
                 picture={REFERENCE_PICTURE}
+                choice={REFERENCE_PIECE}
               />
             }
           />

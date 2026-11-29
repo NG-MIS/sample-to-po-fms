@@ -163,6 +163,7 @@ export default function CadPage() {
     return cads.filter(({ cad, sample }) => {
       const text = [
         cad.cad_no,
+        cad.name ?? '',
         sample.sample_no,
         sample.design_no ?? '',
         sizeLabel(lookups.combination.get(cad.size_ratio_id)),
@@ -218,6 +219,7 @@ export default function CadPage() {
   const fabricColumns = useMemo(
     () => [
       { key: 'cad_no', header: 'CAD', value: (row) => row.cad.cad_no },
+      { key: 'cad_name', header: 'DRAWING NAME', value: (row) => row.cad.name ?? '' },
       ...sampleColumns(openSample, (row) => row.sample),
       { key: 'size', header: 'SIZE', value: (row) => sizeLabel(lookups.combination.get(row.cad.size_ratio_id)) },
       {
@@ -243,6 +245,7 @@ export default function CadPage() {
   const rowColumns = useMemo(
     () => [
       { key: 'cad_no', header: 'CAD', value: (row) => row.cad.cad_no },
+      { key: 'cad_name', header: 'DRAWING NAME', value: (row) => row.cad.name ?? '' },
       ...sampleColumns(openSample, (row) => row.sample),
       { key: 'size', header: 'SIZE', value: (row) => lookups.combination.get(row.cad.size_ratio_id)?.size ?? '' },
       { key: 'ratio', header: 'RATIO', value: (row) => lookups.combination.get(row.cad.size_ratio_id)?.ratio ?? '' },

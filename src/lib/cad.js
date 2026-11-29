@@ -33,6 +33,18 @@ export function namedOptions(items, usedIds, typedNames) {
   ].sort((a, b) => a.label.localeCompare(b.label))
 }
 
+// A drawing by its name, with its CAD number beside it. Older drawings have no name.
+export const cadTitle = (cad) => (cad.name ? `${cad.name} · ${cad.cad_no}` : cad.cad_no)
+
+// In how many different designs each accessory is on a primary accessory list: Map of id to count.
+export function accessoryUseCounts(samples) {
+  const counts = new Map()
+  for (const sample of samples) {
+    for (const id of new Set((sample.primaryLines ?? []).map((line) => line.accessory_id).filter(Boolean))) counts.set(id, (counts.get(id) ?? 0) + 1)
+  }
+  return counts
+}
+
 // The wording of the "add" row for a typed name, or null when it is already there.
 export function addLabelFor(items, typedNames) {
   return (typed) => {

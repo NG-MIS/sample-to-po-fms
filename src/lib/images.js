@@ -76,6 +76,15 @@ export async function uploadFile(bucket, file, folder) {
 
 export const uploadImage = uploadFile
 
+// A copy of a stored picture as a file, so it can be used again somewhere else.
+export async function copyStoredImage(bucket, path) {
+  const response = await fetch(await getImageUrl(bucket, path))
+  if (!response.ok) throw new Error('The picture could not be read. Try again.')
+  const blob = await response.blob()
+  const type = ALLOWED_TYPES.includes(blob.type) ? blob.type : 'image/jpeg'
+  return new File([blob], `reference.${EXTENSIONS[type]}`, { type })
+}
+
 // A temporary address for a file that has been chosen but not uploaded yet.
 export function useObjectUrl(file) {
   const [state, setState] = useState({ file: null, url: null })

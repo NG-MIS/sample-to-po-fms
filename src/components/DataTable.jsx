@@ -555,6 +555,18 @@ export default function DataTable({
   }
   // eslint-disable-next-line react-hooks/exhaustive-deps
   const display = useMemo(() => arrange(true), [visible, groupColumns, foldedGroups])
+  // Alternate row colours: every second row, counted afresh under each group heading.
+  const stripes = useMemo(() => {
+    let count = 0
+    return display.map((item) => {
+      if (item.type === 'group') {
+        count = 0
+        return false
+      }
+      count += 1
+      return count % 2 === 0
+    })
+  }, [display])
 
   const runExport = async (kind) => {
     const exportColumns = workColumns.filter((column) => column.header && typeof column.value === 'function')
@@ -839,7 +851,7 @@ export default function DataTable({
               </tr>
             </thead>
             <tbody>
-              {display.map((item) =>
+              {display.map((item, at) =>
                 item.type === 'group' ? (
                   <tr key={`group${item.id}`} className={`group-row group-row--${item.level + 1}`}>
                     <td colSpan={shownColumns.length}>
@@ -849,7 +861,7 @@ export default function DataTable({
                 ) : (
                   <tr
                     key={item.row[rowKey]}
-                    className={onRowClick ? 'row--click' : undefined}
+                    className={[onRowClick && 'row--click', stripes[at] && 'row--alt'].filter(Boolean).join(' ') || undefined}
                     onClick={rowClick(item.row)}
                   >
                     {shownColumns.map((column) => (

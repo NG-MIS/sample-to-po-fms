@@ -5,6 +5,7 @@ import PickList from '../components/PickList.jsx'
 import { Field } from '../components/Field.jsx'
 import {
   addLabelFor,
+  cadTitle,
   cadsOfEntry,
   checkPrimaryLines,
   colourText,
@@ -434,7 +435,7 @@ export function MaterialListDialog({ entry, sample, kind, data, canEdit, isAdmin
             {canEdit && !primaryDrawing && assignedCads.length > 1 ? (
               <PickList
                 id="material-drawing"
-                options={assignedCads.map((cad) => ({ value: cad.id, label: `${cad.cad_no} (${cad.rows.length} ${cad.rows.length === 1 ? 'row' : 'rows'})` }))}
+                options={assignedCads.map((cad) => ({ value: cad.id, label: `${cadTitle(cad)} (${cad.rows.length} ${cad.rows.length === 1 ? 'row' : 'rows'})` }))}
                 value={drawingId}
                 clearable={false}
                 disabled={drawingFixed}
@@ -442,7 +443,7 @@ export function MaterialListDialog({ entry, sample, kind, data, canEdit, isAdmin
                 placeholder="Choose the drawing…"
               />
             ) : (
-              <strong data-drawing-fixed>{drawing ? drawing.cad_no : 'Not chosen yet'}</strong>
+              <strong data-drawing-fixed>{drawing ? cadTitle(drawing) : 'Not chosen yet'}</strong>
             )}
             <span className="hint">
               {assignedCads.length === 1

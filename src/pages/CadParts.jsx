@@ -9,9 +9,11 @@ import {
   COLOUR_FOLLOWS,
   FABRIC_TYPE_LABEL,
   colourText,
+  accessoryUseCounts,
   addLabelFor,
   byProductPerGarment,
   byProductText,
+  cadTitle,
   formatByProduct,
   newByProduct,
   rowByProduct,
@@ -71,7 +73,10 @@ export function CadCard({ cad, sample, data, lookups, canCad, canFabric, onEdit,
   return (
     <section className="cad-card" data-cad={cad.cad_no} aria-label={`CAD ${cad.cad_no}`}>
       <div className="cad-card-head">
-        <h3 className="cad-no">{cad.cad_no}</h3>
+        <h3 className="cad-no">
+          {cad.name && <span className="cad-name" data-cad-name>{cad.name}</span>}
+          <span className={cad.name ? 'cad-no-small' : undefined}>{cad.cad_no}</span>
+        </h3>
         <span className="tag-list">
           {assigned.length === 0 && <span className="badge badge--pending">No wishlist item of this size yet</span>}
           {assigned.map((entry) => (
@@ -136,7 +141,7 @@ export function CadCard({ cad, sample, data, lookups, canCad, canFabric, onEdit,
               </tr>
             </tbody>
           </table>
-          <table className="cad-table">
+          <table className="cad-table cad-table--rows">
             <thead>
               <tr>
                 <th>PARTICULARS</th>
@@ -153,9 +158,9 @@ export function CadCard({ cad, sample, data, lookups, canCad, canFabric, onEdit,
               </tr>
             </thead>
             <tbody>
-              {cad.rows.map((row) => (
+              {cad.rows.map((row, at) => (
                 <Fragment key={row.id}>
-                <tr>
+                <tr className={at % 2 ? 'row--alt' : undefined}>
                   <td>{lookups.particular.get(row.particular_id)}</td>
                   <td>{FABRIC_TYPE_LABEL[row.fabric_type]}</td>
                   <td>{formatNumber(row.msrmnt)}</td>
@@ -169,7 +174,7 @@ export function CadCard({ cad, sample, data, lookups, canCad, canFabric, onEdit,
                   <td>{formatRate(row.rate)}</td>
                 </tr>
                 {(row.by_products ?? []).length > 0 && (
-                  <tr className="cad-by-row" data-cad-by>
+                  <tr className={`cad-by-row ${at % 2 ? 'row--alt' : ''}`} data-cad-by>
                     <td colSpan={11}>
                       <span className="cad-by-text">
                         <strong>By-product:</strong> {row.by_products.map(byProductText).join('; ')}. Extra cloth: {formatByProduct(rowByProduct(row))} mtr per garment.
@@ -198,7 +203,7 @@ function CadRowsEditor({ rows, onChange, particulars, typedNames, idPrefix, comp
 
   return (
     <div className="cad-edit">
-      <table className="cad-table cad-table--edit">
+      <table className="cad-table cad-table--edit cad-table--rows">
         <thead>
           <tr>
             <th>PARTICULARS *</th>
@@ -215,7 +220,7 @@ function CadRowsEditor({ rows, onChange, particulars, typedNames, idPrefix, comp
         <tbody>
           {rows.map((row, index) => (
             <Fragment key={row.key}>
-            <tr data-cad-row={index + 1}>
+            <tr data-cad-row={index + 1} className={index % 2 ? 'row--alt' : undefined}>
               <td data-label="Particulars">
                 <PickList
                   id={`${idPrefix}-${row.key}-particular`}
@@ -291,7 +296,7 @@ function CadRowsEditor({ rows, onChange, particulars, typedNames, idPrefix, comp
               </td>
             </tr>
             {row.by_products.length > 0 && (
-              <tr className="cad-by-row" data-cad-by={index + 1}>
+              <tr className={`cad-by-row ${index % 2 ? 'row--alt' : ''}`} data-cad-by={index + 1}>
                 <td colSpan={9}>
                   <div className="cad-by">
                     <strong>By-product consumption</strong>
@@ -341,7 +346,7 @@ function CadRowsEditor({ rows, onChange, particulars, typedNames, idPrefix, comp
 let tableCounter = 0
 // A new table starts with 5 empty rows; the ones left empty are dropped when it is saved.
 const blankRows = () => Array.from({ length: 5 }, newCadRow)
-const newTable = (changes = {}) => ({ key: `table-${++tableCounter}`, id: null, size: null, size_ratio_id: null, rows: blankRows(), ...changes })
+const newTable = (changes = {}) => ({ key: `table-${++tableCounter}`, id: null, name: '', size: null, size_ratio_id: null, rows: blankRows(), ...changes })
 
 // ---------- New CAD (one or several tables at once), or edit one CAD ----------
 //   cad    - the CAD being edited, or null for new
@@ -365,7 +370,7 @@ export function CadForm({ cad, start, data, onClose, onSaved, onPrimary }) {
 
   const initial = useMemo(() => {
     if (cad) {
-      return [newTable({ id: cad.id, size: combinationOf(cad.size_ratio_id)?.size ?? null, size_ratio_id: cad.size_ratio_id, rows: toCadRows(cad) })]
+      return [newTable({ id: cad.id, name: cad.name ?? '', size: combinationOf(cad.size_ratio_id)?.size ?? null, size_ratio_id: cad.size_ratio_id, rows: toCadRows(cad) })]
     }
     const from = start?.copyFrom
     const sizeRatioId = from?.size_ratio_id ?? start?.sizeRatioId ?? null
@@ -394,7 +399,7 @@ export function CadForm({ cad, start, data, onClose, onSaved, onPrimary }) {
       }),
     )
   const typedNames = [...new Set(tables.flatMap((table) => table.rows.map((row) => row.new_particular)).filter(Boolean))]
-  const snapshot = (list) => JSON.stringify(list.map((table) => [table.size_ratio_id, cadRowPayload(table.rows)]))
+  const snapshot = (list) => JSON.stringify(list.map((table) => [table.name.trim(), table.size_ratio_id, cadRowPayload(table.rows)]))
   // Components belong to a sample, so another sample starts with none picked.
   const changeSample = (id) => {
     setSampleId(id)
@@ -410,6 +415,7 @@ export function CadForm({ cad, start, data, onClose, onSaved, onPrimary }) {
     if (!sampleId) return setError('Choose the sample.')
     for (const [index, table] of tables.entries()) {
       const name = tables.length > 1 ? `CAD ${index + 1}: ` : ''
+      if (!table.name.trim()) return setError(`${name}Give the drawing a name.`)
       if (!table.size_ratio_id) return setError(`${name}Choose the size, and the ratio when the size has ratios.`)
       const problem = checkCadRows(table.rows, sampleComponentIds)
       if (problem) return setError(name + problem)
@@ -427,6 +433,7 @@ export function CadForm({ cad, start, data, onClose, onSaved, onPrimary }) {
           p_sample_id: sampleId,
           p_size_ratio_id: table.size_ratio_id,
           p_rows: cadRowPayload(table.rows, sampleComponentIds),
+          p_name: table.name.trim().replace(/\s+/g, ' '),
         })
         numbers.push(number)
         done.push(table.key)
@@ -505,6 +512,18 @@ export function CadForm({ cad, start, data, onClose, onSaved, onPrimary }) {
               </legend>
               <div className="cad-form-top">
                 <div className="field">
+                  <label className="field-label" htmlFor={`cad-${table.key}-name`}>
+                    Drawing name<span className="field-required"> *</span>
+                  </label>
+                  <input
+                    id={`cad-${table.key}-name`}
+                    className="input"
+                    maxLength={80}
+                    value={table.name}
+                    onChange={(event) => setTable(table.key, { name: event.target.value })}
+                  />
+                </div>
+                <div className="field">
                   <label className="field-label" htmlFor={`cad-${table.key}-size`}>
                     Size<span className="field-required"> *</span>
                   </label>
@@ -540,7 +559,7 @@ export function CadForm({ cad, start, data, onClose, onSaved, onPrimary }) {
                       id={`cad-${table.key}-copy`}
                       options={others.map((item) => ({
                         value: item.id,
-                        label: `${item.cad_no} (${sizeLabel(combinationOf(item.size_ratio_id))})`,
+                        label: `${cadTitle(item)} (${sizeLabel(combinationOf(item.size_ratio_id))})`,
                       }))}
                       value={null}
                       onChange={(id) => {
@@ -827,6 +846,53 @@ export function AccessoryLineEditor({ line, index, sizes, canEdit, accessoryOpti
                   </button>
                 )}
               </div>
+      <div className="primary-colour" data-primary-colour>
+        <Tick
+          id={`primary-${line.key}-same-pcs`}
+          label="Same pcs per size group"
+          checked={line.same_pcs}
+          disabled={!canEdit}
+          onChange={(value) => onChange({ same_pcs: value, groups: value ? line.groups.map((group) => ({ ...group, pcs: line.groups[0].pcs })) : line.groups })}
+        />
+        <Tick
+          id={`primary-${line.key}-colour-specific`}
+          label="Colour specific"
+          checked={line.colour_specific}
+          disabled={!canEdit}
+          onChange={(value) => onChange({ colour_specific: value, colour_follows: value ? line.colour_follows : null, colour: value ? '' : line.colour })}
+        />
+        {line.colour_specific ? (
+          <div className="fabric-cell">
+            <label className="field-label" htmlFor={`primary-${line.key}-follows`}>
+              Colour follows<span className="field-required"> *</span>
+            </label>
+            <PickList
+              id={`primary-${line.key}-follows`}
+              options={COLOUR_FOLLOWS}
+              value={line.colour_follows}
+              clearable={false}
+              disabled={!canEdit}
+              onChange={(value) => onChange({ colour_follows: value })}
+            />
+          </div>
+        ) : (
+          <div className="fabric-cell">
+            <label className="field-label" htmlFor={`primary-${line.key}-colour`}>
+              Colour it comes in
+            </label>
+            <PickList
+              id={`primary-${line.key}-colour`}
+              options={colourOptions}
+              value={line.colour || null}
+              disabled={!canEdit}
+              onChange={(value) => onChange({ colour: value ?? '' })}
+              onCreate={(typed) => onChange({ colour: cleanName(typed) })}
+              createLabel={addColourLabel}
+              placeholder="Optional"
+            />
+          </div>
+        )}
+      </div>
               {line.groups.map((group, groupIndex) => {
                 const firstFree = covered.slice(0, groupIndex).reduce((sum, list) => sum + list.length, 0)
                 return (
@@ -888,53 +954,6 @@ export function AccessoryLineEditor({ line, index, sizes, canEdit, accessoryOpti
                   </div>
                 )
               })}
-      <div className="primary-colour" data-primary-colour>
-        <Tick
-          id={`primary-${line.key}-same-pcs`}
-          label="Same pcs per size group"
-          checked={line.same_pcs}
-          disabled={!canEdit}
-          onChange={(value) => onChange({ same_pcs: value, groups: value ? line.groups.map((group) => ({ ...group, pcs: line.groups[0].pcs })) : line.groups })}
-        />
-        <Tick
-          id={`primary-${line.key}-colour-specific`}
-          label="Colour specific"
-          checked={line.colour_specific}
-          disabled={!canEdit}
-          onChange={(value) => onChange({ colour_specific: value, colour_follows: value ? line.colour_follows : null, colour: value ? '' : line.colour })}
-        />
-        {line.colour_specific ? (
-          <div className="fabric-cell">
-            <label className="field-label" htmlFor={`primary-${line.key}-follows`}>
-              Colour follows<span className="field-required"> *</span>
-            </label>
-            <PickList
-              id={`primary-${line.key}-follows`}
-              options={COLOUR_FOLLOWS}
-              value={line.colour_follows}
-              clearable={false}
-              disabled={!canEdit}
-              onChange={(value) => onChange({ colour_follows: value })}
-            />
-          </div>
-        ) : (
-          <div className="fabric-cell">
-            <label className="field-label" htmlFor={`primary-${line.key}-colour`}>
-              Colour it comes in
-            </label>
-            <PickList
-              id={`primary-${line.key}-colour`}
-              options={colourOptions}
-              value={line.colour || null}
-              disabled={!canEdit}
-              onChange={(value) => onChange({ colour: value ?? '' })}
-              onCreate={(typed) => onChange({ colour: cleanName(typed) })}
-              createLabel={addColourLabel}
-              placeholder="Optional"
-            />
-          </div>
-        )}
-      </div>
       {children}
     </div>
   )
@@ -961,7 +980,12 @@ export function PrimaryAccessoryDialog({ sample, sizeRatioId, data, canEdit, onC
   // (a new one can be typed). Step 2: one table per ticked accessory, all open at once.
   const typedNames = [...new Set(lines.map((line) => line.new_accessory).filter(Boolean))]
   const masterList = data.accessories.filter((item) => item.is_primary)
+  // Each accessory with the number of designs it is used on, the most used first.
+  const useCounts = useMemo(() => accessoryUseCounts(data.samples), [data.samples])
   const accessoryOptions = namedOptions(masterList, lines.map((line) => line.accessory_id).filter(Boolean), typedNames)
+    .map((option) => (isTypedValue(option.value) ? { ...option, used: -1 } : { ...option, used: useCounts.get(option.value) ?? 0, label: `${option.label} (${useCounts.get(option.value) ?? 0})` }))
+    .sort((a, b) => b.used - a.used || a.label.localeCompare(b.label))
+  const chips = accessoryOptions.filter((option) => option.used >= 0)
   const addLabel = addLabelFor(masterList, typedNames)
   const nameOf = (line) => (line.accessory_id ? (data.accessories.find((item) => item.id === line.accessory_id)?.name ?? '') : line.new_accessory)
   const valueOf = (line) => pickValue(line.accessory_id, line.new_accessory)
@@ -1090,6 +1114,27 @@ export function PrimaryAccessoryDialog({ sample, sizeRatioId, data, canEdit, onC
               Not required
             </button>
             <span className="hint">For a design with no primary accessory. The list then shows "Not required" instead of pending.</span>
+          </div>
+        )}
+        {canEdit && chips.length > 0 && (
+          <div className="primary-chips" data-primary-chips>
+            <span className="field-label">Most used first. Click to add or take away.</span>
+            <div className="primary-chip-list">
+              {chips.map((option) => {
+                const on = pickedValues.includes(option.value)
+                return (
+                  <button
+                    key={option.value}
+                    type="button"
+                    className={`chip-button ${on ? 'chip-button--on' : ''}`}
+                    aria-pressed={on}
+                    onClick={() => setPicked(on ? pickedValues.filter((value) => value !== option.value) : [...pickedValues, option.value])}
+                  >
+                    {option.label}
+                  </button>
+                )
+              })}
+            </div>
           </div>
         )}
         {canEdit && (

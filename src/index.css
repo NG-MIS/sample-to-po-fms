@@ -1948,17 +1948,31 @@ button.side-group-title:hover {
 }
 .cad-card {
   background: var(--surface);
-  border: 1px solid var(--border);
+  border: 1px solid var(--border-strong);
+  border-left: 5px solid var(--accent);
   border-radius: var(--radius);
-  padding: 14px;
-  margin-bottom: 16px;
+  padding: 0 14px 14px;
+  margin-bottom: 26px;
+  box-shadow: var(--shadow-soft);
+  overflow: hidden;
 }
 .cad-card-head {
   display: flex;
   align-items: center;
   gap: 12px;
   flex-wrap: wrap;
-  margin-bottom: 12px;
+  margin: 0 -14px 12px;
+  padding: 10px 14px;
+  background: var(--primary-soft);
+  border-bottom: 1px solid var(--border-strong);
+}
+.cad-name {
+  margin-right: 8px;
+}
+.cad-no-small {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--text-muted);
 }
 .cad-card-head .row-actions {
   margin-left: auto;
@@ -2024,10 +2038,11 @@ button.side-group-title:hover {
   max-width: 420px;
 }
 .cad-form-table {
-  border: 1px solid var(--border);
+  border: 1px solid var(--border-strong);
+  border-left: 5px solid var(--accent);
   border-radius: var(--radius);
   padding: 12px;
-  margin: 0 0 14px;
+  margin: 0 0 22px;
   min-width: 0;
 }
 .cad-form-table legend {
@@ -2695,9 +2710,9 @@ td.material-actions .btn + .btn {
   flex-wrap: wrap;
   align-items: end;
   gap: 10px 18px;
-  padding-top: 8px;
-  margin-top: 4px;
-  border-top: 1px dashed var(--border-strong);
+  padding-bottom: 10px;
+  margin: 4px 0 10px;
+  border-bottom: 1px dashed var(--border-strong);
 }
 .primary-colour .fabric-cell {
   flex: 0 1 220px;
@@ -2800,4 +2815,54 @@ td.material-actions .btn + .btn {
   font-size: 12.5px;
   color: var(--text-muted);
   white-space: nowrap;
+}
+
+/* ---------- Alternate row colours on every table, like a sheet ---------- */
+.table tbody tr.row--alt td {
+  background: rgba(15, 189, 133, 0.07);
+}
+.table tbody tr.row--alt:hover td,
+.table tbody tr:hover td {
+  background: rgba(15, 189, 133, 0.16);
+}
+.cad-table:not(.cad-table--rows) tbody tr:nth-child(even) > td,
+.cad-table--rows tbody tr.row--alt > td {
+  background: #eef8f3;
+}
+
+/* ---------- Primary accessories as chips, the most used first ---------- */
+.primary-chips {
+  display: grid;
+  gap: 6px;
+  margin-bottom: 12px;
+}
+.primary-chip-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.chip-button {
+  border: 1px solid var(--border-strong);
+  background: var(--surface);
+  color: var(--text);
+  border-radius: 999px;
+  padding: 4px 12px;
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+.chip-button:hover {
+  border-color: var(--accent);
+}
+.chip-button--on {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: #fff;
+}
+.concept-from-reference {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-top: 8px;
 }
