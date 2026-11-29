@@ -62,7 +62,7 @@ const formatRate = (value) => (value === null || value === undefined ? '' : Numb
 
 // ---------- One CAD, shown as a table like the CAD sheet ----------
 
-export function CadCard({ cad, sample, data, lookups, canCad, canFabric, onEdit, onCopy, onFabric, onPrimary }) {
+export function CadCard({ alt, cad, sample, data, lookups, canCad, canFabric, onEdit, onCopy, onFabric, onPrimary }) {
   const combination = lookups.combination.get(cad.size_ratio_id)
   const image = latestImage(sample)
   const primary = primaryLinesFor(sample, cad.size_ratio_id)
@@ -71,7 +71,7 @@ export function CadCard({ cad, sample, data, lookups, canCad, canFabric, onEdit,
   const usedIn = cadUsedIn(sample, cad)
 
   return (
-    <section className="cad-card" data-cad={cad.cad_no} aria-label={`CAD ${cad.cad_no}`}>
+    <section className={alt ? 'cad-card cad-card--alt' : 'cad-card'} data-cad={cad.cad_no} aria-label={`CAD ${cad.cad_no}`}>
       <div className="cad-card-head">
         <h3 className="cad-no">
           {cad.name && <span className="cad-name" data-cad-name>{cad.name}</span>}

@@ -76,6 +76,7 @@ Next to discuss: the CAD stage (CAD drawing and its approval).
 | 25 Nov 2026 | Design number assignment and the accessory list of a sample (31 database rule checks; 46 new screen checks, 475 pass in total) |
 | 25 Nov 2026 | Wishlist: Sizes and ratios master, entries at final approval or later, Wishlist screen (29 database rule checks; 43 new screen checks, 520 pass in total) |
 | 25 Nov 2026 | CAD drawings (table view, new, copy, assign to wishlist, fabric by sample people) and the primary accessory list with size groups (41 database rule checks; 69 new screen checks, 591 pass in total) |
+| 29 Nov 2026 | CAD drawings: whole drawings in alternate colours (1 new screen check, 1051 pass in total) |
 | 29 Nov 2026 | Alternate row colours everywhere, drawing names, physical piece or concept on references, concept image from a reference, primary accessory chips with counts, reference counts, accessory ticks on top (6 database rule checks; 25 new screen checks, 1050 pass in total) |
 | 28 Nov 2026 | Process remarks screen and section (remarks tagged to departments and processes, with text, voice and pictures); voice notes limited to 90 seconds except for authority All (12 database rule checks; 22 new screen checks, 1025 pass in total) |
 | 28 Nov 2026 | Not required for secondary fabric (from the drawing), primary accessory (CAD team) and secondary accessory (in place of a list) (8 database rule checks; 1003 screen checks pass in total) |

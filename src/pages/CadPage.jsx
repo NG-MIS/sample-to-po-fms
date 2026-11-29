@@ -349,9 +349,10 @@ export default function CadPage() {
           {!loading && shown.length === 0 && (
             <p className="table-empty cad-empty">{cads.length ? 'No CAD matches the search.' : 'No CAD has been made yet.'}</p>
           )}
-          {shown.map(({ cad, sample }) => (
+          {shown.map(({ cad, sample }, at) => (
             <CadCard
               key={cad.id}
+              alt={at % 2 === 1}
               cad={cad}
               sample={sample}
               data={data}
