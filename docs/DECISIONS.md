@@ -5,6 +5,11 @@ Newest first. A changed decision is not deleted: a new entry is added that repla
 
 | Date | Decision | Reason |
 |---|---|---|
+| 29 Nov 2026 | When a drawing changes after its fabric list was saved, the list shows "The drawing has changed" and a person presses Update from drawing; nothing is overwritten by itself | Nihal: "it show drawing has changed" |
+| 29 Nov 2026 | The wishlist quantity changed on a PO changes the wishlist item itself, for all its lists | Nihal: "yes, it should change" |
+| 29 Nov 2026 | All POs from lists use the short list style; the pieces a qty covers is shown as a short "≈ 466 pcs" | Nihal: "all pos", "just qty" |
+| 29 Nov 2026 | The WhatsApp message follows Nihal's PO slip; LOT NO is left out because the lot number is given at receiving; Paina is added after Fold | Told to Nihal while confirming; he did not object |
+| 29 Nov 2026 | For primary accessories the vendor is chosen on the PO, since the CAD list has no vendor | Needed for the PO to open in one go; not asked of Nihal |
 | 29 Nov 2026 | A CAD drawing has a name that need not be unique; older drawings stay without one until edited | Nihal: "each cad drawing need names but not neccessary to be unique"; "yes" to old ones showing their number |
 | 29 Nov 2026 | Older references stay blank for Physical piece / Concept only | Nihal: "let then as blank" |
 | 29 Nov 2026 | Primary accessories are sorted most used first, references least used first; the count is of different designs or samples | Nihal: "sorting should be ascending because we tend to use new references" |

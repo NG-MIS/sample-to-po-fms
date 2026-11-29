@@ -392,6 +392,19 @@ export function formatPrimaryQty(qtyType, group) {
   return `${text(group.pcs)} pcs × ${text(group.qty)} × ${text(group.breadth)} inch`
 }
 
+// One accessory of a primary accessory list in a few words, as on a shopping list:
+// "6 pcs", "2 pcs × 6 inch up to 24, 2 pcs × 10 inch above", then how it is coloured.
+export function primaryGist(line, sizes) {
+  if (primaryDetailsPending(line)) return 'details pending'
+  const covered = groupSizes(line.groups, sizes)
+  const qty =
+    line.groups.length === 1
+      ? formatPrimaryQty(line.qty_type, line.groups[0])
+      : line.groups.map((group, index) => `${formatPrimaryQty(line.qty_type, group)} (${sizeSpan(covered[index])})`).join(', ')
+  const colour = line.colour_specific ? (COLOUR_FOLLOWS_LABEL[line.colour_follows] ?? 'colour specific').toLowerCase() : line.colour
+  return colour ? `${qty}, ${colour}` : qty
+}
+
 // "22-24" for a group of sizes, or "22" for a single one.
 export const sizeSpan = (covered) =>
   covered.length === 0 ? '' : covered.length === 1 ? covered[0] : `${covered[0]}-${covered[covered.length - 1]}`

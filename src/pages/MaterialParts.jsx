@@ -1,5 +1,6 @@
-import { useMemo, useState } from 'react'
+import { Fragment, useMemo, useState } from 'react'
 import { digitsTyped, numberTyped } from '../lib/calc.js'
+import HoverCard from '../components/HoverCard.jsx'
 import Modal from '../components/Modal.jsx'
 import PickList from '../components/PickList.jsx'
 import { Field } from '../components/Field.jsx'
@@ -31,6 +32,7 @@ import {
   accessoryItemsPayload,
   accessoryRequiredText,
   cadRowsToBring,
+  drawingChanges,
   drawingOfItems,
   checkAccessoryRates,
   checkFabricItems,
@@ -49,6 +51,7 @@ import {
   newAccessoryItem,
   newFabricItem,
   orderableItems,
+  primaryLinesToBring,
   toAccessoryItems,
   toFabricItems,
   vendorOfItem,
@@ -64,6 +67,60 @@ const digitsOnly = digitsTyped
 export function ListStatusBadge({ entry, kind }) {
   const status = listStatus(entry, kind)
   return <span className={`badge badge--${LIST_STATUS_BADGE[status]}`}>{LIST_STATUS_LABEL[status]}</span>
+}
+
+// The status of a list with its details in a small box on hover, like a shopping
+// list: every material, how much of it is needed, and where it stands.
+export function ListStatusTip({ entry, kind, data }) {
+  const items = itemsOf(entry, kind)
+  const combination = data?.sizeRatios.find((row) => row.id === entry.size_ratio_id)
+  const tolerance = data?.purchaseSettings?.fabric_tolerance ?? 0
+  const standing = (item) => {
+    const state = itemState(item)
+    if (state === 'ordered') return item.orders.map((order) => `${order.po_no}${order.received ? ' received' : ''}`).join(', ')
+    return state === 'not_required' ? NOT_REQUIRED_LABEL[item.not_required] : 'to order'
+  }
+  const line = (item) => {
+    if (isFabricKind(kind)) {
+      const needed = fabricRequired(item, entry.qty, tolerance)
+      return [data.fabrics.find((row) => row.id === item.fabric_id)?.name ?? '', needed ? `${needed.order} mtr` : 'qty not worked out']
+    }
+    return [data.accessories.find((row) => row.id === item.accessory_id)?.name ?? '', combination ? accessoryRequiredText(item, combination, entry.qty) : '']
+  }
+  const status = listStatus(entry, kind)
+  const empty =
+    status === 'not_required'
+      ? 'This item does not need this list.'
+      : isConfirmed(entry, kind)
+        ? 'Confirmed with nothing to order.'
+        : 'Nothing is on this list yet.'
+  const content = data && (
+    <div data-list-tip={kind}>
+      <p className="gist-title">
+        {KIND_LABEL[kind]} of {entry.wishlist_no}: {LIST_STATUS_LABEL[status]}
+        {items.length > 0 && !isConfirmed(entry, kind) ? ' (draft)' : ''}
+      </p>
+      {items.length === 0 ? (
+        <p className="hint">{empty}</p>
+      ) : (
+        <ul className="gist-list">
+          {items.map((item) => {
+            const [name, needed] = line(item)
+            return (
+              <li key={item.id}>
+                <strong>{name}</strong>: {needed} <span className="gist-standing">({standing(item)})</span>
+              </li>
+            )
+          })}
+        </ul>
+      )}
+    </div>
+  )
+  return (
+    <HoverCard content={content} label={`${KIND_LABEL[kind]} of ${entry.wishlist_no}`}>
+      <ListStatusBadge entry={entry} kind={kind} />
+    </HoverCard>
+  )
 }
 
 // Where one material stands: its PO, or why it is not required.
@@ -230,22 +287,16 @@ export function MaterialListDialog({ entry, sample, kind, data, canEdit, isAdmin
   const cadRows = fabric ? cadRowsToBring(drawing ? [drawing] : [], levelOf(kind), lines) : null
   const cadRowById = new Map(assignedCads.flatMap((cad) => cad.rows.map((row) => [row.id, { ...row, cad_no: cad.cad_no }])))
   const particular = (id) => data.cadParticulars.find((row) => row.id === id)?.name ?? ''
+  // Rows that no longer say what their drawing says: the drawing was changed after the list was saved.
+  const changeNames = { fabric: (id) => fabricName(id), vendor: (id) => vendorCode(id) }
+  const changesOf = (line) => (fabric && line.cad_row_id && cadRowById.has(line.cad_row_id) ? drawingChanges(line, cadRowById.get(line.cad_row_id), changeNames) : [])
+  const takeChanges = (line) => setLine(line.key, Object.fromEntries(changesOf(line).map((change) => [change.field, change.value])))
+  const changedLines = fabric ? lines.filter((line) => changesOf(line).length > 0) : []
+  const changedOpen = changedLines.filter((line) => !locked(line))
   const primaryList = primaryLinesFor(sample, entry.size_ratio_id)
   // An accessory can be on the CAD list more than once: of each accessory, as many
   // lines are left to bring in as are not here yet.
-  const leftToBring = (list) => {
-    const here = new Map()
-    lines.forEach((item) => item.accessory_id && here.set(item.accessory_id, (here.get(item.accessory_id) ?? 0) + 1))
-    return list.filter((line) => {
-      const have = here.get(line.accessory_id) ?? 0
-      if (have > 0) here.set(line.accessory_id, have - 1)
-      return have === 0
-    })
-  }
-  const primaryToBring =
-    kind === 'primary_accessory'
-      ? leftToBring(primaryList.filter((line) => !primaryDetailsPending(line)))
-      : []
+  const primaryToBring = kind === 'primary_accessory' ? primaryLinesToBring(primaryList.filter((line) => !primaryDetailsPending(line)), lines).ready : []
   // accessories on the CAD list whose details are still to be filled there: they cannot be brought in yet
   const primaryWaiting =
     kind === 'primary_accessory'
@@ -456,6 +507,16 @@ export function MaterialListDialog({ entry, sample, kind, data, canEdit, isAdmin
             </span>
           </div>
         )}
+        {fabric && changedLines.length > 0 && (
+          <p className="alert alert--warn" role="status" data-drawing-changed>
+            The drawing has changed since this list was saved, on {changedLines.length} {changedLines.length === 1 ? 'row' : 'rows'}.{' '}
+            {canEdit && changedOpen.length > 0 && (
+              <button type="button" className="link link--strong" onClick={() => changedOpen.forEach(takeChanges)}>
+                Update all from drawing
+              </button>
+            )}
+          </p>
+        )}
         {canEdit && fabric && staleLines.length > 0 && (
           <p className="alert alert--error" role="alert" data-drawing-stale>
             {staleLines.length} {staleLines.length === 1 ? 'row is' : 'rows are'} from another drawing than {drawing.cad_no}.{' '}
@@ -542,8 +603,10 @@ export function MaterialListDialog({ entry, sample, kind, data, canEdit, isAdmin
                 const row = cadRowById.get(line.cad_row_id)
                 const needed = fabricRequired(line, entry.qty, tolerance)
                 const item = line.id ? savedById.get(line.id) : null
+                const changes = changesOf(line)
                 return (
-                  <tr key={line.key} data-material-item={index + 1}>
+                  <Fragment key={line.key}>
+                  <tr data-material-item={index + 1}>
                     <td data-label="Fabric name">
                       {fixed ? (
                         fabricName(line.fabric_id)
@@ -617,6 +680,28 @@ export function MaterialListDialog({ entry, sample, kind, data, canEdit, isAdmin
                       )}
                     </td>
                   </tr>
+                  {changes.length > 0 && (
+                    <tr className="material-changed" data-row-changed={index + 1}>
+                      <td colSpan={11}>
+                        <strong>{locked(line) ? 'The drawing was changed after this was ordered or marked not required' : 'The drawing has changed'}:</strong>{' '}
+                        {changes.map((change) => `${change.label} ${change.was || 'empty'} → ${change.now || 'empty'}`).join('; ')}.{' '}
+                        {canEdit && !locked(line) && (
+                          <button type="button" className="btn btn--small" onClick={() => takeChanges(line)}>
+                            Update from drawing
+                          </button>
+                        )}
+                      </td>
+                    </tr>
+                  )}
+                  {line.cad_row_id && !cadRowById.has(line.cad_row_id) && (
+                    <tr className="material-changed" data-row-gone={index + 1}>
+                      <td colSpan={11}>
+                        <strong>This row is no longer on a drawing of this item.</strong>
+                        {canEdit && !locked(line) ? ' Remove it if it is not needed any more.' : ''}
+                      </td>
+                    </tr>
+                  )}
+                  </Fragment>
                 )
               })}
             </tbody>

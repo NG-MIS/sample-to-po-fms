@@ -7,10 +7,27 @@ import { PageHead } from '../components/Layout.jsx'
 import { useAuth } from '../lib/auth.jsx'
 import { nameMap, useLoad } from '../lib/data.js'
 import { friendlyError } from '../lib/format.js'
-import { cadsOfEntry } from '../lib/cad.js'
-import { KINDS, KIND_LABEL, LIST_STATUS_LABEL, listOrdered, listProgress, listStatus } from '../lib/materials.js'
-import { BUCKET, canWorkOn, latestImage, loadSampleData } from '../lib/sampleData.js'
-import { ListStatusBadge, MaterialListDialog } from './MaterialParts.jsx'
+import PoMessageBox from '../components/PoMessageBox.jsx'
+import { cadsOfEntry, primaryLinesFor } from '../lib/cad.js'
+import {
+  KINDS,
+  KIND_LABEL,
+  LIST_STATUS_LABEL,
+  accessoryItemFromPrimaryLine,
+  accessoryItemsPayload,
+  isConfirmed,
+  itemsOf,
+  listDrawingChanged,
+  listOrdered,
+  listProgress,
+  listStatus,
+  orderableItems,
+  poLookups,
+  primaryLinesToBring,
+  toAccessoryItems,
+} from '../lib/materials.js'
+import { BUCKET, callSampleAction, canWorkOn, latestImage, loadSampleData } from '../lib/sampleData.js'
+import { ListStatusTip, MaterialListDialog } from './MaterialParts.jsx'
 import { PoForm } from './PoParts.jsx'
 import SampleDetail from './SampleDetail.jsx'
 
@@ -30,7 +47,12 @@ export default function MaterialsPage() {
   const { data, loading, error, reload } = useLoad(() => loadSampleData(profile))
   const [viewingId, setViewingId] = useState(null)
   const [opened, setOpened] = useState(null) // { entryId, kind } - the list on screen
-  const [raising, setRaising] = useState(null) // { family, vendorId } - the PO being raised from it
+  // The PO being raised from it: { family, vendorId } for one vendor of a list, or
+  // { family, listKind } with the vendor chosen on the PO. While a list is changed from
+  // the PO, the PO is put aside (paused) and what was typed is kept (carry).
+  const [raising, setRaising] = useState(null)
+  const [raisedNo, setRaisedNo] = useState(null) // the PO just raised, shown with its WhatsApp message
+  const [working, setWorking] = useState(null) // the wishlist item being made ready for a PO
   const [version, setVersion] = useState(0)
   const [notice, setNotice] = useState('')
   const [params, setParams] = useSearchParams()
@@ -71,8 +93,41 @@ export default function MaterialsPage() {
   const openSample = useCallback((sample) => setViewingId(sample.id), [])
   const openList = useCallback((entry, kind) => {
     setNotice('')
+    setRaising(null)
     setOpened({ entryId: entry.id, kind })
   }, [])
+
+  // Primary accessories go straight to the PO: the list set up with the CADs is taken
+  // in and confirmed by itself, and the PO opens with the vendor to choose.
+  const raisePrimaryAccessories = useCallback(
+    async (entry) => {
+      setNotice('')
+      const kind = 'primary_accessory'
+      const saved = itemsOf(entry, kind)
+      const combination = lookups.combination.get(entry.size_ratio_id)
+      const { ready } = primaryLinesToBring(primaryLinesFor(entry.sample, entry.size_ratio_id), saved)
+      const somethingToOrder = ready.length > 0 || orderableItems(entry, 'accessory').some((item) => item.kind === kind) || (!isConfirmed(entry, kind) && saved.length > 0)
+      if (!somethingToOrder) return openList(entry, kind)
+      setWorking(entry.id)
+      try {
+        if (ready.length > 0 || !isConfirmed(entry, kind)) {
+          await callSampleAction('save_material_list', {
+            p_wishlist_id: entry.id,
+            p_kind: kind,
+            p_items: accessoryItemsPayload([...toAccessoryItems(saved), ...ready.map((line) => accessoryItemFromPrimaryLine(line, combination.sizes))]),
+            p_confirm: true,
+          })
+          await reload()
+        }
+        setOpened({ entryId: entry.id, kind })
+        setRaising({ family: 'accessory', listKind: kind })
+      } catch (failure) {
+        setNotice(friendlyError(failure))
+      }
+      setWorking(null)
+    },
+    [lookups, openList, reload],
+  )
 
   const columns = useMemo(() => {
     const first = [
@@ -112,7 +167,12 @@ export default function MaterialsPage() {
       value: (row) => LIST_STATUS_LABEL[listStatus(row, kind.key)],
       render: (row) => (
         <button type="button" className="link material-status" aria-label={`${kind.label} list of ${row.wishlist_no}`} onClick={() => openList(row, kind.key)}>
-          <ListStatusBadge entry={row} kind={kind.key} />
+          <ListStatusTip entry={row} kind={kind.key} data={data} />
+          {listDrawingChanged(row, kind.key, cadsOfEntry(row.sample, row)) > 0 && (
+            <span className="badge badge--pending" data-drawing-changed-mark>
+              Drawing changed
+            </span>
+          )}
         </button>
       ),
     })
@@ -128,16 +188,28 @@ export default function MaterialsPage() {
         key: 'actions',
         header: '',
         align: 'right',
-        render: (row) => (
-          <button type="button" className="btn btn--small btn--primary" onClick={() => openList(row, tab)}>
-            Open list
-          </button>
-        ),
+        render: (row) =>
+          tab === 'primary_accessory' && canWorkOn(row.sample, data, profile) ? (
+            <span className="cell-buttons">
+              <button type="button" className="btn btn--small btn--primary" disabled={working !== null} onClick={() => raisePrimaryAccessories(row)}>
+                {working === row.id ? 'Opening…' : 'Raise PO'}
+              </button>
+              <button type="button" className="btn btn--small" onClick={() => openList(row, tab)}>
+                Open list
+              </button>
+            </span>
+          ) : (
+            <button type="button" className="btn btn--small btn--primary" onClick={() => openList(row, tab)}>
+              Open list
+            </button>
+          ),
       },
     ]
-  }, [tab, lookups, openSample, openList])
+  }, [tab, lookups, openSample, openList, data, profile, working, raisePrimaryAccessories])
 
   const openedEntry = opened && entries.find((entry) => entry.id === opened.entryId)
+  const raisedPo = raisedNo && data?.purchaseOrders.find((po) => po.po_no === raisedNo)
+  const listShown = openedEntry && (!raising || raising.paused)
 
   return (
     <>
@@ -174,7 +246,7 @@ export default function MaterialsPage() {
         emptyText={tab === 'all' ? 'Nothing is in the wishlist yet.' : 'Nothing is pending here.'}
         searchPlaceholder="Search wishlist items…"
       />
-      {openedEntry && !raising && (
+      {listShown && (
         <MaterialListDialog
           key={`${opened.entryId}-${opened.kind}-${version}`}
           entry={openedEntry}
@@ -183,7 +255,7 @@ export default function MaterialsPage() {
           data={data}
           canEdit={canWorkOn(openedEntry.sample, data, profile)}
           isAdmin={isAdmin}
-          onClose={() => setOpened(null)}
+          onClose={() => (raising?.paused ? setRaising({ ...raising, paused: false }) : setOpened(null))}
           onChanged={async (message) => {
             await reload()
             setNotice(message)
@@ -192,20 +264,34 @@ export default function MaterialsPage() {
           onRaise={setRaising}
         />
       )}
-      {openedEntry && raising && (
+      {openedEntry && raising && !raising.paused && (
         <PoForm
           entry={openedEntry}
           family={raising.family}
           vendorId={raising.vendorId}
+          listKind={raising.listKind}
+          carry={raising.carry}
           data={data}
-          onClose={() => setRaising(null)}
+          onEditList={(kind, carry) => {
+            setRaising({ ...raising, carry, paused: true })
+            setOpened({ entryId: openedEntry.id, kind })
+          }}
+          onClose={() => {
+            setRaising(null)
+            if (raising.listKind) setOpened(null)
+          }}
           onSaved={async (number) => {
             await reload()
+            if (raising.listKind) setOpened(null)
             setRaising(null)
             setNotice(`${number} raised.`)
+            setRaisedNo(number)
             setVersion((value) => value + 1)
           }}
         />
+      )}
+      {raisedPo && (
+        <PoMessageBox po={raisedPo} lookups={poLookups(data)} tolerance={data.purchaseSettings?.fabric_tolerance ?? 0} raised onClose={() => setRaisedNo(null)} />
       )}
       {viewing && <SampleDetail sample={viewing} data={data} onChanged={reload} onClose={() => setViewingId(null)} />}
     </>

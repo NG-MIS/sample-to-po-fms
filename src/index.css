@@ -2871,3 +2871,140 @@ td.material-actions .btn + .btn {
 .cad-card--alt .cad-card-head {
   background: #bfe6d3;
 }
+
+/* ---------- A small box of details shown on hover ---------- */
+.hover-anchor {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.hover-card {
+  position: fixed;
+  z-index: 700;
+  max-width: min(420px, calc(100vw - 16px));
+  padding: 10px 12px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius);
+  background: var(--surface);
+  box-shadow: var(--shadow);
+  font-size: 13px;
+  font-weight: 400;
+  text-align: left;
+  white-space: normal;
+  pointer-events: none;
+}
+.gist-title {
+  margin: 0 0 6px;
+  font-weight: 700;
+}
+.gist-list {
+  margin: 0;
+  padding-left: 18px;
+  display: grid;
+  gap: 3px;
+}
+.gist-standing {
+  color: var(--text-muted);
+}
+.tip-text {
+  border-bottom: 1px dotted var(--border-strong);
+}
+.cell-buttons {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  justify-content: center;
+}
+
+/* ---------- A PO from the lists: a short list, one row per material ---------- */
+.po-grocery {
+  width: 100%;
+  margin-bottom: 10px;
+}
+.po-grocery td {
+  vertical-align: top;
+}
+.po-grocery .input {
+  min-width: 64px;
+  max-width: 110px;
+}
+.po-grocery th,
+.po-grocery td {
+  padding-left: 6px;
+  padding-right: 6px;
+}
+.po-grocery .picklist {
+  min-width: 150px;
+}
+.po-grocery-name {
+  text-align: left;
+}
+.po-grocery .po-line-name {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+}
+.po-grocery-under {
+  display: block;
+  margin-top: 3px;
+  font-size: 12px;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+.po-grocery .po-line-colours .po-grocery-under {
+  white-space: normal;
+}
+.po-grocery-buttons .btn {
+  display: block;
+  width: 100%;
+}
+.po-grocery-buttons .btn + .btn {
+  margin-top: 4px;
+}
+.po-grocery-off > td {
+  opacity: 0.55;
+}
+.po-grocery-off > td:first-child,
+.po-grocery-off > td.po-grocery-buttons {
+  opacity: 1;
+}
+.material-changed > td {
+  background: #fff6e0 !important;
+  text-align: left;
+  font-size: 13px;
+}
+.alert--warn {
+  background: #fff6e0;
+  border: 1px solid #f0d28a;
+  color: #6b4e00;
+}
+.details--stacked {
+  display: grid;
+  gap: 8px;
+}
+
+/* ---------- The WhatsApp message of a PO ---------- */
+.po-message {
+  margin: 10px 0 0;
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: #f3faf6;
+  font-family: inherit;
+  font-size: 13.5px;
+  line-height: 1.5;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  max-height: 46vh;
+  overflow: auto;
+}
+.btn--whatsapp {
+  background: #1fa855;
+  border-color: #1fa855;
+  color: #fff;
+  text-decoration: none;
+}
+.btn--whatsapp:hover {
+  background: #178a45;
+}

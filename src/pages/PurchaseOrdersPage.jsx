@@ -8,6 +8,7 @@ import { useLoad } from '../lib/data.js'
 import { formatDate, formatDateTime, friendlyError } from '../lib/format.js'
 import { PO_KIND_LABEL, formatQty, poAmount, poLineName, poLookups, poVendor } from '../lib/materials.js'
 import { loadSampleData } from '../lib/sampleData.js'
+import PoMessageBox from '../components/PoMessageBox.jsx'
 import { PoForm, PoView } from './PoParts.jsx'
 import { PoStandingBadge, PoTrackDialog } from './ReceivingParts.jsx'
 import { PO_RECEIVE_LABEL, poReceiveStatus } from '../lib/receiving.js'
@@ -27,6 +28,8 @@ export default function PurchaseOrdersPage() {
   const [adding, setAdding] = useState(false)
   const [trackingId, setTrackingId] = useState(null)
   const [notice, setNotice] = useState('')
+  const [messageNo, setMessageNo] = useState(null) // the PO whose WhatsApp message is shown
+  const [raised, setRaised] = useState(false) // it was raised just now
   const [params, setParams] = useSearchParams()
 
   const orders = useMemo(() => data?.purchaseOrders ?? [], [data])
@@ -36,6 +39,7 @@ export default function PurchaseOrdersPage() {
   const canOpen = Boolean(data) && (data.access.manages || data.samples.some((sample) => sample.designer_id === profile.id))
   const viewing = orders.find((po) => po.id === viewingId)
   const editing = orders.find((po) => po.id === editingId)
+  const messagePo = messageNo && orders.find((po) => po.po_no === messageNo)
   const tracking = orders.find((po) => po.id === trackingId)
   const allowance = data?.purchaseSettings?.receive_allowance ?? 0
 
@@ -170,6 +174,7 @@ export default function PurchaseOrdersPage() {
       {viewing && !editing && !tracking && (
         <PoView
           onTrack={() => setTrackingId(viewing.id)}
+          onMessage={() => setMessageNo(viewing.po_no)}
           po={viewing}
           data={data}
           isAdmin={isAdmin}
@@ -207,6 +212,18 @@ export default function PurchaseOrdersPage() {
           }}
         />
       )}
+      {messagePo && (
+        <PoMessageBox
+          po={messagePo}
+          lookups={poLookups(data)}
+          tolerance={data.purchaseSettings?.fabric_tolerance ?? 0}
+          raised={raised}
+          onClose={() => {
+            setMessageNo(null)
+            setRaised(false)
+          }}
+        />
+      )}
       {adding && (
         <PoForm
           open
@@ -216,6 +233,8 @@ export default function PurchaseOrdersPage() {
             await reload()
             setAdding(false)
             setNotice(`${number} raised.`)
+            setRaised(true)
+            setMessageNo(number)
           }}
         />
       )}

@@ -70,7 +70,7 @@ export default function CadPage() {
   const [viewingId, setViewingId] = useState(null)
   const [form, setForm] = useState(null) // { cad } to edit, { start } for new
   const [fabricFor, setFabricFor] = useState(null) // { cadId, sampleId }
-  const [primary, setPrimary] = useState(null) // { sampleId, sizeRatioId }
+  const [primary, setPrimary] = useState(null) // { sampleId, sizeRatioId, readOnly }
   const [notice, setNotice] = useState('')
   const [accessoryView, setAccessoryView] = useState('all') // inside Accessory pending: 'all', 'none' or 'details'
   const [fabricView, setFabricView] = useState('all') // inside Fabric pending: 'all' or 'partial'
@@ -362,7 +362,7 @@ export default function CadPage() {
               onEdit={(item) => setForm({ cad: item })}
               onCopy={(item, itemSample) => setForm({ start: { sample: itemSample, copyFrom: item } })}
               onFabric={(item, itemSample) => setFabricFor({ cadId: item.id, sampleId: itemSample.id })}
-              onPrimary={(itemSample, sizeRatioId) => setPrimary({ sampleId: itemSample.id, sizeRatioId })}
+              onPrimary={(itemSample, sizeRatioId, readOnly) => setPrimary({ sampleId: itemSample.id, sizeRatioId, readOnly })}
             />
           ))}
         </>
@@ -487,7 +487,7 @@ export default function CadPage() {
           sample={primarySample}
           sizeRatioId={primary.sizeRatioId}
           data={data}
-          canEdit={canCad}
+          canEdit={canCad && !primary.readOnly}
           onClose={() => setPrimary(null)}
           onSaved={async () => {
             const count = primaryLinesFor(primarySample, primary.sizeRatioId).length

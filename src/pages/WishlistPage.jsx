@@ -8,8 +8,10 @@ import { useAuth } from '../lib/auth.jsx'
 import { nameMap, useLoad } from '../lib/data.js'
 import { formatDate, formatDateTime, friendlyError } from '../lib/format.js'
 import { BUCKET, isApproved, latestImage, loadSampleData } from '../lib/sampleData.js'
-import { PRIMARY_STATE_LABEL, cadsOfEntry, primaryLinesFor, primaryListState, primaryNoneFor } from '../lib/cad.js'
-import { KINDS, LIST_STATUS_BADGE, LIST_STATUS_LABEL, listStatus } from '../lib/materials.js'
+import HoverCard from '../components/HoverCard.jsx'
+import { PRIMARY_STATE_LABEL, cadTitle, cadsOfEntry, primaryGist, primaryLinesFor, primaryListState, primaryNoneFor, rowsMissingFabricDetails } from '../lib/cad.js'
+import { KINDS, LIST_STATUS_LABEL, listStatus } from '../lib/materials.js'
+import { ListStatusTip } from './MaterialParts.jsx'
 import { setsText, wishlistKind } from '../lib/wishlist.js'
 import SampleDetail from './SampleDetail.jsx'
 import { WishlistCorrectDialog, WishlistDialog } from './WishlistParts.jsx'
@@ -79,6 +81,7 @@ export default function WishlistPage() {
       productType: nameMap(data?.productTypes),
       collection: nameMap(data?.collections),
       combination: new Map((data?.sizeRatios ?? []).map((row) => [row.id, row])),
+      accessory: nameMap(data?.accessories),
     }),
     [data],
   )
@@ -129,7 +132,24 @@ export default function WishlistPage() {
         value: (row) => (cadsOfEntry(row.sample, row).length ? cadsOfEntry(row.sample, row).map((cad) => cad.cad_no) : 'Pending'),
         render: (row) => {
           const assigned = cadsOfEntry(row.sample, row)
-          return assigned.length ? assigned.map((cad) => cad.cad_no).join(', ') : <span className="badge badge--pending">Pending</span>
+          return assigned.length ? (
+            <HoverCard
+              label={`CAD drawings of ${row.wishlist_no}`}
+              content={
+                <ul className="gist-list" data-cad-tip>
+                  {assigned.map((cad) => (
+                    <li key={cad.id}>
+                      <strong>{cadTitle(cad)}</strong>: {cad.rows.length} {cad.rows.length === 1 ? 'row' : 'rows'}, {rowsMissingFabricDetails(cad).length === 0 ? 'fabric filled' : 'fabric pending'}
+                    </li>
+                  ))}
+                </ul>
+              }
+            >
+              <span className="tip-text">{assigned.map((cad) => cad.cad_no).join(', ')}</span>
+            </HoverCard>
+          ) : (
+            <span className="badge badge--pending">Pending</span>
+          )
         },
       },
       {
@@ -138,7 +158,26 @@ export default function WishlistPage() {
         value: (row) => PRIMARY_STATE_LABEL[primaryListState(primaryLinesFor(row.sample, row.size_ratio_id), primaryNoneFor(row.sample, row.size_ratio_id))],
         render: (row) => {
           const state = primaryListState(primaryLinesFor(row.sample, row.size_ratio_id), primaryNoneFor(row.sample, row.size_ratio_id))
-          return <span className={`badge badge--${['added', 'none'].includes(state) ? 'completed' : 'pending'}`}>{PRIMARY_STATE_LABEL[state]}</span>
+          const list = primaryLinesFor(row.sample, row.size_ratio_id)
+          const sizes = lookups.combination.get(row.size_ratio_id)?.sizes ?? []
+          return (
+            <HoverCard
+              label={`CAD accessory list of ${row.wishlist_no}`}
+              content={
+                list.length > 0 && (
+                  <ul className="gist-list" data-primary-gist>
+                    {list.map((line) => (
+                      <li key={line.id}>
+                        <strong>{lookups.accessory.get(line.accessory_id)}</strong>: {primaryGist(line, sizes)}
+                      </li>
+                    ))}
+                  </ul>
+                )
+              }
+            >
+              <span className={`badge badge--${['added', 'none'].includes(state) ? 'completed' : 'pending'}`}>{PRIMARY_STATE_LABEL[state]}</span>
+            </HoverCard>
+          )
         },
       },
       // where each of its four material lists stands: Pending, Updated or Ordered
@@ -146,10 +185,7 @@ export default function WishlistPage() {
         key: `list_${kind.key}`,
         header: kind.short,
         value: (row) => LIST_STATUS_LABEL[listStatus(row, kind.key)],
-        render: (row) => {
-          const status = listStatus(row, kind.key)
-          return <span className={`badge badge--${LIST_STATUS_BADGE[status]}`}>{LIST_STATUS_LABEL[status]}</span>
-        },
+        render: (row) => <ListStatusTip entry={row} kind={kind.key} data={data} />,
       })),
       ...contextColumns(lookups, (row) => row.sample),
       { key: 'added_by', header: 'ADDED BY', value: (row) => lookups.person.get(row.created_by) ?? '' },
@@ -174,7 +210,7 @@ export default function WishlistPage() {
           ]
         : []),
     ],
-    [lookups, openSample, isAdmin],
+    [lookups, openSample, isAdmin, data],
   )
 
   const newColumns = useMemo(

@@ -16,12 +16,20 @@ import SizeRatiosPage from './pages/SizeRatiosPage.jsx'
 import WishlistPage from './pages/WishlistPage.jsx'
 import PrimaryAccessoriesPage from './pages/PrimaryAccessoriesPage.jsx'
 import SimpleListPage from './pages/SimpleListPage.jsx'
+import { tidyWhatsapp } from './lib/poMessage.js'
 import UsersPage from './pages/UsersPage.jsx'
 
 // A fabric vendor is a name plus a code; the sample screens show the code.
 const VENDOR_CODE = { key: 'code', label: 'Vendor code', header: 'VENDOR CODE', hint: 'Shown on samples in place of the vendor name.' }
 
 const ACCESSORY_VENDOR_CODE = { ...VENDOR_CODE }
+const VENDOR_WHATSAPP = {
+  key: 'whatsapp',
+  label: 'WhatsApp number',
+  header: 'WHATSAPP NUMBER',
+  hint: 'Optional. A PO can then be sent to the vendor on WhatsApp directly.',
+  tidy: tidyWhatsapp,
+}
 
 // Reference pictures live with the other sample pictures.
 const REFERENCE_PICTURE = { bucket: 'samples', folder: 'reference' }
@@ -115,6 +123,7 @@ export default function App() {
                 nameLabel="Vendor name"
                 nameHeader="VENDOR NAME"
                 extra={VENDOR_CODE}
+                optional={VENDOR_WHATSAPP}
               />
             }
           />
@@ -140,6 +149,7 @@ export default function App() {
                 nameLabel="Vendor name"
                 nameHeader="VENDOR NAME"
                 extra={ACCESSORY_VENDOR_CODE}
+                optional={VENDOR_WHATSAPP}
               />
             }
           />

@@ -1,6 +1,7 @@
 import { Fragment, useMemo, useState } from 'react'
 import { digitsTyped, numberTyped } from '../lib/calc.js'
 import ClickableImage from '../components/ClickableImage.jsx'
+import HoverCard from '../components/HoverCard.jsx'
 import Modal from '../components/Modal.jsx'
 import PickList from '../components/PickList.jsx'
 import { Tick } from '../components/Field.jsx'
@@ -33,6 +34,7 @@ import {
   linesForOtherSize,
   newPrimaryLine,
   primaryDetailsPending,
+  primaryGist,
   primaryListState,
   primaryNoneFor,
   pickValue,
@@ -69,6 +71,7 @@ export function CadCard({ alt, cad, sample, data, lookups, canCad, canFabric, on
   const assigned = sample.wishlist.filter((entry) => cad.wishlist_ids.includes(entry.id))
   const missing = rowsMissingFabricDetails(cad).length
   const usedIn = cadUsedIn(sample, cad)
+  const accessoryNameOf = (id) => data.accessories.find((item) => item.id === id)?.name ?? ''
 
   return (
     <section className={alt ? 'cad-card cad-card--alt' : 'cad-card'} data-cad={cad.cad_no} aria-label={`CAD ${cad.cad_no}`}>
@@ -134,9 +137,35 @@ export function CadCard({ alt, cad, sample, data, lookups, canCad, canFabric, on
                 <td>{combination?.ratio ?? <span className="hint">Not applicable</span>}</td>
                 <td>{cad.rows.length}</td>
                 <td>
-                  <button type="button" className="btn btn--small" onClick={() => onPrimary(sample, cad.size_ratio_id)}>
-                    {primary.length ? `View (${primary.length})${primaryListState(primary) === 'details' ? ', details pending' : ''}` : primaryNoneFor(sample, cad.size_ratio_id) ? 'Not required' : canCad ? 'Assign' : 'Not added yet'}
-                  </button>
+                  {primary.length ? (
+                    <span className="cell-buttons">
+                      <HoverCard
+                        label={`Primary accessories of ${sample.sample_no}, ${sizeLabel(combination)}`}
+                        content={
+                          <ul className="gist-list" data-primary-gist>
+                            {primary.map((line) => (
+                              <li key={line.id}>
+                                <strong>{accessoryNameOf(line.accessory_id)}</strong>: {primaryGist(line, combination?.sizes ?? [])}
+                              </li>
+                            ))}
+                          </ul>
+                        }
+                      >
+                        <button type="button" className="btn btn--small" onClick={() => onPrimary(sample, cad.size_ratio_id, true)}>
+                          View ({primary.length}){primaryListState(primary) === 'details' ? ', details pending' : ''}
+                        </button>
+                      </HoverCard>
+                      {canCad && (
+                        <button type="button" className="btn btn--small" data-primary-edit onClick={() => onPrimary(sample, cad.size_ratio_id)}>
+                          Edit
+                        </button>
+                      )}
+                    </span>
+                  ) : (
+                    <button type="button" className="btn btn--small" onClick={() => onPrimary(sample, cad.size_ratio_id)}>
+                      {primaryNoneFor(sample, cad.size_ratio_id) ? 'Not required' : canCad ? 'Assign' : 'Not added yet'}
+                    </button>
+                  )}
                 </td>
               </tr>
             </tbody>

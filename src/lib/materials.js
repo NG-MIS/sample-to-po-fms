@@ -379,6 +379,9 @@ export const newPoLine = (changes = {}) => ({
   colourSpecific: null, // for a line from an accessory list: must it name colours
   colourNote: '', // how the accessory is coloured, said in words
   lengthMode: null, // for a Length accessory: 'pcs' or 'inch'
+  on: true, // ticked: the line goes on this PO
+  perPiece: null, // what one garment needs of this line, to say how many pieces a qty covers
+  rateOwn: false, // true once the rate was typed here
   ...changes,
 })
 
@@ -392,6 +395,8 @@ export function poLinesForFabricItem(item, entry, tolerance) {
       item_type: levelOf(item.kind),
       unit: 'mtr',
       qty_text: needed ? String(needed.order) : '',
+      needed: needed ? needed.order : null,
+      perPiece: needed && Number(entry.qty) ? needed.base / Number(entry.qty) : null,
       rate: text(item.rate),
       paina: text(item.paina),
       required: needed
@@ -437,9 +442,38 @@ export function poLinesForAccessoryItem(item, entry, combination, mode = 'pcs') 
     required: accessoryRequiredText(item, combination, entry.qty),
   }
   if (item.qty_type === 'length' && mode === 'inch') {
-    return [newPoLine({ ...shared, unit: 'inch', qty_text: formatQty(parts.reduce((sum, part) => sum + part.inches, 0)) })]
+    const inches = parts.reduce((sum, part) => sum + part.inches, 0)
+    return [newPoLine({ ...shared, unit: 'inch', qty_text: formatQty(inches), needed: inches, perPiece: inches / Number(entry.qty) })]
   }
-  return parts.map((part) => newPoLine({ ...shared, unit: 'pcs', dimension: part.dimension, qty_text: String(part.pieces) }))
+  return parts.map((part) =>
+    newPoLine({ ...shared, unit: 'pcs', dimension: part.dimension, qty_text: String(part.pieces), needed: part.pieces, perPiece: part.pieces / Number(entry.qty) }),
+  )
+}
+
+// How many garment pieces a quantity of a PO line covers: 700 mtr at 1.5 mtr a piece = 466.
+export const piecesCovered = (qty, perPiece) => (perPiece > 0 && qty > 0 ? Math.floor(qty / perPiece + 1e-9) : null)
+
+// The lines of a PO built again (the wishlist quantity or the list was changed),
+// keeping what was typed on the form: ticks, colours, promise days, folds, and the
+// qty and rate once they were typed by hand.
+export function mergePoLines(fresh, old) {
+  const sameLine = (a, b) => a.material_item_id === b.material_item_id && a.dimension === b.dimension && a.unit === b.unit
+  return fresh.map((line) => {
+    const before = old.find((other) => sameLine(other, line))
+    if (!before) return line
+    const kept = {
+      ...line,
+      key: before.key,
+      on: before.on,
+      promise_days: before.promise_days,
+      daysOwn: before.daysOwn,
+      folds: before.folds,
+      paina: before.paina,
+      rate: before.rateOwn ? before.rate : line.rate,
+      rateOwn: before.rateOwn,
+    }
+    return before.qtyOwn ? { ...kept, colours: before.colours, qty_text: before.qty_text, qtyOwn: true } : withColours(kept, before.colours)
+  })
 }
 
 // The lines of a saved PO, ready for the form.
@@ -499,6 +533,52 @@ export const poLinesPayload = (lines, kind) =>
     folds: kind === 'fabric' ? orNull(line.folds) : null,
     paina: kind === 'fabric' ? orNull(line.paina) : null,
   }))
+
+// The primary accessories set up with the CADs that are not on the material list
+// of a wishlist item yet. An accessory can be on the CAD list more than once: of
+// each, as many lines are left as are not on the material list.
+//   { ready, waiting }: lines that can be taken in, and lines whose details are still pending
+export function primaryLinesToBring(primaryList, present) {
+  const here = new Map()
+  present.forEach((item) => item.accessory_id && here.set(item.accessory_id, (here.get(item.accessory_id) ?? 0) + 1))
+  const pending = (line) => line.details_filled === false || line.groups.length === 0
+  const left = primaryList.filter((line) => {
+    const have = here.get(line.accessory_id) ?? 0
+    if (have > 0) here.set(line.accessory_id, have - 1)
+    return have === 0
+  })
+  return { ready: left.filter((line) => !pending(line)), waiting: left.filter(pending) }
+}
+
+// Where the drawing no longer says what a saved fabric item says. The drawing is
+// copied into the list when the list is saved, so a later change of the drawing
+// shows here until a person takes it over.
+//   [{ field, label, was, now }] - empty when nothing differs
+// A vendor or rate the drawing leaves empty is not a change: those may be filled in the list.
+export function drawingChanges(item, row, names) {
+  const fromRow = fabricItemFromCadRow(row)
+  const number = (value) => (String(value ?? '').trim() === '' ? '' : String(Number(value)))
+  const fields = [
+    ['fabric_id', 'Fabric', (id) => names.fabric(id), false],
+    ['msrmnt', 'Msrmnt', number, false],
+    ['pcs_in_layer', 'No. of pcs in layer', number, false],
+    ['paina', 'Paina', number, false],
+    ['by_product', 'By-product', number, false],
+    ['vendor_id', 'Vendor', (id) => names.vendor(id), true],
+    ['rate', 'Rate', number, true],
+  ]
+  return fields
+    .map(([field, label, show, optional]) => ({ field, label, was: show(item[field]), now: show(fromRow[field]), optional, value: fromRow[field] }))
+    .filter((change) => change.was !== change.now && !(change.optional && change.now === ''))
+}
+
+// How many saved rows of a fabric list no longer agree with the drawing they came from.
+export function listDrawingChanged(entry, kind, cads) {
+  if (!isFabricKind(kind)) return 0
+  const rows = new Map(cads.flatMap((cad) => cad.rows.map((row) => [row.id, row])))
+  const same = { fabric: (id) => id ?? '', vendor: (id) => id ?? '' }
+  return toFabricItems(itemsOf(entry, kind)).filter((line) => line.cad_row_id && rows.has(line.cad_row_id) && drawingChanges(line, rows.get(line.cad_row_id), same).length > 0).length
+}
 
 // The amount of a whole PO.
 export const poAmount = (po) => po.lines.reduce((sum, line) => sum + Number(line.amount), 0)

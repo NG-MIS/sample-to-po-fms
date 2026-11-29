@@ -27,6 +27,8 @@ const IMPORT_FIELDS = [
 //   hash     - optional: names are tags, shown with a # in front
 //   extra    - optional { key, label, header, hint }: a second required text
 //              that must also be different on every item, such as a code
+//   optional - optional { key, label, header, hint, tidy }: one more text that may be left
+//              empty. tidy(typed) gives { value } or { error }.
 //   choice   - optional { key, label, header, options: [{ value, label, word }] }: one
 //              required pick from a few fixed answers. `word` is how it is typed in an import.
 //   nameLabel, nameHeader - optional other wording for the name
@@ -37,6 +39,7 @@ export default function SimpleListPage({
   picture,
   hash = false,
   extra,
+  optional,
   choice,
   nameLabel = 'Name',
   nameHeader = 'NAME',
@@ -62,6 +65,11 @@ export default function SimpleListPage({
     const isActive = readYesNo(cells.ACTIVE, true)
     if (isActive === null) return { error: 'ACTIVE must be Yes or No.' }
     const picked = {}
+    if (optional) {
+      const tidied = optional.tidy(cells[optional.header] ?? '')
+      if (tidied.error) return { error: tidied.error }
+      picked[optional.key] = tidied.value
+    }
     if (choice) {
       const typed = (cells[choice.header] ?? '').trim().toLowerCase()
       const option = choice.options.find((item) => item.word.toLowerCase() === typed || item.label.toLowerCase() === typed)
@@ -93,6 +101,7 @@ export default function SimpleListPage({
       { key: 'sl_no', header: 'SL NO', value: (row) => row.sl_no, width: 90 },
       { key: 'name', header: nameHeader, value: (row) => (hash ? `#${row.name}` : row.name) },
       ...(extra ? [{ key: extra.key, header: extra.header, value: (row) => row[extra.key] ?? '' }] : []),
+      ...(optional ? [{ key: optional.key, header: optional.header, value: (row) => row[optional.key] ?? '' }] : []),
       ...(choice
         ? [{ key: choice.key, header: choice.header, value: (row) => choice.options.find((item) => item.value === row[choice.key])?.label ?? '' }]
         : []),
@@ -139,7 +148,7 @@ export default function SimpleListPage({
       })
     }
     return list
-  }, [people, isAdmin, picture, hash, extra, choice, nameHeader])
+  }, [people, isAdmin, picture, hash, extra, optional, choice, nameHeader])
 
   // The import template follows the list: its own heading for the name, the
   // extra text when there is one, and a note about pictures.
@@ -153,6 +162,7 @@ export default function SimpleListPage({
     return [
       nameField,
       ...(extra ? [{ header: extra.header, required: true, hint: `${extra.hint ?? ''} Each one can be used once.`.trim() }] : []),
+      ...(optional ? [{ header: optional.header, required: false, hint: optional.hint ?? '' }] : []),
       ...(choice ? [{ header: choice.header, required: true, hint: `${choice.options.map((item) => item.word).join(' or ')}.` }] : []),
     ]
   })
@@ -198,6 +208,7 @@ export default function SimpleListPage({
           picture={picture}
           hash={hash}
           extra={extra}
+          optional={optional}
           choice={choice}
           nameLabel={nameLabel}
           row={editing}
@@ -212,10 +223,11 @@ export default function SimpleListPage({
   )
 }
 
-function SimpleListForm({ table, singular, picture, hash, extra, choice, nameLabel, row, onClose, onSaved }) {
+function SimpleListForm({ table, singular, picture, hash, extra, optional, choice, nameLabel, row, onClose, onSaved }) {
   const isNew = !row.id
   const [name, setName] = useState(row.name ?? '')
   const [extraValue, setExtraValue] = useState((extra && row[extra.key]) ?? '')
+  const [optionalValue, setOptionalValue] = useState((optional && row[optional.key]) ?? '')
   const [picked, setPicked] = useState((choice && row[choice.key]) ?? null)
   const [imagePath, setImagePath] = useState(row.image_path ?? null)
   const [imageFile, setImageFile] = useState(null)
@@ -228,6 +240,7 @@ function SimpleListForm({ table, singular, picture, hash, extra, choice, nameLab
     extraValue !== ((extra && row[extra.key]) ?? '') ||
     isActive !== (row.is_active ?? true) ||
     picked !== ((choice && row[choice.key]) ?? null) ||
+    optionalValue !== ((optional && row[optional.key]) ?? '') ||
     imageFile !== null ||
     imagePath !== (row.image_path ?? null)
 
@@ -236,6 +249,8 @@ function SimpleListForm({ table, singular, picture, hash, extra, choice, nameLab
     const clean = hash ? cleanTagName(name) : name.trim()
     if (!clean) return setError(`${nameLabel} is required.`)
     if (extra && !extraValue.trim()) return setError(`${extra.label} is required.`)
+    const tidied = optional ? optional.tidy(optionalValue) : null
+    if (tidied?.error) return setError(tidied.error)
     if (choice && !picked) return setError(`Choose: ${choice.label.toLowerCase()}.`)
     if (picture && !imageFile && !imagePath) return setError('Add the picture.')
     setBusy(true)
@@ -244,6 +259,7 @@ function SimpleListForm({ table, singular, picture, hash, extra, choice, nameLab
       const values = { name: clean, is_active: isActive }
       if (extra) values[extra.key] = extraValue.trim()
       if (choice) values[choice.key] = picked
+      if (optional) values[optional.key] = tidied.value
       if (picture) values.image_path = imageFile ? await uploadFile(picture.bucket, imageFile, picture.folder) : imagePath
       const { error: failure } = isNew
         ? await supabase.from(table).insert(values)
@@ -292,6 +308,11 @@ function SimpleListForm({ table, singular, picture, hash, extra, choice, nameLab
               value={extraValue}
               onChange={(event) => setExtraValue(event.target.value)}
             />
+          </Field>
+        )}
+        {optional && (
+          <Field label={optional.label} htmlFor={`${formId}-${optional.key}`} hint={optional.hint}>
+            <input id={`${formId}-${optional.key}`} className="input" value={optionalValue} onChange={(event) => setOptionalValue(event.target.value)} />
           </Field>
         )}
         {choice && (

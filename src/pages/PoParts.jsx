@@ -3,13 +3,21 @@ import { digitsTyped, numberTyped } from '../lib/calc.js'
 import Modal from '../components/Modal.jsx'
 import PickList from '../components/PickList.jsx'
 import { Field } from '../components/Field.jsx'
-import { addLabelFor, cleanName, isTypedValue, namedOptions, pickValue, sizeLabel, typedName } from '../lib/cad.js'
+import { addLabelFor, cleanName, formatPrimaryQty, isTypedValue, namedOptions, pickValue, primaryLinesFor, sizeLabel, typedName } from '../lib/cad.js'
 import { formatDate, formatDateTime, friendlyError, todayLocal } from '../lib/format.js'
 import {
+  KIND_LABEL,
   LENGTH_MODES,
   PO_KINDS,
   PO_KIND_LABEL,
+  accessoryGroupsText,
+  accessoryItemsPayload,
   checkPoLines,
+  itemsOf,
+  mergePoLines,
+  piecesCovered,
+  primaryLinesToBring,
+  toAccessoryItems,
   formatMoney,
   formatQty,
   newPoLine,
@@ -29,46 +37,72 @@ import {
   vendorLabel,
   vendorOfItem,
 } from '../lib/materials.js'
+import { QTY_TYPE_LABEL } from '../lib/sampleAccessories.js'
 import { callSampleAction } from '../lib/sampleData.js'
 
 const numberOnly = numberTyped
 const digitsOnly = digitsTyped
 const TYPE_LABEL = { primary: 'Primary', secondary: 'Secondary' }
+const text = (value) => (value === null || value === undefined || String(value).trim() === '' ? '' : String(Number(value)))
 
 // ---------- Raising or changing a PO ----------
 // Three ways in:
 //   { entry, family, vendorId } - a PO from the material lists of a wishlist item
+//   { entry, family, listKind } - the same, for one list with the vendor chosen here
 //   { open: true }              - an open order: anything, for any vendor
 //   { po }                      - changing a raised PO (authority All)
-export function PoForm({ entry, family, vendorId, open = false, po, data, onClose, onSaved }) {
+// A PO from the lists is a short list, one row per material, like a shopping list:
+//   carry      - what was typed before the form was put aside to change a list
+//   onEditList - called with (kind, what was typed) to change the list of a row
+export function PoForm({ entry, family, vendorId, listKind, carry, onEditList, open = false, po, data, onClose, onSaved }) {
   const lookups = useMemo(() => poLookups(data), [data])
   const editing = Boolean(po)
   const isOpen = editing ? po.is_open : open
   const fromList = !isOpen
+  const grocery = fromList && !editing
+  const chooseVendor = grocery && !vendorId
   const linkedEntry = editing ? lookups.entry.get(po.wishlist_entry_id) : entry
   const tolerance = data.purchaseSettings?.fabric_tolerance ?? 0
 
   const [kind, setKind] = useState(editing ? po.kind : (family ?? 'fabric'))
-  const [vendor, setVendor] = useState(editing ? (po.fabric_vendor_id ?? po.accessory_vendor_id) : (vendorId ?? null))
+  // The materials this PO carries, when it comes from the lists.
+  const items = useMemo(
+    () =>
+      grocery
+        ? orderableItems(entry, family).filter((item) => (chooseVendor ? !listKind || item.kind === listKind : vendorOfItem(item) === vendorId))
+        : [],
+    [grocery, chooseVendor, entry, family, vendorId, listKind],
+  )
+  // With the vendor chosen here, it starts as the vendor the list already names, when it names one only.
+  const listVendors = [...new Set(items.map(vendorOfItem).filter(Boolean))]
+  const [vendor, setVendor] = useState(
+    editing ? (po.fabric_vendor_id ?? po.accessory_vendor_id) : (vendorId ?? carry?.vendor ?? (listVendors.length === 1 ? listVendors[0] : null)),
+  )
+  const [qty, setQty] = useState(carry?.qty ?? (entry ? String(entry.qty) : ''))
+  const [viewing, setViewing] = useState(null)
   const [wishlistId, setWishlistId] = useState(editing ? po.wishlist_entry_id : null)
   const [sampleId, setSampleId] = useState(editing ? po.sample_id : null)
-  const [orderDate, setOrderDate] = useState(editing ? po.order_date : todayLocal())
-  const [remarks, setRemarks] = useState(editing ? (po.remarks ?? '') : '')
+  const [orderDate, setOrderDate] = useState(editing ? po.order_date : (carry?.orderDate ?? todayLocal()))
+  const [remarks, setRemarks] = useState(editing ? (po.remarks ?? '') : (carry?.remarks ?? ''))
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
 
-  // The materials this PO carries, when it comes from the lists.
-  const items = useMemo(
-    () => (fromList && !editing ? orderableItems(entry, family).filter((item) => vendorOfItem(item) === vendorId) : []),
-    [fromList, editing, entry, family, vendorId],
-  )
   const combination = linkedEntry ? lookups.combination.get(linkedEntry.size_ratio_id) : null
+  // The lines the materials come to for a wishlist quantity. A Length accessory keeps
+  // the way it was being ordered (pieces or whole length).
+  const linesFor = (pieces, previous) => {
+    const forQty = { ...entry, qty: Number(pieces) > 0 ? Number(pieces) : entry.qty }
+    return items.flatMap((item) =>
+      family === 'fabric'
+        ? poLinesForFabricItem(item, forQty, tolerance)
+        : poLinesForAccessoryItem(item, forQty, combination, previous.find((line) => line.material_item_id === item.id)?.lengthMode ?? 'pcs'),
+    )
+  }
   const initial = useMemo(() => {
     if (editing) return toPoLines(po, lookups.item)
     if (!fromList) return [newPoLine({ unit: 'mtr' })]
-    return items.flatMap((item) =>
-      family === 'fabric' ? poLinesForFabricItem(item, entry, tolerance) : poLinesForAccessoryItem(item, entry, combination),
-    )
+    const fresh = linesFor(carry?.qty ?? entry.qty, carry?.lines ?? [])
+    return carry ? mergePoLines(fresh, carry.lines) : fresh
     // The form starts from what is given.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
@@ -126,18 +160,52 @@ export function PoForm({ entry, family, vendorId, open = false, po, data, onClos
   const amounts = lines.map((line, index) =>
     totals[index].total !== undefined && /^\d+(\.\d+)?$/.test(line.rate.trim()) ? totals[index].total * Number(line.rate) : null,
   )
-  const grandTotal = amounts.every((amount) => amount !== null) ? amounts.reduce((sum, amount) => sum + amount, 0) : null
+  const chosen = lines.filter((line) => line.on)
+  const chosenAmounts = amounts.filter((_, index) => lines[index].on)
+  const grandTotal = chosenAmounts.length && chosenAmounts.every((amount) => amount !== null) ? chosenAmounts.reduce((sum, amount) => sum + amount, 0) : null
+
+  // The wishlist quantity can be changed here: everything needed is worked out again.
+  const qtyChanged = grocery && String(entry.qty) !== qty.trim()
+  const changeQty = (value) => {
+    setQty(value)
+    if (Number(value) > 0) setLines((previous) => mergePoLines(linesFor(value, previous), previous))
+  }
+  // What was typed so far, to carry over while a list is changed.
+  const typedSoFar = () => ({ lines, qty, vendor, orderDate, remarks })
+  // Accessories of the CAD list that cannot be ordered yet: their details are pending there.
+  const waiting =
+    grocery && listKind === 'primary_accessory'
+      ? primaryLinesToBring(primaryLinesFor(entry.sample, entry.size_ratio_id), itemsOf(entry, 'primary_accessory')).waiting
+      : []
 
   const save = async (event) => {
     event.preventDefault()
     if (!vendor) return setError('Choose the vendor.')
     if (!orderDate) return setError('Enter the order date.')
     if (orderDate > todayLocal()) return setError('Order date cannot be in the future.')
-    const problem = checkPoLines(lines, kind, isOpen)
+    if (grocery && !/^\d{1,7}$/.test(qty.trim())) return setError('Wishlist qty must be a whole number.')
+    if (grocery && Number(qty) < 1) return setError('Wishlist qty must be 1 or more.')
+    if (grocery && chosen.length === 0) return setError('Tick at least one line to order.')
+    const problem = checkPoLines(grocery ? chosen : lines, kind, isOpen)
     if (problem) return setError(problem)
     setBusy(true)
     setError('')
     try {
+      if (qtyChanged) await callSampleAction('set_wishlist_qty', { p_id: entry.id, p_qty: Number(qty) })
+      if (chooseVendor) {
+        // the vendor and rate chosen here go on the list first: a PO is for the vendor its materials name
+        const picked = new Map(chosen.map((line) => [line.material_item_id, line.rate.trim()]))
+        for (const listOf of [...new Set(items.filter((item) => picked.has(item.id)).map((item) => item.kind))]) {
+          const saved = itemsOf(entry, listOf)
+          if (!saved.some((item) => picked.has(item.id) && (vendorOfItem(item) !== vendor || text(item.rate) !== text(picked.get(item.id))))) continue
+          await callSampleAction('save_material_list', {
+            p_wishlist_id: entry.id,
+            p_kind: listOf,
+            p_items: accessoryItemsPayload(toAccessoryItems(saved).map((line) => (picked.has(line.id) ? { ...line, vendor_id: vendor, rate: picked.get(line.id) } : line))),
+            p_confirm: true,
+          })
+        }
+      }
       const number = await callSampleAction('save_purchase_order', {
         p_id: po?.id ?? null,
         p_po: {
@@ -148,7 +216,7 @@ export function PoForm({ entry, family, vendorId, open = false, po, data, onClos
           vendor_id: vendor,
           order_date: orderDate,
           remarks,
-          lines: poLinesPayload(lines, kind),
+          lines: poLinesPayload(grocery ? chosen : lines, kind),
         },
       })
       await onSaved(number)
@@ -162,14 +230,16 @@ export function PoForm({ entry, family, vendorId, open = false, po, data, onClos
     ? `Change ${po.po_no}`
     : isOpen
       ? 'Open order'
-      : `${PO_KIND_LABEL[family]} PO: ${entry.wishlist_no}, ${vendors.find((row) => row.id === vendorId)?.code ?? ''}`
+      : chooseVendor
+        ? `${listKind ? KIND_LABEL[listKind] : PO_KIND_LABEL[family]} PO: ${entry.wishlist_no}`
+        : `${PO_KIND_LABEL[family]} PO: ${entry.wishlist_no}, ${vendors.find((row) => row.id === vendorId)?.code ?? ''}`
 
   return (
     <Modal
       title={title}
       onClose={onClose}
       dirty={dirty}
-      width={1080}
+      width={grocery ? 1240 : 1080}
       footer={(requestClose) => (
         <>
           <button type="button" className="btn" onClick={requestClose}>
@@ -224,15 +294,18 @@ export function PoForm({ entry, family, vendorId, open = false, po, data, onClos
             </>
           ) : (
             <dl className="details po-fixed">
-              <div>
-                <dt>Vendor</dt>
-                <dd>{vendorLabel(vendors.find((row) => row.id === vendor))}</dd>
-              </div>
+              {!chooseVendor && (
+                <div>
+                  <dt>Vendor</dt>
+                  <dd>{vendorLabel(vendors.find((row) => row.id === vendor))}</dd>
+                </div>
+              )}
               {linkedEntry && (
                 <div>
                   <dt>Wishlist item</dt>
                   <dd>
-                    {linkedEntry.wishlist_no}, {sizeLabel(combination)}, {linkedEntry.qty} pcs
+                    {linkedEntry.wishlist_no}, {sizeLabel(combination)}
+                    {grocery ? '' : `, ${linkedEntry.qty} pcs`}
                   </dd>
                 </div>
               )}
@@ -247,6 +320,16 @@ export function PoForm({ entry, family, vendorId, open = false, po, data, onClos
               )}
             </dl>
           )}
+          {chooseVendor && (
+            <Field label="Vendor" htmlFor="po-vendor" required>
+              <PickList id="po-vendor" options={vendorOptions} value={vendor} onChange={setVendor} />
+            </Field>
+          )}
+          {grocery && (
+            <Field label="Wishlist qty (pcs)" htmlFor="po-wishlist-qty" required hint={qtyChanged ? `Was ${entry.qty}. Saved on the wishlist item when the PO is raised.` : ''}>
+              <input id="po-wishlist-qty" className="input" data-no-calc inputMode="numeric" value={qty} onChange={(event) => changeQty(digitsOnly(event.target.value))} />
+            </Field>
+          )}
           <Field label="Order date" htmlFor="po-date" required>
             <input id="po-date" type="date" className="input" max={todayLocal()} value={orderDate} onChange={(event) => setOrderDate(event.target.value)} />
           </Field>
@@ -255,7 +338,197 @@ export function PoForm({ entry, family, vendorId, open = false, po, data, onClos
           </Field>
         </div>
 
-        {lines.map((line, index) => {
+        {grocery && (
+          <div className="table-scroll">
+            <table className="cad-table material-table po-grocery" data-po-grocery>
+              <thead>
+                <tr>
+                  <th aria-label="On this PO" />
+                  <th>{kind === 'fabric' ? 'FABRIC' : 'ACCESSORY'}</th>
+                  <th>NEEDED</th>
+                  <th>COLOURS</th>
+                  <th title="For one colour when there is more than one colour">QTY *</th>
+                  <th>TOTAL QTY</th>
+                  <th>RATE *</th>
+                  <th>AMOUNT</th>
+                  <th>PROMISE DAYS</th>
+                  {kind === 'fabric' && <th>FOLDS</th>}
+                  {kind === 'fabric' && <th>PAINA</th>}
+                  <th aria-label="Details" />
+                </tr>
+              </thead>
+              <tbody>
+                {lines.map((line, index) => {
+                  const noColours = line.colourSpecific === false
+                  const firstOfItem = lines.findIndex((other) => other.material_item_id === line.material_item_id) === index
+                  const total = totals[index]
+                  const item = lookups.item.get(line.material_item_id)
+                  const name = poLineName(line, lookups)
+                  const single = /^\d+(\.\d+)?$/.test(line.qty_text.trim()) ? Number(line.qty_text) : null
+                  const eachCovers = single !== null ? piecesCovered(single, line.perPiece) : null
+                  const allCovers = total.total !== undefined ? piecesCovered(total.total, line.perPiece) : null
+                  return (
+                    <tr key={line.key} data-po-line={index + 1} className={line.on ? undefined : 'po-grocery-off'}>
+                      <td data-label="On this PO">
+                        <input
+                          type="checkbox"
+                          aria-label={`Order ${name} on this PO`}
+                          checked={line.on}
+                          onChange={(event) => setLine(line.key, { on: event.target.checked })}
+                        />
+                      </td>
+                      <td data-label={kind === 'fabric' ? 'Fabric' : 'Accessory'} className="po-grocery-name">
+                        <span className="po-line-name">
+                        <strong>{name}</strong>
+                        {line.item_type && <span className="badge badge--maybe">{TYPE_LABEL[line.item_type]}</span>}
+                        {line.dimension && <span className="po-line-dimension">{line.dimension}</span>}
+                        {firstOfItem && line.lengthMode && (
+                          <span className="po-line-mode">
+                            <PickList
+                              id={`po-${line.key}-mode`}
+                              options={LENGTH_MODES}
+                              value={line.lengthMode}
+                              clearable={false}
+                              onChange={(value) => value !== line.lengthMode && setLengthMode(line.material_item_id, value)}
+                            />
+                          </span>
+                        )}
+                        </span>
+                      </td>
+                      <td data-label="Needed" data-needed title={line.required}>
+                        {line.needed !== null ? `${formatQty(line.needed)} ${line.unit}` : '—'}
+                      </td>
+                      <td data-label="Colours">
+                        {noColours ? (
+                          <span className="hint" data-colour-note={line.colourNote ? '' : undefined}>{line.colourNote ? `${line.colourNote}.` : 'No colour'}</span>
+                        ) : (
+                          <div className="po-line-colours">
+                            <PickList
+                              id={`po-${line.key}-colours`}
+                              multiple
+                              options={colourOptions}
+                              value={line.colours}
+                              onChange={(value) => setLine(line.key, withColours(line, value))}
+                              onCreate={(typed) => setLine(line.key, withColours(line, [...line.colours, cleanName(typed)]))}
+                              createLabel={addColourLabel}
+                            />
+                            <span className="po-grocery-under">
+                              <span data-colour-count>{line.colours.length}</span> {line.colours.length === 1 ? 'colour' : 'colours'}
+                            </span>
+                            {line.colourNote && (
+                              <span className="po-grocery-under" data-colour-note>
+                                {line.colourNote}.
+                              </span>
+                            )}
+                          </div>
+                        )}
+                      </td>
+                      <td data-label={line.colours.length > 1 ? 'Qty per colour' : 'Qty'}>
+                        <input
+                          id={`po-${line.key}-qty`}
+                          className="input"
+                          aria-label={`${line.colours.length > 1 ? 'Qty per colour' : 'Qty'} of ${name} (${line.unit})`}
+                          value={line.qty_text}
+                          onChange={(event) => setLine(line.key, { qty_text: event.target.value.replace(/[^\d.+\s]/g, '').replace(/(^|\+)(\s*)\./g, '$1$20.'), qtyOwn: true })}
+                        />
+                        <span className="po-grocery-under">
+                          {line.unit}
+                          {eachCovers !== null && <span data-covers> ≈ {eachCovers} pcs</span>}
+                        </span>
+                        {line.needed !== null && !line.qtyOwn && line.colours.length > 1 && (
+                          <span className="po-grocery-under" data-qty-split title="What is needed is divided equally between the colours, each share rounded up to the next 5. Type a qty to set it yourself.">
+                            {formatQty(line.needed)} ÷ {line.colours.length}
+                          </span>
+                        )}
+                        {line.qty_text.trim() !== '' && total.error && <span className="po-grocery-under error-text">{total.error}</span>}
+                      </td>
+                      <td data-label="Total qty">
+                        <span data-total-qty>{total.total !== undefined ? `${formatQty(total.total)} ${line.unit}` : '—'}</span>
+                        {allCovers !== null && (line.colours.length > 1 || single === null) && (
+                          <span className="po-grocery-under" data-covers-total>
+                            ≈ {allCovers} pcs
+                          </span>
+                        )}
+                      </td>
+                      <td data-label="Rate">
+                        <input
+                          id={`po-${line.key}-rate`}
+                          className="input"
+                          aria-label={`Rate of ${name}`}
+                          inputMode="decimal"
+                          value={line.rate}
+                          onChange={(event) => setLine(line.key, { rate: numberOnly(event.target.value), rateOwn: true })}
+                        />
+                      </td>
+                      <td data-label="Amount">
+                        <span data-amount>{amounts[index] !== null ? formatMoney(amounts[index]) : '—'}</span>
+                      </td>
+                      <td data-label="Promise days">
+                        <input
+                          id={`po-${line.key}-days`}
+                          className="input"
+                          aria-label={`Promise days of ${name}`}
+                          inputMode="numeric"
+                          value={line.promise_days}
+                          onChange={(event) => setDays(line.key, digitsOnly(event.target.value))}
+                        />
+                        <span className="po-grocery-under" data-promised>
+                          {formatDate(promisedDate(orderDate, line.promise_days)) || '—'}
+                        </span>
+                      </td>
+                      {kind === 'fabric' && (
+                        <td data-label="Folds">
+                          <input id={`po-${line.key}-folds`} className="input" aria-label={`Folds of ${name}`} value={line.folds} onChange={(event) => setLine(line.key, { folds: event.target.value })} />
+                        </td>
+                      )}
+                      {kind === 'fabric' && (
+                        <td data-label="Paina">
+                          <input
+                            id={`po-${line.key}-paina`}
+                            className="input"
+                            aria-label={`Paina of ${name}`}
+                            inputMode="decimal"
+                            value={line.paina}
+                            onChange={(event) => setLine(line.key, { paina: numberOnly(event.target.value) })}
+                          />
+                        </td>
+                      )}
+                      <td data-label="Details" className="po-grocery-buttons">
+                        <button type="button" className="btn btn--small" aria-label={`View ${name}`} onClick={() => setViewing(line)}>
+                          View
+                        </button>
+                        {onEditList && item && (
+                          <button type="button" className="btn btn--small" aria-label={`Edit ${name}`} onClick={() => onEditList(item.kind, typedSoFar())}>
+                            Edit
+                          </button>
+                        )}
+                      </td>
+                    </tr>
+                  )
+                })}
+                {waiting.map((line) => (
+                  <tr key={line.id} className="po-grocery-off" data-po-waiting>
+                    <td />
+                    <td className="po-grocery-name">
+                      <strong>{lookups.accessory.get(line.accessory_id)?.name}</strong>
+                    </td>
+                    <td colSpan={kind === 'fabric' ? 10 : 8}>
+                      <span className="badge badge--pending">Details pending</span> <span className="hint">on the CAD list, so it cannot be ordered yet.</span>
+                    </td>
+                  </tr>
+                ))}
+                {lines.length === 0 && waiting.length === 0 && (
+                  <tr>
+                    <td colSpan={kind === 'fabric' ? 12 : 10} className="table-empty">
+                      Nothing is waiting for a PO.
+                    </td>
+                  </tr>
+                )}
+              </tbody>
+            </table>
+          </div>
+        )}
+        {!grocery && lines.map((line, index) => {
           const fromItem = Boolean(line.material_item_id)
           const noColours = line.colourSpecific === false
           const firstOfItem = fromItem && lines.findIndex((other) => other.material_item_id === line.material_item_id) === index
@@ -464,6 +737,7 @@ export function PoForm({ entry, family, vendorId, open = false, po, data, onClos
           Total amount: <strong data-po-total>{grandTotal !== null ? formatMoney(grandTotal) : '—'}</strong>
         </p>
         <p className="hint">
+          {grocery ? 'Untick a line to leave it for another PO. ' : ''}
           Qty is for one colour: one number is taken for every colour (100 with 3 colours = 300). Or write one number
           per colour joined with +, like 100+200+300. Until you type a qty, what is needed is divided equally between
           the colours, each share rounded up to the next 5.
@@ -474,7 +748,57 @@ export function PoForm({ entry, family, vendorId, open = false, po, data, onClos
           </p>
         )}
       </form>
+      {viewing && (
+        <Modal
+          title={poLineName(viewing, lookups)}
+          onClose={() => setViewing(null)}
+          width={460}
+          footer={(requestClose) => (
+            <button type="button" className="btn btn--primary" autoFocus onClick={requestClose}>
+              OK
+            </button>
+          )}
+        >
+          <PoLineDetails line={viewing} item={lookups.item.get(viewing.material_item_id)} sizes={combination?.sizes ?? []} />
+        </Modal>
+      )}
     </Modal>
+  )
+}
+
+// The full details of one row of the short list: what the material list says about it.
+function PoLineDetails({ line, item, sizes }) {
+  const facts = !item
+    ? []
+    : item.fabric_id
+      ? [
+          ['Msrmnt', text(item.msrmnt)],
+          ['No. of pcs in layer', text(item.pcs_in_layer)],
+          ['Paina', text(item.paina)],
+          ['By-product cloth per garment', Number(item.by_product) ? `${text(item.by_product)} mtr` : ''],
+          ['Cloth for one garment', line.perPiece ? `${formatQty(Math.round(line.perPiece * 10000) / 10000)} mtr` : ''],
+        ]
+      : [
+          ['Measured in', QTY_TYPE_LABEL[item.qty_type] ?? ''],
+          ['By size', accessoryGroupsText(item, sizes, formatPrimaryQty)],
+          ['Colour', line.colourNote],
+          ['Size of this line', line.dimension],
+        ]
+  return (
+    <dl className="details details--stacked" data-po-line-details>
+      {facts
+        .filter(([, value]) => value)
+        .map(([label, value]) => (
+          <div key={label}>
+            <dt>{label}</dt>
+            <dd>{value}</dd>
+          </div>
+        ))}
+      <div>
+        <dt>Needed</dt>
+        <dd>{line.required || '—'}</dd>
+      </div>
+    </dl>
   )
 }
 
@@ -533,7 +857,7 @@ function PoCancelDialog({ po, onClose, onDone }) {
 
 // ---------- Looking at one PO ----------
 
-export function PoView({ po, data, isAdmin, onClose, onEdit, onChanged, onTrack }) {
+export function PoView({ po, data, isAdmin, onClose, onEdit, onChanged, onTrack, onMessage }) {
   const lookups = useMemo(() => poLookups(data), [data])
   const [cancelling, setCancelling] = useState(false)
   const [error, setError] = useState('')
@@ -574,6 +898,11 @@ export function PoView({ po, data, isAdmin, onClose, onEdit, onChanged, onTrack 
           {onTrack && po.status === 'raised' && (
             <button type="button" className="btn" onClick={onTrack}>
               Receiving and follow-ups
+            </button>
+          )}
+          {onMessage && po.status === 'raised' && (
+            <button type="button" className="btn" onClick={onMessage}>
+              WhatsApp message
             </button>
           )}
           <button type="button" className="btn btn--primary" onClick={pdf}>
