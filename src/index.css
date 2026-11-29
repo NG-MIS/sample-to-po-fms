@@ -3008,3 +3008,30 @@ td.material-actions .btn + .btn {
 .btn--whatsapp:hover {
   background: #178a45;
 }
+/* In the short list the "In pieces / Whole length" pick sits under the name: it must
+   not take the 170px it has beside the name on the full form, which made the row tall. */
+.po-grocery .po-line-mode {
+  flex: none;
+  width: 100%;
+  max-width: 170px;
+}
+.po-grocery .po-line-name {
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+}
+.po-grocery .po-line-name strong {
+  flex: 1 0 100%;
+}
+.po-grocery-buttons {
+  white-space: nowrap;
+}
+.po-grocery-buttons .btn {
+  display: inline-block;
+  width: auto;
+}
+.po-grocery-buttons .btn + .btn {
+  margin-top: 0;
+  margin-left: 4px;
+}
