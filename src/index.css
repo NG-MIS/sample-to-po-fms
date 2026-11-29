@@ -2867,14 +2867,7 @@ td.material-actions .btn + .btn {
   margin-top: 8px;
 }
 
-/* One drawing after another in alternate colours, like the rows of a table */
-.cad-card--alt {
-  background: #e3f4ec;
-}
+/* The heading band of one drawing after another in alternate colours */
 .cad-card--alt .cad-card-head {
-  background: #cdebdd;
-}
-.cad-card--alt .cad-table:not(.cad-table--rows) tbody tr:nth-child(even) > td,
-.cad-card--alt .cad-table--rows tbody tr.row--alt > td {
-  background: rgba(255, 255, 255, 0.6);
+  background: #bfe6d3;
 }
