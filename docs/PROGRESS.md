@@ -76,6 +76,7 @@ Next to discuss: the CAD stage (CAD drawing and its approval).
 | 25 Nov 2026 | Design number assignment and the accessory list of a sample (31 database rule checks; 46 new screen checks, 475 pass in total) |
 | 25 Nov 2026 | Wishlist: Sizes and ratios master, entries at final approval or later, Wishlist screen (29 database rule checks; 43 new screen checks, 520 pass in total) |
 | 25 Nov 2026 | CAD drawings (table view, new, copy, assign to wishlist, fabric by sample people) and the primary accessory list with size groups (41 database rule checks; 69 new screen checks, 591 pass in total) |
+| 30 Nov 2026 | Entered by and time on CAD drawings and their lists (2 new screen checks, 1101 pass in total) |
 | 30 Nov 2026 | Wishlist quantity always in full sets, raised to the next full set by itself (3 database rule checks; 4 new screen checks, 1099 pass in total) |
 | 29 Nov 2026 | PO short list: rows no taller than what is in them (the length pick was stretching its row); View and Edit side by side (1 new screen check, 1095 pass in total) |
 | 29 Nov 2026 | PO as a short list with View and Edit, wishlist qty and ≈ pcs on the PO, primary accessories straight to the PO, PO confirmation with WhatsApp message, vendor WhatsApp number, drawing-changed notice on fabric lists, hover details on CAD and wishlist (7 database rule checks; 43 new screen checks, 1094 pass in total) |

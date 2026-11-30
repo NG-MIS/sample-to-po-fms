@@ -22,7 +22,7 @@ import {
   sizeLabel,
 } from '../lib/cad.js'
 import { nameMap, useLoad } from '../lib/data.js'
-import { friendlyError } from '../lib/format.js'
+import { formatDateTime, friendlyError } from '../lib/format.js'
 import { BUCKET, canWorkOn, isReadyForCad, latestImage, loadSampleData } from '../lib/sampleData.js'
 import { CadCard, CadFabricDialog, CadForm, PrimaryAccessoryDialog } from './CadParts.jsx'
 import SampleDetail from './SampleDetail.jsx'
@@ -238,6 +238,8 @@ export default function CadPage() {
           </button>
         ),
       },
+      { key: 'entered_by', header: 'ENTERED BY', value: (row) => lookups.person.get(row.cad.created_by) ?? '' },
+      { key: 'timestamp', header: 'TIMESTAMP', value: (row) => formatDateTime(row.cad.created_at), sortValue: (row) => row.cad.created_at },
     ],
     [lookups, openSample],
   )
@@ -267,6 +269,8 @@ export default function CadPage() {
       },
       { key: 'by_products', header: 'BY-PRODUCTS', value: (row) => (row.by_products ?? []).map(byProductText) },
       { key: 'by_product_mtr', header: 'BY-PRODUCT (MTR / PC)', align: 'right', value: (row) => (rowByProduct(row) > 0 ? formatByProduct(rowByProduct(row)) : '') },
+      { key: 'entered_by', header: 'ENTERED BY', value: (row) => lookups.person.get(row.cad.created_by) ?? '' },
+      { key: 'timestamp', header: 'TIMESTAMP', value: (row) => formatDateTime(row.cad.created_at), sortValue: (row) => row.cad.created_at },
     ],
     [lookups, openSample],
   )

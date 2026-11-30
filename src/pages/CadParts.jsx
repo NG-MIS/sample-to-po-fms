@@ -51,7 +51,7 @@ import {
   typedName,
   typedValue,
 } from '../lib/cad.js'
-import { friendlyError } from '../lib/format.js'
+import { formatDateTime, friendlyError } from '../lib/format.js'
 import { QTY_TYPES, QTY_TYPE_LABEL } from '../lib/sampleAccessories.js'
 import { BUCKET, callSampleAction, isReadyForCad, latestImage } from '../lib/sampleData.js'
 import { defaultCombination, ratioOptions, sizeOptions } from '../lib/wishlist.js'
@@ -80,6 +80,9 @@ export function CadCard({ alt, cad, sample, data, lookups, canCad, canFabric, on
           {cad.name && <span className="cad-name" data-cad-name>{cad.name}</span>}
           <span className={cad.name ? 'cad-no-small' : undefined}>{cad.cad_no}</span>
         </h3>
+        <span className="cad-entered" data-cad-entered>
+          Entered by {lookups.person.get(cad.created_by) || 'someone not in the user master'}, {formatDateTime(cad.created_at)}
+        </span>
         <span className="tag-list">
           {assigned.length === 0 && <span className="badge badge--pending">No wishlist item of this size yet</span>}
           {assigned.map((entry) => (
