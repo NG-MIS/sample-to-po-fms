@@ -266,12 +266,17 @@ export default function MaterialsPage() {
       )}
       {openedEntry && raising && !raising.paused && (
         <PoForm
+          key={raising.nonce ?? 0}
           entry={openedEntry}
           family={raising.family}
           vendorId={raising.vendorId}
           listKind={raising.listKind}
           carry={raising.carry}
           data={data}
+          onListChanged={async (carry) => {
+            await reload()
+            setRaising({ ...raising, carry, nonce: Date.now() })
+          }}
           onEditList={(kind, carry) => {
             setRaising({ ...raising, carry, paused: true })
             setOpened({ entryId: openedEntry.id, kind })

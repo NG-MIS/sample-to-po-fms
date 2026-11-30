@@ -3040,3 +3040,46 @@ td.material-actions .btn + .btn {
   font-size: 12.5px;
   color: var(--text-muted);
 }
+
+/* ---------- A material list as a short list: details show when a line is clicked ---------- */
+.material-line {
+  cursor: pointer;
+}
+.material-toggle {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+  border: 0;
+  background: none;
+  padding: 2px 0;
+  font: inherit;
+  font-weight: 700;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.material-toggle:hover [data-line-name] {
+  text-decoration: underline;
+}
+.material-details > td {
+  background: #f7fbf9 !important;
+  text-align: left;
+  padding: 12px 14px;
+}
+.material-detail-grid {
+  display: grid;
+  grid-template-columns: minmax(180px, 2fr) repeat(4, minmax(90px, 1fr));
+  gap: 10px;
+  align-items: end;
+}
+.material-details .primary-line {
+  margin: 0;
+}
+@media (max-width: 720px) {
+  .material-detail-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+.material-short td:first-child {
+  text-align: left;
+}

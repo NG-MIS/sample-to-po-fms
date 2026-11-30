@@ -139,7 +139,7 @@ function ItemStanding({ item }) {
 
 // ---------- Marking one material not required ----------
 
-function NotRequiredDialog({ item, name, onClose, onDone }) {
+export function NotRequiredDialog({ item, name, onClose, onDone }) {
   const [reason, setReason] = useState(null)
   const [remark, setRemark] = useState('')
   const [busy, setBusy] = useState(false)
@@ -218,6 +218,14 @@ export function MaterialListDialog({ entry, sample, kind, data, canEdit, isAdmin
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   const [marking, setMarking] = useState(null)
+  // The list opens as a short list. A line shows its details when it is clicked; a line
+  // added here by hand or by ticking starts open, since its details are still to fill.
+  const [shown, setShown] = useState({})
+  const isOpen = (line) => shown[line.key] ?? Boolean(line.startOpen || (line.ticked && !line.id))
+  const toggle = (line) => setShown((previous) => ({ ...previous, [line.key]: !isOpen(line) }))
+  const rowClick = (line) => (event) => {
+    if (!event.target.closest('button, input, a, label, select, textarea, .picklist')) toggle(line)
+  }
   const setLine = (key, changes) => setLines((previous) => previous.map((line) => (line.key === key ? { ...line, ...changes } : line)))
   const removeLine = (key) => setLines((previous) => previous.filter((line) => line.key !== key))
   const dirty = JSON.stringify(payload(lines)) !== JSON.stringify(payload(initial))
@@ -330,7 +338,11 @@ export function MaterialListDialog({ entry, sample, kind, data, canEdit, isAdmin
     const problem = fabric
       ? checkFabricItems(lines)
       : checkPrimaryLines(lines.filter((line) => !locked(line))) || checkAccessoryRates(lines)
-    if (problem) return setError(problem)
+    if (problem) {
+      // what is wrong may be in the details: open every line that can be changed
+      setShown(Object.fromEntries(lines.filter((line) => !locked(line)).map((line) => [line.key, true])))
+      return setError(problem)
+    }
     setBusy(true)
     setError('')
     try {
@@ -581,15 +593,11 @@ export function MaterialListDialog({ entry, sample, kind, data, canEdit, isAdmin
         {lines.length === 0 && <p className="hint">Nothing is on this list yet.</p>}
 
         {fabric && lines.length > 0 && (
-          <table className="cad-table cad-table--edit material-table">
+          <table className="cad-table cad-table--edit material-table material-short" data-short-list>
             <thead>
               <tr>
                 <th>FABRIC NAME</th>
                 <th>PARTICULARS</th>
-                <th>MSRMNT</th>
-                <th>PCS IN LAYER</th>
-                <th>PAINA</th>
-                <th title="Cloth one garment needs besides the drawing, such as a flower or piping. It comes from the by-products of the CAD row.">BY-PRODUCT (MTR / PC)</th>
                 <th>VENDOR CODE</th>
                 <th>RATE</th>
                 <th>TO ORDER (MTR)</th>
@@ -604,43 +612,16 @@ export function MaterialListDialog({ entry, sample, kind, data, canEdit, isAdmin
                 const needed = fabricRequired(line, entry.qty, tolerance)
                 const item = line.id ? savedById.get(line.id) : null
                 const changes = changesOf(line)
+                const open = isOpen(line)
                 return (
                   <Fragment key={line.key}>
-                  <tr data-material-item={index + 1}>
+                  <tr data-material-item={index + 1} className={`material-line ${index % 2 ? 'row--alt' : ''}`} onClick={rowClick(line)}>
                     <td data-label="Fabric name">
-                      {fixed ? (
-                        fabricName(line.fabric_id)
-                      ) : (
-                        <PickList
-                          id={`material-${line.key}-fabric`}
-                          options={fabricOptions}
-                          value={line.fabric_id}
-                          clearable={false}
-                          onChange={(value) => setLine(line.key, { fabric_id: value })}
-                        />
-                      )}
+                      <button type="button" className="material-toggle" aria-expanded={open} aria-label={`Details of line ${index + 1}`} onClick={() => toggle(line)}>
+                        <span aria-hidden="true">{open ? '▾' : '▸'}</span> <span data-line-name>{fabricName(line.fabric_id) || 'Choose the fabric'}</span>
+                      </button>
                     </td>
                     <td data-label="Particulars">{row ? particular(row.particular_id) : line.cad_row_id ? 'CAD' : 'Added by hand'}</td>
-                    {[
-                      ['msrmnt', 'Msrmnt', numberOnly],
-                      ['pcs_in_layer', 'Pcs in layer', digitsOnly],
-                      ['paina', 'Paina', numberOnly],
-                      ['by_product', 'By-product', numberOnly],
-                    ].map(([field, label, clean]) => (
-                      <td key={field} data-label={label}>
-                        {fixed ? (
-                          line[field]
-                        ) : (
-                          <input
-                            className="input"
-                            inputMode="decimal"
-                            aria-label={`${label}, line ${index + 1}`}
-                            value={line[field]}
-                            onChange={(event) => setLine(line.key, { [field]: clean(event.target.value) })}
-                          />
-                        )}
-                      </td>
-                    ))}
                     <td data-label="Vendor code">
                       {fixed ? (
                         vendorCode(line.vendor_id)
@@ -680,9 +661,54 @@ export function MaterialListDialog({ entry, sample, kind, data, canEdit, isAdmin
                       )}
                     </td>
                   </tr>
+                  {open && (
+                    <tr className="material-details" data-material-details={index + 1}>
+                      <td colSpan={7}>
+                        <div className="material-detail-grid">
+                          <div className="fabric-cell">
+                            <label className="field-label" htmlFor={`material-${line.key}-fabric`}>
+                              Fabric name
+                            </label>
+                            {fixed ? (
+                              <span>{fabricName(line.fabric_id)}</span>
+                            ) : (
+                              <PickList
+                                id={`material-${line.key}-fabric`}
+                                options={fabricOptions}
+                                value={line.fabric_id}
+                                clearable={false}
+                                onChange={(value) => setLine(line.key, { fabric_id: value })}
+                              />
+                            )}
+                          </div>
+                          {[
+                            ['msrmnt', 'Msrmnt', numberOnly],
+                            ['pcs_in_layer', 'Pcs in layer', digitsOnly],
+                            ['paina', 'Paina', numberOnly],
+                            ['by_product', 'By-product', numberOnly, 'By-product (mtr / pc)'],
+                          ].map(([field, label, clean, shownAs]) => (
+                            <div key={field} className="fabric-cell" data-label={label}>
+                              <span className="field-label">{shownAs ?? label}</span>
+                              {fixed ? (
+                                <span>{line[field] || '—'}</span>
+                              ) : (
+                                <input
+                                  className="input"
+                                  inputMode="decimal"
+                                  aria-label={`${label}, line ${index + 1}`}
+                                  value={line[field]}
+                                  onChange={(event) => setLine(line.key, { [field]: clean(event.target.value) })}
+                                />
+                              )}
+                            </div>
+                          ))}
+                        </div>
+                      </td>
+                    </tr>
+                  )}
                   {changes.length > 0 && (
                     <tr className="material-changed" data-row-changed={index + 1}>
-                      <td colSpan={11}>
+                      <td colSpan={7}>
                         <strong>{locked(line) ? 'The drawing was changed after this was ordered or marked not required' : 'The drawing has changed'}:</strong>{' '}
                         {changes.map((change) => `${change.label} ${change.was || 'empty'} → ${change.now || 'empty'}`).join('; ')}.{' '}
                         {canEdit && !locked(line) && (
@@ -695,7 +721,7 @@ export function MaterialListDialog({ entry, sample, kind, data, canEdit, isAdmin
                   )}
                   {line.cad_row_id && !cadRowById.has(line.cad_row_id) && (
                     <tr className="material-changed" data-row-gone={index + 1}>
-                      <td colSpan={11}>
+                      <td colSpan={7}>
                         <strong>This row is no longer on a drawing of this item.</strong>
                         {canEdit && !locked(line) ? ' Remove it if it is not needed any more.' : ''}
                       </td>
@@ -759,71 +785,97 @@ export function MaterialListDialog({ entry, sample, kind, data, canEdit, isAdmin
             </span>
           </div>
         )}
-        {!fabric &&
-          lines.map((line, index) => {
-            const fixed = !canEdit || locked(line)
-            const item = line.id ? savedById.get(line.id) : null
-            const whole = line.qty_type && !checkPrimaryLines([line])
-            return (
-              <AccessoryLineEditor
-                key={line.key}
-                line={line}
-                index={index}
-                sizes={sizes}
-                canEdit={!fixed}
-                fixedName={kind === 'secondary_accessory' && (line.ticked || line.id) ? tickedName(line) : null}
-                accessoryOptions={accessoryOptions}
-                addLabel={addLabel}
-                colours={data.colours}
-                onChange={(changes) => setLine(line.key, changes)}
-                onRemove={() => removeLine(line.key)}
-              >
-                <div className="material-extra" data-material-item={index + 1}>
-                  <div className="fabric-cell">
-                    <label className="field-label" htmlFor={`material-${line.key}-vendor`}>
-                      Vendor code
-                    </label>
-                    <PickList
-                      id={`material-${line.key}-vendor`}
-                      options={vendorOptions}
-                      value={line.vendor_id}
-                      disabled={fixed}
-                      onChange={(value) => setLine(line.key, { vendor_id: value })}
-                      placeholder={vendorOptions.length ? 'Select…' : 'No accessory vendor in Masters'}
-                    />
-                  </div>
-                  <div className="fabric-cell">
-                    <label className="field-label" htmlFor={`material-${line.key}-rate`}>
-                      Rate
-                    </label>
-                    <input
-                      id={`material-${line.key}-rate`}
-                      className="input"
-                      inputMode="decimal"
-                      disabled={fixed}
-                      value={line.rate}
-                      onChange={(event) => setLine(line.key, { rate: numberOnly(event.target.value) })}
-                    />
-                  </div>
-                  <div className="material-need">
-                    <span className="field-label">Needed for {entry.qty} pcs</span>
-                    <span data-needed>{whole ? accessoryRequiredText(line, combination, entry.qty) : <span className="hint">—</span>}</span>
-                  </div>
-                  <div className="material-need">
-                    <span className="field-label">Status</span>
-                    {item ? <ItemStanding item={item} /> : <span className="hint">Not saved</span>}
-                  </div>
-                  <div className="material-actions">{itemButtons(line, accessoryName(line.accessory_id))}</div>
-                </div>
-              </AccessoryLineEditor>
-            )
-          })}
+        {!fabric && lines.length > 0 && (
+          <table className="cad-table cad-table--edit material-table material-short" data-short-list>
+            <thead>
+              <tr>
+                <th>ACCESSORY</th>
+                <th>NEEDED FOR {entry.qty} PCS</th>
+                <th>VENDOR CODE</th>
+                <th>RATE</th>
+                <th>STATUS</th>
+                <th aria-label="Actions" />
+              </tr>
+            </thead>
+            <tbody>
+              {lines.map((line, index) => {
+                const fixed = !canEdit || locked(line)
+                const item = line.id ? savedById.get(line.id) : null
+                const whole = line.qty_type && !checkPrimaryLines([line])
+                const open = isOpen(line)
+                const name = line.accessory_id ? accessoryName(line.accessory_id) : line.new_accessory
+                return (
+                  <Fragment key={line.key}>
+                    <tr data-material-item={index + 1} className={`material-line ${index % 2 ? 'row--alt' : ''}`} onClick={rowClick(line)}>
+                      <td data-label="Accessory">
+                        <button type="button" className="material-toggle" aria-expanded={open} aria-label={`Details of line ${index + 1}`} onClick={() => toggle(line)}>
+                          <span aria-hidden="true">{open ? '▾' : '▸'}</span> <span data-line-name>{name || 'Choose the accessory'}</span>
+                        </button>
+                      </td>
+                      <td data-label={`Needed for ${entry.qty} pcs`} data-needed>
+                        {whole ? accessoryRequiredText(line, combination, entry.qty) : <span className="hint">Details to fill</span>}
+                      </td>
+                      <td data-label="Vendor code">
+                        <PickList
+                          id={`material-${line.key}-vendor`}
+                          options={vendorOptions}
+                          value={line.vendor_id}
+                          disabled={fixed}
+                          onChange={(value) => setLine(line.key, { vendor_id: value })}
+                          placeholder={vendorOptions.length ? 'Select…' : 'No accessory vendor in Masters'}
+                        />
+                      </td>
+                      <td data-label="Rate">
+                        <input
+                          id={`material-${line.key}-rate`}
+                          className="input"
+                          inputMode="decimal"
+                          aria-label={`Rate, line ${index + 1}`}
+                          disabled={fixed}
+                          value={line.rate}
+                          onChange={(event) => setLine(line.key, { rate: numberOnly(event.target.value) })}
+                        />
+                      </td>
+                      <td data-label="Status">{item ? <ItemStanding item={item} /> : <span className="hint">Not saved</span>}</td>
+                      <td className="material-actions">
+                        {itemButtons(line, name)}
+                        {!fixed && (
+                          <button type="button" className="btn btn--small" aria-label={`Remove line ${index + 1}`} onClick={() => removeLine(line.key)}>
+                            Remove
+                          </button>
+                        )}
+                      </td>
+                    </tr>
+                    {open && (
+                      <tr className="material-details" data-material-details={index + 1}>
+                        <td colSpan={6}>
+                          <AccessoryLineEditor
+                            line={line}
+                            index={index}
+                            sizes={sizes}
+                            canEdit={!fixed}
+                            fixedName={kind === 'secondary_accessory' && (line.ticked || line.id) ? tickedName(line) : null}
+                            accessoryOptions={accessoryOptions}
+                            addLabel={addLabel}
+                            colours={data.colours}
+                            onChange={(changes) => setLine(line.key, changes)}
+                            onRemove={() => removeLine(line.key)}
+                          />
+                        </td>
+                      </tr>
+                    )}
+                  </Fragment>
+                )
+              })}
+            </tbody>
+          </table>
+        )}
 
         {canEdit && (
           <button
             type="button"
             className="btn"
-            onClick={() => setLines((previous) => [...previous, fabric ? newFabricItem() : newAccessoryItem(sizes)])}
+            onClick={() => setLines((previous) => [...previous, { ...(fabric ? newFabricItem() : newAccessoryItem(sizes)), startOpen: true }])}
           >
             {fabric ? 'Add fabric' : 'Add accessory'}
           </button>

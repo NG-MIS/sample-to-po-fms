@@ -39,6 +39,7 @@ import {
 } from '../lib/materials.js'
 import { QTY_TYPE_LABEL } from '../lib/sampleAccessories.js'
 import { callSampleAction } from '../lib/sampleData.js'
+import { NotRequiredDialog } from './MaterialParts.jsx'
 import { fullSetsNote, toFullSets } from '../lib/wishlist.js'
 
 const numberOnly = numberTyped
@@ -55,7 +56,8 @@ const text = (value) => (value === null || value === undefined || String(value).
 // A PO from the lists is a short list, one row per material, like a shopping list:
 //   carry      - what was typed before the form was put aside to change a list
 //   onEditList - called with (kind, what was typed) to change the list of a row
-export function PoForm({ entry, family, vendorId, listKind, carry, onEditList, open = false, po, data, onClose, onSaved }) {
+//   onListChanged - called with what was typed, after a row was marked not required
+export function PoForm({ entry, family, vendorId, listKind, carry, onEditList, onListChanged, open = false, po, data, onClose, onSaved }) {
   const lookups = useMemo(() => poLookups(data), [data])
   const editing = Boolean(po)
   const isOpen = editing ? po.is_open : open
@@ -81,6 +83,7 @@ export function PoForm({ entry, family, vendorId, listKind, carry, onEditList, o
   )
   const [qty, setQty] = useState(carry?.qty ?? (entry ? String(entry.qty) : ''))
   const [viewing, setViewing] = useState(null)
+  const [skipping, setSkipping] = useState(null) // the material being marked not required
   const [wishlistId, setWishlistId] = useState(editing ? po.wishlist_entry_id : null)
   const [sampleId, setSampleId] = useState(editing ? po.sample_id : null)
   const [orderDate, setOrderDate] = useState(editing ? po.order_date : (carry?.orderDate ?? todayLocal()))
@@ -514,6 +517,11 @@ export function PoForm({ entry, family, vendorId, listKind, carry, onEditList, o
                             Edit
                           </button>
                         )}
+                        {onListChanged && item && firstOfItem && (
+                          <button type="button" className="btn btn--small" aria-label={`Mark ${name} not required`} onClick={() => setSkipping({ item, name })}>
+                            Not required
+                          </button>
+                        )}
                       </td>
                     </tr>
                   )
@@ -760,6 +768,17 @@ export function PoForm({ entry, family, vendorId, listKind, carry, onEditList, o
           </p>
         )}
       </form>
+      {skipping && (
+        <NotRequiredDialog
+          item={skipping.item}
+          name={skipping.name}
+          onClose={() => setSkipping(null)}
+          onDone={() => {
+            setSkipping(null)
+            onListChanged(typedSoFar())
+          }}
+        />
+      )}
       {viewing && (
         <Modal
           title={poLineName(viewing, lookups)}
