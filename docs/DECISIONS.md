@@ -5,6 +5,7 @@ Newest first. A changed decision is not deleted: a new entry is added that repla
 
 | Date | Decision | Reason |
 |---|---|---|
+| 30 Nov 2026 | A wishlist quantity that is not full sets is raised to the next full set by itself, not refused; existing items are left alone | Nihal: "automatic set to nearest rounded up set"; confirmed with "ok" |
 | 29 Nov 2026 | When a drawing changes after its fabric list was saved, the list shows "The drawing has changed" and a person presses Update from drawing; nothing is overwritten by itself | Nihal: "it show drawing has changed" |
 | 29 Nov 2026 | The wishlist quantity changed on a PO changes the wishlist item itself, for all its lists | Nihal: "yes, it should change" |
 | 29 Nov 2026 | All POs from lists use the short list style; the pieces a qty covers is shown as a short "≈ 466 pcs" | Nihal: "all pos", "just qty" |

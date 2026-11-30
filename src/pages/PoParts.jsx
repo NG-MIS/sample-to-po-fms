@@ -39,6 +39,7 @@ import {
 } from '../lib/materials.js'
 import { QTY_TYPE_LABEL } from '../lib/sampleAccessories.js'
 import { callSampleAction } from '../lib/sampleData.js'
+import { fullSetsNote, toFullSets } from '../lib/wishlist.js'
 
 const numberOnly = numberTyped
 const digitsOnly = digitsTyped
@@ -166,8 +167,10 @@ export function PoForm({ entry, family, vendorId, listKind, carry, onEditList, o
 
   // The wishlist quantity can be changed here: everything needed is worked out again.
   const qtyChanged = grocery && String(entry.qty) !== qty.trim()
+  const [raisedFrom, setRaisedFrom] = useState(null)
   const changeQty = (value) => {
     setQty(value)
+    setRaisedFrom(null)
     if (Number(value) > 0) setLines((previous) => mergePoLines(linesFor(value, previous), previous))
   }
   // What was typed so far, to carry over while a list is changed.
@@ -326,8 +329,17 @@ export function PoForm({ entry, family, vendorId, listKind, carry, onEditList, o
             </Field>
           )}
           {grocery && (
-            <Field label="Wishlist qty (pcs)" htmlFor="po-wishlist-qty" required hint={qtyChanged ? `Was ${entry.qty}. Saved on the wishlist item when the PO is raised.` : ''}>
-              <input id="po-wishlist-qty" className="input" data-no-calc inputMode="numeric" value={qty} onChange={(event) => changeQty(digitsOnly(event.target.value))} />
+            <Field label="Wishlist qty (pcs)" htmlFor="po-wishlist-qty" required hint={`${raisedFrom ? `${fullSetsNote(raisedFrom, combination.pieces_per_set)} ` : ''}${qtyChanged ? `Was ${entry.qty}. Saved on the wishlist item when the PO is raised.` : ''}`}>
+              <input id="po-wishlist-qty" className="input" data-no-calc inputMode="numeric" value={qty}
+                onChange={(event) => changeQty(digitsOnly(event.target.value))}
+                onBlur={() => {
+                  const full = String(toFullSets(qty, combination?.pieces_per_set))
+                  if (full === qty) return
+                  const typed = qty
+                  changeQty(full)
+                  setRaisedFrom(typed)
+                }}
+              />
             </Field>
           )}
           <Field label="Order date" htmlFor="po-date" required>

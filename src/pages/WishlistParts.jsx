@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { digitsTyped } from '../lib/calc.js'
 import Modal from '../components/Modal.jsx'
 import PickList from '../components/PickList.jsx'
@@ -7,13 +7,22 @@ import { callSampleAction } from '../lib/sampleData.js'
 import {
   checkWishlistLines,
   defaultCombination,
+  fullSetsNote,
   newWishlistLine,
   nextWishlistNos,
   ratioOptions,
   setsText,
   sizeOptions,
+  toFullSets,
   wishlistPayload,
 } from '../lib/wishlist.js'
+
+// A typed quantity raised to full sets of its size and ratio: what to change on the
+// line, or nothing when it is full sets already.
+function inFullSets(typed, combination) {
+  const full = toFullSets(typed, combination?.pieces_per_set)
+  return String(full) === String(typed) ? {} : { qty: String(full), raisedFrom: typed }
+}
 
 // Editor for wishlist entries of one sample: any number of lines, each with a
 // size, a ratio (only for a size that is made in ratios) and a quantity in
@@ -25,6 +34,17 @@ import {
 //   minLines   - lines that cannot be removed (1 when at least one is needed)
 export function WishlistLinesEditor({ lines, onChange, sizeRatios, sample, minLines = 0, idPrefix = 'wish' }) {
   const setLine = (key, changes) => onChange(lines.map((line) => (line.key === key ? { ...line, ...changes } : line)))
+  // The lines as they are now, for a change made a moment after the box is left.
+  const latest = useRef({ lines, onChange })
+  useEffect(() => {
+    latest.current = { lines, onChange }
+  })
+  const raiseToFullSets = (key, typed) => {
+    const now = latest.current
+    const line = now.lines.find((item) => item.key === key)
+    const change = line ? inFullSets(typed, sizeRatios.find((row) => row.id === line.size_ratio_id)) : {}
+    if (change.qty) now.onChange(now.lines.map((item) => (item.key === key ? { ...item, ...change } : item)))
+  }
   const numbers = nextWishlistNos(sample, lines.length)
   const sizes = sizeOptions(sizeRatios)
 
@@ -46,7 +66,10 @@ export function WishlistLinesEditor({ lines, onChange, sizeRatios, sample, minLi
                 options={sizes}
                 value={line.size}
                 clearable={false}
-                onChange={(size) => setLine(line.key, { size, size_ratio_id: defaultCombination(sizeRatios, size) })}
+                onChange={(size) => {
+                  const chosen = defaultCombination(sizeRatios, size)
+                  setLine(line.key, { size, size_ratio_id: chosen, ...inFullSets(line.qty, sizeRatios.find((row) => row.id === chosen)) })
+                }}
                 placeholder={sizes.length ? 'Select…' : 'No size in Masters'}
               />
             </div>
@@ -60,7 +83,7 @@ export function WishlistLinesEditor({ lines, onChange, sizeRatios, sample, minLi
                 value={ratios.length ? line.size_ratio_id : null}
                 clearable={false}
                 disabled={ratios.length === 0}
-                onChange={(value) => setLine(line.key, { size_ratio_id: value })}
+                onChange={(value) => setLine(line.key, { size_ratio_id: value, ...inFullSets(line.qty, sizeRatios.find((row) => row.id === value)) })}
                 placeholder={line.size ? 'Not applicable' : 'Pick the size first'}
               />
             </div>
@@ -73,7 +96,12 @@ export function WishlistLinesEditor({ lines, onChange, sizeRatios, sample, minLi
                 className="input"
                 inputMode="numeric"
                 value={line.qty}
-                onChange={(event) => setLine(line.key, { qty: digitsTyped(event.target.value) })}
+                onChange={(event) => setLine(line.key, { qty: digitsTyped(event.target.value), raisedFrom: null })}
+                onBlur={(event) => {
+                  // after the sum in the box, if any, has been worked out
+                  const box = event.target
+                  setTimeout(() => raiseToFullSets(line.key, box.value), 0)
+                }}
               />
             </div>
             {lines.length > minLines && (
@@ -87,7 +115,10 @@ export function WishlistLinesEditor({ lines, onChange, sizeRatios, sample, minLi
               </button>
             )}
             {combination && line.qty && (
-              <p className="hint wishlist-sets">{setsText(line.qty, combination.pieces_per_set)}</p>
+              <p className="hint wishlist-sets" data-sets-note>
+                {line.raisedFrom ? `${fullSetsNote(line.raisedFrom, combination.pieces_per_set)} ` : ''}
+                {setsText(line.qty, combination.pieces_per_set)}
+              </p>
             )}
           </div>
         )
@@ -173,6 +204,13 @@ export function WishlistCorrectDialog({ entry, data, onClose, onSaved }) {
   const [size, setSize] = useState(saved?.size ?? null)
   const [combinationId, setCombinationId] = useState(entry.size_ratio_id)
   const [qty, setQty] = useState(String(entry.qty))
+  const [raisedFrom, setRaisedFrom] = useState(null)
+  const applyFullSets = (typed, forCombination) => {
+    const change = inFullSets(typed, forCombination)
+    if (!change.qty) return
+    setQty(change.qty)
+    setRaisedFrom(change.raisedFrom)
+  }
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   const dirty = combinationId !== entry.size_ratio_id || qty !== String(entry.qty)
@@ -226,8 +264,10 @@ export function WishlistCorrectDialog({ entry, data, onClose, onSaved }) {
             value={size}
             clearable={false}
             onChange={(value) => {
+              const chosen = defaultCombination(data.sizeRatios, value)
               setSize(value)
-              setCombinationId(defaultCombination(data.sizeRatios, value))
+              setCombinationId(chosen)
+              applyFullSets(qty, data.sizeRatios.find((row) => row.id === chosen))
             }}
           />
         </div>
@@ -241,7 +281,10 @@ export function WishlistCorrectDialog({ entry, data, onClose, onSaved }) {
             value={ratios.length ? combinationId : null}
             clearable={false}
             disabled={ratios.length === 0}
-            onChange={setCombinationId}
+            onChange={(value) => {
+              setCombinationId(value)
+              applyFullSets(qty, data.sizeRatios.find((row) => row.id === value))
+            }}
             placeholder="Not applicable"
           />
         </div>
@@ -254,9 +297,21 @@ export function WishlistCorrectDialog({ entry, data, onClose, onSaved }) {
             className="input"
             inputMode="numeric"
             value={qty}
-            onChange={(event) => setQty(digitsTyped(event.target.value))}
+            onChange={(event) => {
+              setQty(digitsTyped(event.target.value))
+              setRaisedFrom(null)
+            }}
+            onBlur={(event) => {
+              const box = event.target
+              setTimeout(() => applyFullSets(box.value, combination), 0)
+            }}
           />
-          {combination && qty && <p className="hint">{setsText(qty, combination.pieces_per_set)}</p>}
+          {combination && qty && (
+            <p className="hint" data-sets-note>
+              {raisedFrom ? `${fullSetsNote(raisedFrom, combination.pieces_per_set)} ` : ''}
+              {setsText(qty, combination.pieces_per_set)}
+            </p>
+          )}
         </div>
         {error && (
           <p className="alert alert--error form-wide" role="alert">

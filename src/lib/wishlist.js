@@ -57,6 +57,20 @@ export const wishlistPayload = (lines) =>
     .filter((line) => !isBlankWishlistLine(line))
     .map((line) => ({ size_ratio_id: line.size_ratio_id, qty: Number(line.qty) }))
 
+// A wishlist quantity is always full sets: one that is not goes up to the next full set.
+// 1000 with 9 pcs in a set is 1008. Anything that is not a quantity is left as it is.
+export function toFullSets(qty, piecesPerSet) {
+  const pieces = Number(qty)
+  if (!Number.isInteger(pieces) || pieces < 1 || !(piecesPerSet > 0)) return qty
+  return Math.ceil(pieces / piecesPerSet) * piecesPerSet
+}
+
+// What to tell the person when a typed quantity was raised to full sets.
+export const fullSetsNote = (typed, piecesPerSet) => {
+  const full = toFullSets(typed, piecesPerSet)
+  return `${typed} is not full sets of ${piecesPerSet}, so it is set to ${full} (${full / piecesPerSet} sets).`
+}
+
 // "100 sets of 9" for a quantity, or a note when it is not a whole number of sets.
 export function setsText(qty, piecesPerSet) {
   if (!qty || !piecesPerSet) return ''
