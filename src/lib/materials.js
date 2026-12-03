@@ -2,7 +2,7 @@
 // A wishlist item has four lists: primary fabric, secondary fabric,
 // primary accessory and secondary accessory.
 
-import { COLOUR_FOLLOWS_LABEL, colourFields, colourPayload, formatByProduct, groupSizes, hasSamePcs, newPrimaryGroup, rowByProduct, sizeSpan } from './cad.js'
+import { colourFields, colourPayload, followsText, formatByProduct, groupSizes, hasSamePcs, newPrimaryGroup, rowByProduct, sizeSpan } from './cad.js'
 
 let counter = 0
 const key = (prefix) => `${prefix}-${++counter}`
@@ -285,6 +285,7 @@ export const newAccessoryItem = (sizes, changes = {}) => ({
   colour_specific: false,
   colour_follows: null,
   colour: '',
+  neutral_colour: '',
   same_pcs: false,
   vendor_id: null,
   rate: '',
@@ -410,7 +411,7 @@ export function poLinesForFabricItem(item, entry, tolerance) {
 export const itemColourNote = (item) =>
   item.colour_specific
     ? item.colour_follows
-      ? `Colour specific: the colours follow the ${COLOUR_FOLLOWS_LABEL[item.colour_follows].toLowerCase()}`
+      ? `Colour specific: the colours follow the ${followsText(item)}`
       : 'Colour specific'
     : item.colour
       ? `General, comes in ${item.colour}`
@@ -421,7 +422,7 @@ export const itemColourNote = (item) =>
 export function poLineColours(line, lookups) {
   const item = lookups.item.get(line.material_item_id)
   if (line.colours.length) {
-    const follows = item?.colour_specific && item.colour_follows ? ` (${COLOUR_FOLLOWS_LABEL[item.colour_follows].toLowerCase()})` : ''
+    const follows = item?.colour_specific && item.colour_follows ? ` (${followsText(item)})` : ''
     return line.colours.join(', ') + follows
   }
   return item?.colour ?? ''
@@ -439,6 +440,8 @@ export function poLinesForAccessoryItem(item, entry, combination, mode = 'pcs') 
     colourSpecific: item.colour_specific,
     colourNote: itemColourNote(item),
     lengthMode: item.qty_type === 'length' ? mode : null,
+    // a neutral colour is named on the list, so the PO starts with it
+    colours: item.colour_specific && item.colour_follows === 'neutral' && item.neutral_colour ? [item.neutral_colour] : [],
     required: accessoryRequiredText(item, combination, entry.qty),
   }
   if (item.qty_type === 'length' && mode === 'inch') {

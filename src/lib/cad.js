@@ -226,29 +226,36 @@ export const newPrimaryGroup = (upto) => ({ key: key('group'), upto, pcs: '', qt
 // How an accessory is coloured:
 //   general         - comes in one colour, which can be named (colour)
 //   colour specific - ordered colour by colour, following the base colour of
-//                     the garment or an alternate, contrasting colour (colour_follows)
+//                     the garment, or a neutral colour that is named (colour_follows,
+//                     neutral_colour)
 export const COLOUR_FOLLOWS = [
   { value: 'base', label: 'Base colour' },
-  { value: 'alternate', label: 'Alternate colour' },
   { value: 'neutral', label: 'Neutral colour' },
 ]
-export const COLOUR_FOLLOWS_LABEL = { base: 'Base colour', alternate: 'Alternate colour', neutral: 'Neutral colour' }
-const NO_COLOUR = { colour_specific: false, colour_follows: null, colour: '' }
+export const COLOUR_FOLLOWS_LABEL = { base: 'Base colour', neutral: 'Neutral colour' }
+// "base colour", or "neutral colour white" with the name of the neutral colour.
+export const followsText = (line) => {
+  const label = (COLOUR_FOLLOWS_LABEL[line.colour_follows] ?? '').toLowerCase()
+  return line.colour_follows === 'neutral' && line.neutral_colour ? `${label} ${line.neutral_colour}` : label
+}
+const NO_COLOUR = { colour_specific: false, colour_follows: null, colour: '', neutral_colour: '' }
 // The colour fields of a saved line, ready for the editor.
 export const colourFields = (line) => ({
   colour_specific: Boolean(line.colour_specific),
   colour_follows: line.colour_follows ?? null,
   colour: line.colour ?? '',
+  neutral_colour: line.neutral_colour ?? '',
 })
 // The colour fields as they are saved.
 export const colourPayload = (line) => ({
   colour_specific: line.colour_specific,
   colour_follows: line.colour_specific ? line.colour_follows : null,
   colour: line.colour_specific ? null : line.colour.trim() || null,
+  neutral_colour: line.colour_specific && line.colour_follows === 'neutral' ? (line.neutral_colour ?? '').trim() || null : null,
 })
 // "Colour specific, base colour", "Gold" or "".
 export const colourText = (line) =>
-  line.colour_specific ? `Colour specific, ${(COLOUR_FOLLOWS_LABEL[line.colour_follows] ?? 'colour not chosen').toLowerCase()}` : (line.colour ?? '')
+  line.colour_specific ? `Colour specific, ${followsText(line) || 'colour not chosen'}` : (line.colour ?? '')
 // Every size group has the same number of pieces (and there is more than one group).
 export const hasSamePcs = (groups) => groups.length > 1 && groups.every((group) => String(group.pcs) !== '' && String(group.pcs) === String(groups[0].pcs))
 
@@ -344,7 +351,8 @@ export function setGroupEnd(groups, index, upto, sizes) {
 export function checkPrimaryLines(lines, allowPending = false) {
   for (const line of lines) {
     if (!line.accessory_id && !line.new_accessory) return 'Every accessory line needs an accessory name.'
-    if (line.colour_specific && !line.colour_follows) return 'For every colour specific accessory, choose Base colour, Alternate colour or Neutral colour.'
+    if (line.colour_specific && !line.colour_follows) return 'For every colour specific accessory, choose Base colour or Neutral colour.'
+    if (line.colour_specific && line.colour_follows === 'neutral' && !(line.neutral_colour ?? '').trim()) return 'Name the neutral colour of every accessory that follows a neutral colour.'
     // details left empty are filled later
     if (allowPending && isPrimaryPending(line)) continue
     if (!line.qty_type) return 'Choose the qty type of every accessory: Quantity, Length or Dimension.'
@@ -401,7 +409,7 @@ export function primaryGist(line, sizes) {
     line.groups.length === 1
       ? formatPrimaryQty(line.qty_type, line.groups[0])
       : line.groups.map((group, index) => `${formatPrimaryQty(line.qty_type, group)} (${sizeSpan(covered[index])})`).join(', ')
-  const colour = line.colour_specific ? (COLOUR_FOLLOWS_LABEL[line.colour_follows] ?? 'colour specific').toLowerCase() : line.colour
+  const colour = line.colour_specific ? followsText(line) || 'colour specific' : line.colour
   return colour ? `${qty}, ${colour}` : qty
 }
 

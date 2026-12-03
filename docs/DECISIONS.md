@@ -5,6 +5,7 @@ Newest first. A changed decision is not deleted: a new entry is added that repla
 
 | Date | Decision | Reason |
 |---|---|---|
+| 3 Dec 2026 | Colour specific accessories follow Base or Neutral only; a neutral colour is named; existing Alternate ones become Base | Nihal: "remove the alternate color dropdown, only neutral and base", "in neutral we have to specify the color name", "change them to base" |
 | 3 Dec 2026 | Instructions go behind an i button; live information (errors, warnings, counts, empty states) stays visible | Nihal: "remove the label texts everywhere… keep i button for information text"; the split confirmed with "yes" |
 | 30 Nov 2026 | Material lists open as a short list; details show on click; vendor and rate stay on the line | Nihal: "should be like grocery list when opened first time, details should show when clicked", "vendor and rate stay" |
 | 30 Nov 2026 | A wishlist quantity that is not full sets is raised to the next full set by itself, not refused; existing items are left alone | Nihal: "automatic set to nearest rounded up set"; confirmed with "ok" |

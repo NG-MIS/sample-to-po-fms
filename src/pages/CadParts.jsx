@@ -892,7 +892,7 @@ export function AccessoryLineEditor({ line, index, sizes, canEdit, accessoryOpti
           label="Colour specific"
           checked={line.colour_specific}
           disabled={!canEdit}
-          onChange={(value) => onChange({ colour_specific: value, colour_follows: value ? line.colour_follows : null, colour: value ? '' : line.colour })}
+          onChange={(value) => onChange({ colour_specific: value, colour_follows: value ? line.colour_follows : null, colour: value ? '' : line.colour, neutral_colour: value ? line.neutral_colour : '' })}
         />
         {line.colour_specific ? (
           <div className="fabric-cell">
@@ -905,7 +905,7 @@ export function AccessoryLineEditor({ line, index, sizes, canEdit, accessoryOpti
               value={line.colour_follows}
               clearable={false}
               disabled={!canEdit}
-              onChange={(value) => onChange({ colour_follows: value })}
+              onChange={(value) => onChange({ colour_follows: value, neutral_colour: value === 'neutral' ? line.neutral_colour : '' })}
             />
           </div>
         ) : (
@@ -922,6 +922,21 @@ export function AccessoryLineEditor({ line, index, sizes, canEdit, accessoryOpti
               onCreate={(typed) => onChange({ colour: cleanName(typed) })}
               createLabel={addColourLabel}
               placeholder="Optional"
+            />
+          </div>
+        )}
+        {line.colour_specific && line.colour_follows === 'neutral' && (
+          <div className="fabric-cell" data-neutral-colour>
+            <label className="field-label" htmlFor={`primary-${line.key}-neutral`}>
+              Neutral colour name<span className="field-required"> *</span>
+            </label>
+            <input
+              id={`primary-${line.key}-neutral`}
+              className="input"
+              maxLength={60}
+              disabled={!canEdit}
+              value={line.neutral_colour ?? ''}
+              onChange={(event) => onChange({ neutral_colour: event.target.value })}
             />
           </div>
         )}
