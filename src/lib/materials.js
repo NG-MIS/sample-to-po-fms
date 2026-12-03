@@ -28,8 +28,16 @@ export const NOT_REQUIRED_REASONS = [
 ]
 export const NOT_REQUIRED_LABEL = { in_house: 'Already in-house', not_needed: 'Not required at all' }
 
-export const LIST_STATUS_LABEL = { pending: 'Pending', updated: 'Updated', ordered: 'Ordered', received: 'Received', not_required: 'Not required' }
-export const LIST_STATUS_BADGE = { pending: 'pending', updated: 'maybe', ordered: 'ordered', received: 'completed', not_required: 'completed' }
+export const LIST_STATUS_LABEL = {
+  pending: 'Pending',
+  updated: 'Confirmed',
+  part: 'Part PO raised',
+  part_skipped: 'Part not required',
+  ordered: 'Ordered',
+  received: 'Received',
+  not_required: 'Not required',
+}
+export const LIST_STATUS_BADGE = { pending: 'pending', updated: 'maybe', part: 'maybe', part_skipped: 'maybe', ordered: 'ordered', received: 'completed', not_required: 'completed' }
 
 export const UNIT_LABEL = { mtr: 'mtr', pcs: 'pcs', inch: 'inch' }
 
@@ -43,7 +51,9 @@ export const itemState = (item) => (item.not_required ? 'not_required' : item.or
 export const isLocked = (item) => itemState(item) !== 'open'
 
 // Pending - the list has not been confirmed yet.
-// Updated - confirmed, with at least one item still to order.
+// Confirmed - confirmed, and nothing on it has been dealt with yet.
+// Part PO raised - some of it is on a PO, some still waits (Part not required when what
+//   was dealt with was only marked not required).
 // Ordered - confirmed, and every item has a PO or is marked not required.
 // Received - ordered, and everything on a PO has come (or was closed short).
 // Not required - the item does not need this list at all, and nothing is on it.
@@ -52,12 +62,19 @@ export function listStatus(entry, kind) {
   if (listNotRequired(entry, kind)) return 'not_required'
   if (!isConfirmed(entry, kind)) return 'pending'
   const items = itemsOf(entry, kind)
-  if (!items.every(isLocked)) return 'updated'
+  if (!items.every(isLocked)) {
+    if (items.some((item) => itemState(item) === 'ordered')) return 'part'
+    return items.some(isLocked) ? 'part_skipped' : 'updated'
+  }
   const onOrder = items.filter((item) => itemState(item) === 'ordered')
   return onOrder.length > 0 && onOrder.every((item) => item.orders.every((order) => order.received)) ? 'received' : 'ordered'
 }
 // Ordered, received or not required: nothing on the list still waits for a PO.
 export const listOrdered = (entry, kind) => ['ordered', 'received', 'not_required'].includes(listStatus(entry, kind))
+
+// The other lists wait for the primary fabric: their POs can be raised once at least one
+// primary fabric is ordered, or the primary fabric list needs nothing more.
+export const primaryStarted = (entry) => listOrdered(entry, 'primary_fabric') || itemsOf(entry, 'primary_fabric').some((item) => itemState(item) === 'ordered')
 
 // "2 of 3 dealt with", for a confirmed list.
 export function listProgress(entry, kind) {

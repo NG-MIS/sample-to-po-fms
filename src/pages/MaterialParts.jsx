@@ -53,13 +53,14 @@ import {
   newFabricItem,
   orderableItems,
   primaryLinesToBring,
+  primaryStarted,
   toAccessoryItems,
   toFabricItems,
   vendorOfItem,
 } from '../lib/materials.js'
 import { QTY_TYPE_LABEL } from '../lib/sampleAccessories.js'
 import { callSampleAction } from '../lib/sampleData.js'
-import { AccessoryLineEditor } from './CadParts.jsx'
+import { AccessoryLineEditor, CadCard, CadFabricDialog, CadForm } from './CadParts.jsx'
 
 const numberOnly = numberTyped
 const digitsOnly = digitsTyped
@@ -201,8 +202,24 @@ export function NotRequiredDialog({ item, name, onClose, onDone }) {
 //   canEdit        - may change the list, mark not required and raise POs
 //   onChanged      - called after every save; the screen then loads again
 //   onRaise        - called with { family, vendorId } to raise a PO
-export function MaterialListDialog({ entry, sample, kind, data, canEdit, isAdmin, onClose, onChanged, onRaise }) {
+export function MaterialListDialog({ entry, sample, kind, data, canEdit, isAdmin, onClose, onChanged, onRaise, onReload }) {
   const fabric = isFabricKind(kind)
+  // The drawing looked at or changed from here: { mode: 'view' | 'edit' | 'fabric' }. The list stays
+  // open underneath, so what was typed is still there on coming back.
+  const [drawingBox, setDrawingBox] = useState(null)
+  const cadLookups = useMemo(
+    () => ({
+      person: new Map(data.people.map((row) => [row.id, row.name])),
+      particular: new Map(data.cadParticulars.map((row) => [row.id, row.name])),
+      component: new Map(data.components.map((row) => [row.id, row.name])),
+      fabric: new Map(data.fabrics.map((row) => [row.id, row.name])),
+      vendor: new Map(data.fabricVendors.map((row) => [row.id, row.code])),
+      combination: new Map(data.sizeRatios.map((row) => [row.id, row])),
+    }),
+    [data],
+  )
+  // The other lists wait for the primary fabric before a PO.
+  const waitsForPrimary = kind !== 'primary_fabric' && !primaryStarted(entry)
   const combination = data.sizeRatios.find((row) => row.id === entry.size_ratio_id)
   const sizes = combination.sizes
   const saved = itemsOf(entry, kind)
@@ -299,6 +316,25 @@ export function MaterialListDialog({ entry, sample, kind, data, canEdit, isAdmin
   // Rows that no longer say what their drawing says: the drawing was changed after the list was saved.
   const changeNames = { fabric: (id) => fabricName(id), vendor: (id) => vendorCode(id) }
   const changesOf = (line) => (fabric && line.cad_row_id && cadRowById.has(line.cad_row_id) ? drawingChanges(line, cadRowById.get(line.cad_row_id), changeNames) : [])
+  // The secondary fabric of the same drawing, to look at from the primary fabric list.
+  const secondarySaved = itemsOf(entry, 'secondary_fabric')
+  const secondaryShown =
+    kind === 'primary_fabric' && drawing
+      ? secondarySaved.length
+        ? toFabricItems(secondarySaved)
+        : drawing.rows.filter((row) => row.fabric_type === 'secondary').map(fabricItemFromCadRow)
+      : []
+  // From the drawing, back to this list or all the way out (not past unsaved work).
+  const drawingTrail = [
+    {
+      label: 'Material lists',
+      onClick: () => {
+        setDrawingBox(null)
+        if (!dirty) onClose()
+      },
+    },
+    { label: `${KIND_LABEL[kind]} list: ${entry.wishlist_no}`, onClick: () => setDrawingBox(null) },
+  ]
   const takeChanges = (line) => setLine(line.key, Object.fromEntries(changesOf(line).map((change) => [change.field, change.value])))
   const changedLines = fabric ? lines.filter((line) => changesOf(line).length > 0) : []
   const changedOpen = changedLines.filter((line) => !locked(line))
@@ -419,6 +455,7 @@ export function MaterialListDialog({ entry, sample, kind, data, canEdit, isAdmin
   return (
     <Modal
       title={`${KIND_LABEL[kind]} list: ${entry.wishlist_no}`}
+      trail={[{ label: 'Material lists' }]}
       onClose={onClose}
       dirty={canEdit && dirty}
       width={1080}
@@ -508,6 +545,23 @@ export function MaterialListDialog({ entry, sample, kind, data, canEdit, isAdmin
               />
             ) : (
               <strong data-drawing-fixed>{drawing ? cadTitle(drawing) : 'Not chosen yet'}</strong>
+            )}
+            {drawing && (
+              <span className="cell-buttons" data-drawing-buttons>
+                <button type="button" className="btn btn--small" onClick={() => setDrawingBox({ mode: 'view' })}>
+                  View drawing
+                </button>
+                {data.access.cad && (
+                  <button type="button" className="btn btn--small" onClick={() => setDrawingBox({ mode: 'edit' })}>
+                    Edit drawing
+                  </button>
+                )}
+                {canEdit && (
+                  <button type="button" className="btn btn--small" onClick={() => setDrawingBox({ mode: 'fabric' })}>
+                    Change fabric
+                  </button>
+                )}
+              </span>
             )}
             <span className="hint">
               {assignedCads.length === 1
@@ -882,10 +936,55 @@ export function MaterialListDialog({ entry, sample, kind, data, canEdit, isAdmin
           </button>
         )}
 
+        {kind === 'primary_fabric' && drawing && (
+          <section className="material-view" aria-label="Secondary fabric, to look at only" data-secondary-view>
+            <h3 className="section-title">Secondary fabric (view only)</h3>
+            {secondaryShown.length === 0 ? (
+              <p className="hint">This drawing has no secondary fabric.</p>
+            ) : (
+              <table className="cad-table material-table">
+                <thead>
+                  <tr>
+                    <th>FABRIC NAME</th>
+                    <th>PARTICULARS</th>
+                    <th>VENDOR CODE</th>
+                    <th>RATE</th>
+                    <th>TO ORDER (MTR)</th>
+                    <th>STATUS</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {secondaryShown.map((line) => {
+                    const row = cadRowById.get(line.cad_row_id)
+                    const needed = fabricRequired(line, entry.qty, tolerance)
+                    const item = line.id ? secondarySaved.find((other) => other.id === line.id) : null
+                    return (
+                      <tr key={line.key}>
+                        <td data-label="Fabric name">{fabricName(line.fabric_id) || <span className="badge badge--pending">Pending</span>}</td>
+                        <td data-label="Particulars">{row ? particular(row.particular_id) : 'Added by hand'}</td>
+                        <td data-label="Vendor code">{vendorCode(line.vendor_id) || '—'}</td>
+                        <td data-label="Rate">{line.rate || '—'}</td>
+                        <td data-label="To order (mtr)">{needed ? needed.order : '—'}</td>
+                        <td data-label="Status">{item ? <ItemStanding item={item} /> : <span className="hint">Not on its list yet</span>}</td>
+                      </tr>
+                    )
+                  })}
+                </tbody>
+              </table>
+            )}
+            <InfoTip>Its PO is raised from the secondary fabric list, once at least one primary fabric of this item is ordered.</InfoTip>
+          </section>
+        )}
+
         {confirmed && canEdit && (
           <section className="material-orders" aria-label="Purchase orders">
             <h3 className="section-title">Raise purchase orders</h3>
             {byVendor.size === 0 && <p className="hint">Nothing is waiting for a PO.</p>}
+            {byVendor.size > 0 && waitsForPrimary && (
+              <p className="hint" data-waits-primary>
+                A PO can be raised here once at least one primary fabric of this item is ordered.
+              </p>
+            )}
             {byVendor.size > 0 && (
               <InfoTip>
                 One PO per vendor. It carries every {family} of this wishlist item that is confirmed and still to order from
@@ -900,8 +999,8 @@ export function MaterialListDialog({ entry, sample, kind, data, canEdit, isAdmin
                     key={vendorId}
                     type="button"
                     className="btn btn--primary"
-                    disabled={dirty}
-                    title={dirty ? 'Save your changes first' : ''}
+                    disabled={dirty || waitsForPrimary}
+                    title={dirty ? 'Save your changes first' : waitsForPrimary ? 'Order a primary fabric first' : ''}
                     onClick={() => onRaise({ family, vendorId })}
                   >
                     Raise PO to {vendor?.code} ({count} {count === 1 ? 'item' : 'items'})
@@ -931,6 +1030,48 @@ export function MaterialListDialog({ entry, sample, kind, data, canEdit, isAdmin
           name={marking.name}
           onClose={() => setMarking(null)}
           onDone={() => onChanged(`${marking.name} marked not required.`)}
+        />
+      )}
+      {drawingBox && drawing && drawingBox.mode === 'view' && (
+        <Modal
+          title={cadTitle(drawing)}
+          trail={drawingTrail}
+          onClose={() => setDrawingBox(null)}
+          width={1100}
+          footer={(requestClose) => (
+            <button type="button" className="btn btn--primary" autoFocus onClick={requestClose}>
+              Back to the list
+            </button>
+          )}
+        >
+          <div data-drawing-view>
+            <CadCard cad={drawing} sample={sample} data={data} lookups={cadLookups} canCad={false} canFabric={false} onPrimary={() => {}} />
+          </div>
+        </Modal>
+      )}
+      {drawingBox && drawing && drawingBox.mode === 'edit' && (
+        <CadForm
+          cad={drawing}
+          data={data}
+          trail={drawingTrail}
+          onClose={() => setDrawingBox(null)}
+          onSaved={async () => {
+            await onReload()
+            setDrawingBox(null)
+          }}
+        />
+      )}
+      {drawingBox && drawing && drawingBox.mode === 'fabric' && (
+        <CadFabricDialog
+          cad={drawing}
+          data={data}
+          lookups={cadLookups}
+          trail={drawingTrail}
+          onClose={() => setDrawingBox(null)}
+          onSaved={async () => {
+            await onReload()
+            setDrawingBox(null)
+          }}
         />
       )}
     </Modal>

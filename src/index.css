@@ -3150,3 +3150,22 @@ td.material-actions .btn + .btn {
   border-color: var(--primary);
   color: #fff;
 }
+
+/* ---------- The trail of steps above a box: where you are and the way back ---------- */
+.modal-heading {
+  min-width: 0;
+}
+.trail {
+  font-size: 12.5px;
+  color: var(--text-muted);
+  margin-bottom: 2px;
+}
+.trail .link {
+  font-size: inherit;
+}
+.trail-here {
+  font-weight: 600;
+}
+.material-view .cad-table {
+  margin-top: 6px;
+}

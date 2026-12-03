@@ -5,6 +5,9 @@ Newest first. A changed decision is not deleted: a new entry is added that repla
 
 | Date | Decision | Reason |
 |---|---|---|
+| 3 Dec 2026 | The secondary fabric is shown in the primary fabric list for viewing only | Nihal: "only for viewing" |
+| 3 Dec 2026 | The other lists wait for at least one primary fabric to be ordered, not for the whole primary fabric list; applied to the accessory lists as well as the secondary fabric | Nihal: "the po cannot be raised until one of the primary fabric is not ordered"; widening to accessories told to him, not asked |
+| 3 Dec 2026 | Updated renamed Confirmed; Part PO raised for a partly ordered list | Nihal asked what Updated means and for "part po raised" |
 | 3 Dec 2026 | Colour specific accessories follow Base or Neutral only; a neutral colour is named; existing Alternate ones become Base | Nihal: "remove the alternate color dropdown, only neutral and base", "in neutral we have to specify the color name", "change them to base" |
 | 3 Dec 2026 | Instructions go behind an i button; live information (errors, warnings, counts, empty states) stays visible | Nihal: "remove the label texts everywhere… keep i button for information text"; the split confirmed with "yes" |
 | 30 Nov 2026 | Material lists open as a short list; details show on click; vendor and rate stay on the line | Nihal: "should be like grocery list when opened first time, details should show when clicked", "vendor and rate stay" |

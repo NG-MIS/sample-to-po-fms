@@ -18,6 +18,7 @@ import {
   mergePoLines,
   piecesCovered,
   primaryLinesToBring,
+  primaryStarted,
   toAccessoryItems,
   formatMoney,
   formatQty,
@@ -193,6 +194,10 @@ export function PoForm({ entry, family, vendorId, listKind, carry, onEditList, o
     if (grocery && !/^\d{1,7}$/.test(qty.trim())) return setError('Wishlist qty must be a whole number.')
     if (grocery && Number(qty) < 1) return setError('Wishlist qty must be 1 or more.')
     if (grocery && chosen.length === 0) return setError('Tick at least one line to order.')
+    // the other fabrics and accessories wait for a primary fabric: one already ordered, or one on this PO
+    if (grocery && !primaryStarted(entry) && !chosen.some((line) => lookups.item.get(line.material_item_id)?.kind === 'primary_fabric')) {
+      return setError('Order at least one primary fabric of this item first, or tick one on this PO.')
+    }
     const problem = checkPoLines(grocery ? chosen : lines, kind, isOpen)
     if (problem) return setError(problem)
     setBusy(true)

@@ -384,7 +384,7 @@ const newTable = (changes = {}) => ({ key: `table-${++tableCounter}`, id: null, 
 // ---------- New CAD (one or several tables at once), or edit one CAD ----------
 //   cad    - the CAD being edited, or null for new
 //   start  - for a new CAD: { sample, sizeRatioId, copyFrom } to begin from
-export function CadForm({ cad, start, data, onClose, onSaved, onPrimary }) {
+export function CadForm({ cad, start, data, onClose, onSaved, onPrimary, trail }) {
   const isNew = !cad
   const combinationOf = (id) => data.sizeRatios.find((row) => row.id === id)
   // Pcs in a set of a size and ratio, from the Sizes and ratios master.
@@ -487,6 +487,7 @@ export function CadForm({ cad, start, data, onClose, onSaved, onPrimary }) {
   return (
     <Modal
       title={isNew ? 'New CAD' : `Edit ${cad.cad_no}`}
+      trail={trail}
       onClose={onClose}
       dirty={dirty}
       width={1100}
@@ -663,7 +664,7 @@ export function CadForm({ cad, start, data, onClose, onSaved, onPrimary }) {
 
 // ---------- Fabric, vendor and rate of the rows of one CAD ----------
 
-export function CadFabricDialog({ cad, data, lookups, onClose, onSaved }) {
+export function CadFabricDialog({ cad, data, lookups, onClose, onSaved, trail }) {
   const initial = useMemo(() => toCadFabricRows(cad), [cad])
   const [rows, setRows] = useState(initial)
   const [busy, setBusy] = useState(false)
@@ -698,6 +699,7 @@ export function CadFabricDialog({ cad, data, lookups, onClose, onSaved }) {
   return (
     <Modal
       title={`Fabric of ${cad.cad_no}`}
+      trail={trail}
       onClose={onClose}
       dirty={dirty}
       width={900}

@@ -24,6 +24,7 @@ import {
   orderableItems,
   poLookups,
   primaryLinesToBring,
+  primaryStarted,
   toAccessoryItems,
 } from '../lib/materials.js'
 import { BUCKET, callSampleAction, canWorkOn, latestImage, loadSampleData } from '../lib/sampleData.js'
@@ -71,13 +72,13 @@ export default function MaterialsPage() {
     [data],
   )
 
-  // Primary fabric comes first. The other lists wait until it is ordered.
+  // Primary fabric comes first. The other lists wait until at least one primary fabric is ordered.
   const pending = useMemo(() => {
     const lists = {}
     KINDS.forEach(({ key }) => {
       lists[key] = entries.filter(
         (entry) =>
-          !listOrdered(entry, key) && (key === 'primary_fabric' || listOrdered(entry, 'primary_fabric')),
+          !listOrdered(entry, key) && (key === 'primary_fabric' || primaryStarted(entry)),
       )
     })
     return lists
@@ -255,6 +256,7 @@ export default function MaterialsPage() {
           data={data}
           canEdit={canWorkOn(openedEntry.sample, data, profile)}
           isAdmin={isAdmin}
+          onReload={reload}
           onClose={() => (raising?.paused ? setRaising({ ...raising, paused: false }) : setOpened(null))}
           onChanged={async (message) => {
             await reload()
