@@ -1,3 +1,4 @@
+import InfoTip from '../components/InfoTip.jsx'
 import { useMemo, useState } from 'react'
 import { numberTyped } from '../lib/calc.js'
 import ClickableImage from '../components/ClickableImage.jsx'
@@ -152,7 +153,7 @@ export function ReceiveDialog({ po, data, onClose, onSaved }) {
               label="Lot number series"
               htmlFor="receive-series"
               required
-              hint={`${newLots.length === 1 ? 'One item gets its' : `${newLots.length} items get their`} lot number now.`}
+              note={`${newLots.length === 1 ? 'One item gets its' : `${newLots.length} items get their`} lot number now.`}
             >
               <PickList
                 id="receive-series"
@@ -207,7 +208,7 @@ export function ReceiveDialog({ po, data, onClose, onSaved }) {
                   </div>
                 )}
               </div>
-              {!line.lot_no && !closed && <p className="hint po-line-required">If the vendor sent something similar instead, change the name here. It can be changed only now, at the first receipt.</p>}
+              {!line.lot_no && !closed && <InfoTip>If the vendor sent something similar instead, change the name here. It can be changed only now, at the first receipt.</InfoTip>}
               <table className="cad-table receive-table">
                 <thead>
                   <tr>
@@ -244,10 +245,10 @@ export function ReceiveDialog({ po, data, onClose, onSaved }) {
             </div>
           )
         })}
-        <p className="hint">
+        <InfoTip>
           Fill only what came now; leave the rest empty. More than ordered is accepted and shown as excess. A colour is
           complete once what has come is within {formatQty(allowance)}% of what was ordered.
-        </p>
+        </InfoTip>
         {error && (
           <p className="alert alert--error" role="alert">
             {error}
@@ -352,10 +353,10 @@ function CompleteDialog({ line, name, onClose, onSaved }) {
       )}
     >
       <form id="complete-form" onSubmit={save} noValidate>
-        <p className="hint fabric-intro">
+        <InfoTip>
           Use this when the item came short and no more is expected. Nothing more can then be received against it. Only a
           person with authority All can open it again.
-        </p>
+        </InfoTip>
         <Field label="Remark" htmlFor="complete-remark">
           <input id="complete-remark" className="input" value={remark} onChange={(event) => setRemark(event.target.value)} />
         </Field>

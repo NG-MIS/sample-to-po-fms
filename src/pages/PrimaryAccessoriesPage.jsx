@@ -208,7 +208,7 @@ function PrimaryAccessoryForm({ row, all, onClose, onSaved }) {
           label="Name"
           htmlFor="primary-accessory-name"
           required
-          hint={known && !known.is_primary ? `"${known.name}" is already in the accessories list. Saving marks it as a primary accessory.` : null}
+          note={known && !known.is_primary ? `"${known.name}" is already in the accessories list. Saving marks it as a primary accessory.` : null}
         >
           <input id="primary-accessory-name" className="input" value={name} onChange={(event) => setName(event.target.value)} />
         </Field>

@@ -1,3 +1,4 @@
+import InfoTip from '../components/InfoTip.jsx'
 import { useMemo, useState } from 'react'
 import Modal from '../components/Modal.jsx'
 import PickList from '../components/PickList.jsx'
@@ -143,7 +144,7 @@ export function ProcessRemarkDialog({ remark = null, sample = null, samples = []
             <PickList id="process-remark-processes" multiple options={options(data.processes, processIds)} value={processIds} onChange={setProcessIds} />
           </Field>
         </div>
-        <p className="hint">Tag at least one department or process. The remark can be typed, spoken or a picture, or any mix of these.</p>
+        <InfoTip>Tag at least one department or process. The remark can be typed, spoken or a picture, or any mix of these.</InfoTip>
         <RemarksEditor bucket={BUCKET} items={items} onChange={setItems} draft={draft} onDraftChange={setDraft} />
         {error && (
           <p className="alert alert--error" role="alert">

@@ -1,3 +1,4 @@
+import InfoTip from '../components/InfoTip.jsx'
 import { useMemo, useRef, useState } from 'react'
 import ClickableImage from '../components/ClickableImage.jsx'
 import DataTable from '../components/DataTable.jsx'
@@ -293,7 +294,7 @@ export function SampleBody({ sample, data, onChanged }) {
           </span>
         ))}
       >
-      <p className="hint">The highest one available is shown as the sample&rsquo;s picture.</p>
+      <InfoTip>The highest one available is shown as the sample&rsquo;s picture.</InfoTip>
       <div className="stage-grid">
         {STAGES.map((stage) => (
           <StageTile
@@ -544,7 +545,7 @@ export function SampleBody({ sample, data, onChanged }) {
               By {names.person.get(sample.sent_to_cad_by)}, {formatDateTime(sample.sent_to_cad_at)}. CAD can make the drawing before the final approval.
             </p>
           ) : (
-            <p className="hint">For a sample that is not final approved yet but needs its CAD drawing. It then shows in Pending drawing.</p>
+            <InfoTip>For a sample that is not final approved yet but needs its CAD drawing. It then shows in Pending drawing.</InfoTip>
           )}
           <div className="piece-actions">
             {!closed && !isApproved(sample) && !sample.sent_to_cad_at && (canApprove || isAdmin) && (
@@ -1001,20 +1002,20 @@ export function ApprovalDialog({ sample, stage, correct = false, sizeRatios, onC
         {!correct && stage === 'initial' && (
           <p className="hint">
             {latest ? `Changes were requested ${sample.approvals.changesRequested} ${sample.approvals.changesRequested === 1 ? 'time' : 'times'} so far. ` : ''}
-            Maybe asks for changes and lets you approve again later. No closes the sample: everything on it stops.
+            <InfoTip>Maybe asks for changes and lets you approve again later. No closes the sample: everything on it stops.</InfoTip>
           </p>
         )}
         {!correct && stage === 'final' && (
-          <p className="hint">Once saved, only a person with authority All can change the final approval.</p>
+          <InfoTip>Once saved, only a person with authority All can change the final approval.</InfoTip>
         )}
         {offersWishlist && (
           <div className="approval-wishlist">
             <h3 className="section-title section-title--next">
               Add to wishlist now <span className="hint">optional</span>
             </h3>
-            <p className="hint fabric-intro">
+            <InfoTip>
               Add the size, ratio and quantity to produce. Without it, the sample waits under Wishlist, Newly approved.
-            </p>
+            </InfoTip>
             <WishlistLinesEditor
               lines={wishLines}
               onChange={setWishLines}

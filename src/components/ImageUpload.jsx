@@ -1,3 +1,4 @@
+import InfoTip from './InfoTip.jsx'
 import { useRef, useState } from 'react'
 import ClickableImage from './ClickableImage.jsx'
 import ImageEditor from './ImageEditor.jsx'
@@ -57,9 +58,7 @@ export default function ImageUpload({ bucket, path, file, onFileChange, onRemove
             Remove
           </button>
         )}
-        <p className="hint">
-          {error ? <span className="error-text">{error}</span> : 'JPG, PNG or WEBP. You can rotate, crop and compress it.'}
-        </p>
+        <p className="hint">{error ? <span className="error-text">{error}</span> : <InfoTip>JPG, PNG or WEBP. You can rotate, crop and compress it.</InfoTip>}</p>
       </div>
       {editing && (
         <ImageEditor

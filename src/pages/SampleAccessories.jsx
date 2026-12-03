@@ -1,3 +1,4 @@
+import InfoTip from '../components/InfoTip.jsx'
 import { useMemo, useState } from 'react'
 import { numberTyped } from '../lib/calc.js'
 import DataTable from '../components/DataTable.jsx'
@@ -251,9 +252,9 @@ export function AccessoryDialog({ sample, data, onClose, onSaved }) {
       )}
     >
       <form id="accessories-form" onSubmit={save} noValidate>
-        <p className="hint fabric-intro">
+        <InfoTip>
           Only the accessory name is needed on a line. Qty, vendor code, rate and remarks can be filled in later.
-        </p>
+        </InfoTip>
         <AccessoryLinesEditor
           lines={lines}
           onChange={setLines}

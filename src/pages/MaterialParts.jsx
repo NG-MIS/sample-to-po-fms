@@ -1,3 +1,4 @@
+import InfoTip from '../components/InfoTip.jsx'
 import { Fragment, useMemo, useState } from 'react'
 import { digitsTyped, numberTyped } from '../lib/calc.js'
 import HoverCard from '../components/HoverCard.jsx'
@@ -177,7 +178,7 @@ export function NotRequiredDialog({ item, name, onClose, onDone }) {
       )}
     >
       <form id="not-required-form" onSubmit={save} noValidate>
-        <p className="hint fabric-intro">No PO will be raised for this material. Only a person with authority All can take the mark off again.</p>
+        <InfoTip>No PO will be raised for this material. Only a person with authority All can take the mark off again.</InfoTip>
         <Field label="Reason" htmlFor="not-required-reason" required>
           <PickList id="not-required-reason" options={NOT_REQUIRED_REASONS} value={reason} onChange={setReason} clearable={false} />
         </Field>
@@ -460,11 +461,11 @@ export function MaterialListDialog({ entry, sample, kind, data, canEdit, isAdmin
             </dd>
           </div>
         </dl>
-        <p className="hint fabric-intro">
+        <InfoTip>
           {confirmed
             ? 'This list is confirmed. A material can still be changed until it is on a PO or marked not required.'
             : 'Fill the list, then press Confirm list. POs can be raised only from a confirmed list. A list with nothing in it can be confirmed too, when there is nothing to order.'}
-        </p>
+        </InfoTip>
 
         {primaryShown.length > 0 && (
           <section className="material-view" aria-label="Primary accessory list, to look at only">
@@ -734,10 +735,10 @@ export function MaterialListDialog({ entry, sample, kind, data, canEdit, isAdmin
           </table>
         )}
         {fabric && (
-          <p className="hint">
+          <InfoTip>
             To order = Msrmnt ÷ No. of pcs in layer × {entry.qty} pcs
             {Number(tolerance) ? `, plus ${formatQty(tolerance)}% more,` : ','} rounded up to the next 10.
-          </p>
+          </InfoTip>
         )}
 
         {skipped && (
@@ -761,7 +762,7 @@ export function MaterialListDialog({ entry, sample, kind, data, canEdit, isAdmin
             <button type="button" className="btn" disabled={busy} onClick={() => markListNotRequired(true)}>
               Not required
             </button>
-            <span className="hint">For an item with no secondary accessory, in place of a list.</span>
+            <InfoTip>For an item with no secondary accessory, in place of a list.</InfoTip>
           </div>
         )}
         {kind === 'secondary_accessory' && canEdit && (
@@ -779,10 +780,10 @@ export function MaterialListDialog({ entry, sample, kind, data, canEdit, isAdmin
               createLabel={addLabel}
               placeholder="Tick the accessories…"
             />
-            <span className="hint">
+            <InfoTip>
               Tick them from the accessories master, or type a new name to add it. A table opens below for each one to fill
               its details.
-            </span>
+            </InfoTip>
           </div>
         )}
         {!fabric && lines.length > 0 && (
@@ -886,10 +887,10 @@ export function MaterialListDialog({ entry, sample, kind, data, canEdit, isAdmin
             <h3 className="section-title">Raise purchase orders</h3>
             {byVendor.size === 0 && <p className="hint">Nothing is waiting for a PO.</p>}
             {byVendor.size > 0 && (
-              <p className="hint">
+              <InfoTip>
                 One PO per vendor. It carries every {family} of this wishlist item that is confirmed and still to order from
                 that vendor.
-              </p>
+              </InfoTip>
             )}
             <div className="material-order-buttons">
               {[...byVendor.entries()].map(([vendorId, count]) => {

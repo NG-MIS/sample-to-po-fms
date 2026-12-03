@@ -1,3 +1,4 @@
+import InfoTip from '../components/InfoTip.jsx'
 import { useMemo, useState } from 'react'
 import { numberTyped } from '../lib/calc.js'
 import DataTable from '../components/DataTable.jsx'
@@ -200,9 +201,9 @@ export function FabricDialog({ sample, data, onClose, onSaved }) {
       )}
     >
       <form id="fabrics-form" onSubmit={save} noValidate>
-        <p className="hint fabric-intro">
+        <InfoTip>
           Only the fabric name is needed on a line. Components, vendor code and rate can be filled in later.
-        </p>
+        </InfoTip>
         <FabricLinesEditor
           lines={lines}
           onChange={setLines}

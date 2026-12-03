@@ -5,6 +5,7 @@ Newest first. A changed decision is not deleted: a new entry is added that repla
 
 | Date | Decision | Reason |
 |---|---|---|
+| 3 Dec 2026 | Instructions go behind an i button; live information (errors, warnings, counts, empty states) stays visible | Nihal: "remove the label texts everywhere… keep i button for information text"; the split confirmed with "yes" |
 | 30 Nov 2026 | Material lists open as a short list; details show on click; vendor and rate stay on the line | Nihal: "should be like grocery list when opened first time, details should show when clicked", "vendor and rate stay" |
 | 30 Nov 2026 | A wishlist quantity that is not full sets is raised to the next full set by itself, not refused; existing items are left alone | Nihal: "automatic set to nearest rounded up set"; confirmed with "ok" |
 | 29 Nov 2026 | When a drawing changes after its fabric list was saved, the list shows "The drawing has changed" and a person presses Update from drawing; nothing is overwritten by itself | Nihal: "it show drawing has changed" |

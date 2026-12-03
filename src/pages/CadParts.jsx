@@ -1,3 +1,4 @@
+import InfoTip from '../components/InfoTip.jsx'
 import { Fragment, useMemo, useState } from 'react'
 import { digitsTyped, numberTyped } from '../lib/calc.js'
 import ClickableImage from '../components/ClickableImage.jsx'
@@ -514,7 +515,7 @@ export function CadForm({ cad, start, data, onClose, onSaved, onPrimary }) {
             onChange={changeSample}
             placeholder={sampleOptions.length ? 'Select…' : 'No sample has its final approval yet'}
           />
-          {isNew && <p className="hint">Only samples whose final approval is Yes are listed.</p>}
+          {isNew && <InfoTip>Only samples whose final approval is Yes are listed.</InfoTip>}
         </div>
         {sample && (
           <div className="cad-form-picture" data-cad-picture>
@@ -647,9 +648,9 @@ export function CadForm({ cad, start, data, onClose, onSaved, onPrimary }) {
             Add another CAD for this sample
           </button>
         )}
-        <p className="hint cad-form-note">
+        <InfoTip>
           Fabric name, vendor and rate of each row are filled in afterwards by the people who look after the sample.
-        </p>
+        </InfoTip>
         {error && (
           <p className="alert alert--error" role="alert">
             {error}
@@ -1126,10 +1127,6 @@ export function PrimaryAccessoryDialog({ sample, sizeRatioId, data, canEdit, onC
       )}
     >
       <form id="primary-form" onSubmit={save} noValidate>
-        <p className="hint fabric-intro">
-          One list for every wishlist item of {sample.sample_no} in {sizeLabel(combination)}. The qty is for one garment
-          piece. If it changes with the size, click the last size of the first group; the next group starts after it.
-        </p>
         {none && lines.length === 0 && (
           <p className="alert alert--ok" data-primary-none>
             Marked as not required: this design has no primary accessory.{' '}
@@ -1140,25 +1137,19 @@ export function PrimaryAccessoryDialog({ sample, sizeRatioId, data, canEdit, onC
             )}
           </p>
         )}
-        {canEdit && !none && saved.length === 0 && lines.length === 0 && (
-          <div className="primary-add" data-primary-skip>
-            <button type="button" className="btn" disabled={busy} onClick={() => markNone(true)}>
-              Not required
-            </button>
-            <span className="hint">For a design with no primary accessory. The list then shows "Not required" instead of pending.</span>
-          </div>
-        )}
         {canEdit && chips.length > 0 && (
           <div className="primary-chips" data-primary-chips>
-            <span className="field-label">Most used first. Click to add or take away.</span>
+            <span className="field-label">
+              Most used <InfoTip>The most used accessories come first. Click one to add it, click again to take it away.</InfoTip>
+            </span>
             <div className="primary-chip-list">
-              {chips.map((option) => {
+              {chips.map((option, at) => {
                 const on = pickedValues.includes(option.value)
                 return (
                   <button
                     key={option.value}
                     type="button"
-                    className={`chip-button ${on ? 'chip-button--on' : ''}`}
+                    className={`chip-button chip-button--${at % 2 ? 'pista' : 'amber'} ${on ? 'chip-button--on' : ''}`}
                     aria-pressed={on}
                     onClick={() => setPicked(on ? pickedValues.filter((value) => value !== option.value) : [...pickedValues, option.value])}
                   >
@@ -1171,9 +1162,17 @@ export function PrimaryAccessoryDialog({ sample, sizeRatioId, data, canEdit, onC
         )}
         {canEdit && (
           <div className="primary-pick" data-primary-pick>
-            <label className="field-label" htmlFor="primary-pick">
-              Primary accessories of this design
-            </label>
+            <div className="field-head">
+              <label className="field-label" htmlFor="primary-pick">
+                Primary accessories of this design
+              </label>
+              <InfoTip>
+                One list for every wishlist item of {sample.sample_no} in {sizeLabel(combination)}. Tick the accessories from the
+                primary accessory master, or type a new name to add it. A table opens below for each one; the details can be
+                filled now or later. The qty is for one garment piece. If it changes with the size, click the last size of the
+                first group; the next group starts after it.
+              </InfoTip>
+            </div>
             <PickList
               id="primary-pick"
               multiple
@@ -1184,10 +1183,6 @@ export function PrimaryAccessoryDialog({ sample, sizeRatioId, data, canEdit, onC
               createLabel={addLabel}
               placeholder="Tick the accessories…"
             />
-            <span className="hint">
-              Tick them from the primary accessory master, or type a new name to add it. A table opens below for each one.
-              The details can be filled now or later.
-            </span>
           </div>
         )}
         {canEdit && otherSizes.length > 0 && (
@@ -1198,7 +1193,7 @@ export function PrimaryAccessoryDialog({ sample, sizeRatioId, data, canEdit, onC
                 {sizeLabel(other)} ({primaryLinesFor(sample, other.id).length})
               </button>
             ))}
-            <span className="hint">Copies that list here, fitted to these sizes. Change anything afterwards.</span>
+            <InfoTip>Copies that list here, fitted to these sizes. Change anything afterwards.</InfoTip>
           </div>
         )}
         {lines.length === 0 && <p className="hint">No primary accessory has been added yet.</p>}
@@ -1229,7 +1224,16 @@ export function PrimaryAccessoryDialog({ sample, sizeRatioId, data, canEdit, onC
             <button type="button" className="btn" onClick={() => setLines((previous) => [...previous, { ...newPrimaryLine(sizes), byHand: true }])}>
               Add accessory
             </button>
-            <span className="hint">For one more table: the same accessory again, or one that is not ticked above.</span>
+            <InfoTip>For one more table: the same accessory again, or one that is not ticked above.</InfoTip>
+          </div>
+        )}
+        {canEdit && !none && saved.length === 0 && lines.length === 0 && (
+          <div className="primary-add" data-primary-skip>
+            <button type="button" className="btn" disabled={busy} onClick={() => markNone(true)}>
+              Not required
+            </button>
+            <span className="hint">Click Not required if there is no primary accessory.</span>
+            <InfoTip>The list then shows "Not required" instead of pending.</InfoTip>
           </div>
         )}
         {error && (

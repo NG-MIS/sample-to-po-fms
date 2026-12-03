@@ -1,3 +1,4 @@
+import InfoTip from '../components/InfoTip.jsx'
 import { useCallback, useMemo, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import ClickableImage from '../components/ClickableImage.jsx'
@@ -799,11 +800,8 @@ function SampleForm({ sample, lists, onClose, onSaved }) {
             label="Series"
             htmlFor="sample-prefix"
             required
-            hint={
-              chosenSeries
-                ? `Next number: ${nextSampleNo(chosenSeries)}`
-                : 'The sample number is made from the prefix of the series.'
-            }
+            hint="The sample number is made from the prefix of the series."
+            note={chosenSeries ? `Next number: ${nextSampleNo(chosenSeries)}` : null}
           >
             <PickList
               id="sample-prefix"
@@ -832,7 +830,7 @@ function SampleForm({ sample, lists, onClose, onSaved }) {
           label="Designer"
           htmlFor="sample-designer"
           required
-          hint={designerOptions.length ? null : 'Nobody qualifies yet. A designer is an active person in department Sample with the role Designer.'}
+          note={designerOptions.length ? null : 'Nobody qualifies yet. A designer is an active person in department Sample with the role Designer.'}
         >
           <PickList
             id="sample-designer"
@@ -845,7 +843,8 @@ function SampleForm({ sample, lists, onClose, onSaved }) {
         <Field
           label="References (optional)"
           htmlFor="sample-reference"
-          hint={referenceOptions.length ? 'Pick one or more. Their pictures come from Masters.' : 'No active reference yet. They are added in Masters, under References.'}
+          hint="Pick one or more. Their pictures come from Masters."
+          note={referenceOptions.length ? null : 'No active reference yet. They are added in Masters, under References.'}
         >
           <PickList
             id="sample-reference"
@@ -861,7 +860,8 @@ function SampleForm({ sample, lists, onClose, onSaved }) {
             label="Components"
             htmlFor="sample-components"
             required
-            hint={componentOptions.length ? 'Pick one or more.' : 'No active component yet. Add them in Masters, under Components.'}
+            hint="Pick one or more."
+            note={componentOptions.length ? null : 'No active component yet. Add them in Masters, under Components.'}
           >
             <PickList
               id="sample-components"
@@ -969,7 +969,7 @@ function SampleForm({ sample, lists, onClose, onSaved }) {
         {!fabricsLocked && (
           <div className="form-wide">
             <h3 className="section-title section-title--next">
-              Fabrics <span className="hint">optional, can also be added later from the Fabrics tab</span>
+              Fabrics <InfoTip>optional, can also be added later from the Fabrics tab</InfoTip>
             </h3>
             <FabricLinesEditor
               lines={fabricLines}
@@ -985,7 +985,7 @@ function SampleForm({ sample, lists, onClose, onSaved }) {
         {!fabricsLocked && (
           <div className="form-wide">
             <h3 className="section-title section-title--next">
-              Accessories <span className="hint">optional, can also be added later from the Accessories tab</span>
+              Accessories <InfoTip>optional, can also be added later from the Accessories tab</InfoTip>
             </h3>
             <AccessoryLinesEditor
               lines={accessoryLines}
@@ -999,7 +999,7 @@ function SampleForm({ sample, lists, onClose, onSaved }) {
 
         <div className="form-wide">
           <h3 className="section-title section-title--next">
-            Remarks <span className="hint">optional, add as many as you need</span>
+            Remarks <InfoTip>optional, add as many as you need</InfoTip>
           </h3>
           <RemarksEditor bucket={BUCKET} items={remarks} onChange={setRemarks} draft={draft} onDraftChange={setDraft} />
         </div>

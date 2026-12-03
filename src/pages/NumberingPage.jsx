@@ -1,3 +1,4 @@
+import InfoTip from '../components/InfoTip.jsx'
 import { useMemo, useState } from 'react'
 import { digitsTyped, numberTyped } from '../lib/calc.js'
 import DataTable from '../components/DataTable.jsx'
@@ -186,10 +187,10 @@ function DesignNumbers({ series, isAdmin, onSaved }) {
   return (
     <section className="design-box" aria-label="Design numbers">
       <h3 className="section-title">Design numbers</h3>
-      <p className="hint">
+      <InfoTip>
         One running series of plain numbers. A sample gets the next one from the Design no tab of Samples, after its
         final approval is Yes.
-      </p>
+      </InfoTip>
       <dl className="details">
         <div>
           <dt>Starting number</dt>
@@ -273,10 +274,10 @@ function PurchaseSettings({ settings, isAdmin, onSaved }) {
   return (
     <section className="design-box purchase-box" aria-label="Purchase orders">
       <h3 className="section-title">Purchase orders</h3>
-      <p className="hint">
+      <InfoTip>
         PO numbers are one running series: PO- and the next number. Fabric tolerance is how much more fabric is ordered
         than the drawing needs, for emergencies; the quantity is then rounded up to the next 10.
-      </p>
+      </InfoTip>
       <dl className="details">
         <div>
           <dt>Starting PO number</dt>
@@ -342,10 +343,10 @@ function PurchaseSettings({ settings, isAdmin, onSaved }) {
           </button>
         </form>
       )}
-      <p className="hint">
+      <InfoTip>
         Receiving allowance: an ordered colour counts as fully received once what has come is within this much of what
         was ordered. More than this much over is shown as excess.
-      </p>
+      </InfoTip>
       {error && (
         <p className="alert alert--error" role="alert">
           {error}
@@ -400,10 +401,10 @@ function LotSeries({ rows, isAdmin, onSaved }) {
   return (
     <section className="design-box lot-box" aria-label="Lot number series">
       <h3 className="section-title">Lot number series</h3>
-      <p className="hint">
+      <InfoTip>
         Used only for received material. Every PO item gets one lot number at its first receipt, from the series the
         person picks, and each colour gets a letter: FB-1234-A, FB-1234-B. Fabric and accessories have separate series.
-      </p>
+      </InfoTip>
       <DataTable
         tableId="lot-series"
         title="Lot number series"
@@ -514,7 +515,7 @@ function LotSeriesForm({ row, onClose, onSaved }) {
             onChange={(event) => setPrefix(event.target.value.toUpperCase().replace(/[^A-Z0-9]/g, ''))}
           />
         </Field>
-        <Field label="Starting number" htmlFor="lot-series-start" required hint={preview && !used ? `The first lot will be ${preview}.` : null}>
+        <Field label="Starting number" htmlFor="lot-series-start" required note={preview && !used ? `The first lot will be ${preview}.` : null}>
           <input
             id="lot-series-start"
             className="input"
@@ -614,7 +615,7 @@ function SeriesForm({ row, onClose, onSaved }) {
           label="Starting number"
           htmlFor="series-start"
           required
-          hint={preview && !used ? `The first sample will be ${preview}.` : null}
+          note={preview && !used ? `The first sample will be ${preview}.` : null}
         >
           <input
             id="series-start"

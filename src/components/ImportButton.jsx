@@ -1,3 +1,4 @@
+import InfoTip from './InfoTip.jsx'
 import { useMemo, useRef, useState } from 'react'
 import DataTable from './DataTable.jsx'
 import Modal from './Modal.jsx'
@@ -212,7 +213,7 @@ function ImportDialog({ title, templateTitle, fields, prepare, saveRecord, onDon
           {error}
         </p>
       )}
-      <p className="hint">Import only adds new rows. It never changes or removes what is already there.</p>
+      <InfoTip>Import only adds new rows. It never changes or removes what is already there.</InfoTip>
     </Modal>
   )
 }

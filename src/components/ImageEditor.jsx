@@ -1,3 +1,4 @@
+import InfoTip from './InfoTip.jsx'
 import { useEffect, useRef, useState } from 'react'
 import Modal from './Modal.jsx'
 import {
@@ -238,7 +239,7 @@ export default function ImageEditor({ file, square = false, onDone, onCancel }) 
           </div>
         </div>
       </div>
-      <p className="hint editor-hint">Drag the box to move the crop, or drag a corner to change its size.</p>
+      <InfoTip>Drag the box to move the crop, or drag a corner to change its size.</InfoTip>
 
       <div className="editor-compress" role="radiogroup" aria-label="Compression">
         {Object.entries(PRESETS).map(([key, option]) => (

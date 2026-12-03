@@ -1,3 +1,4 @@
+import InfoTip from './InfoTip.jsx'
 import { useMemo, useState } from 'react'
 import { NavLink, useLocation } from 'react-router-dom'
 import ClickableImage from './ClickableImage.jsx'
@@ -139,8 +140,10 @@ export default function Layout({ children }) {
 export function PageHead({ title, note }) {
   return (
     <div className="page-head">
-      <h1>{title}</h1>
-      {note && <p className="page-note">{note}</p>}
+      <div className="page-title">
+        <h1>{title}</h1>
+        <InfoTip>{note}</InfoTip>
+      </div>
     </div>
   )
 }

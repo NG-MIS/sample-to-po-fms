@@ -1,13 +1,20 @@
+import InfoTip from './InfoTip.jsx'
+
 // A labelled form row. Used by every form so labels, hints and errors look the same.
-export function Field({ label, htmlFor, required = false, hint, error, children }) {
+//   hint - how to fill it: kept behind a small "i" button beside the label
+//   note - something about what is in the box right now: stays visible under it
+export function Field({ label, htmlFor, required = false, hint, note, error, children }) {
   return (
     <div className="field">
-      <label className="field-label" htmlFor={htmlFor}>
-        {label}
-        {required && <span className="field-required"> *</span>}
-      </label>
+      <div className="field-head">
+        <label className="field-label" htmlFor={htmlFor}>
+          {label}
+          {required && <span className="field-required"> *</span>}
+        </label>
+        <InfoTip>{hint}</InfoTip>
+      </div>
       {children}
-      {error ? <p className="hint error-text">{error}</p> : hint ? <p className="hint">{hint}</p> : null}
+      {error ? <p className="hint error-text">{error}</p> : note ? <p className="hint">{note}</p> : null}
     </div>
   )
 }
@@ -25,8 +32,8 @@ export function Tick({ id, label, checked, onChange, disabled = false, hint }) {
           onChange={(event) => onChange(event.target.checked)}
         />
         <span>{label}</span>
+        <InfoTip>{hint}</InfoTip>
       </label>
-      {hint && <p className="hint">{hint}</p>}
     </div>
   )
 }

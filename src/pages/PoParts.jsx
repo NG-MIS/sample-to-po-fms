@@ -1,3 +1,4 @@
+import InfoTip from '../components/InfoTip.jsx'
 import { useMemo, useState } from 'react'
 import { digitsTyped, numberTyped } from '../lib/calc.js'
 import Modal from '../components/Modal.jsx'
@@ -259,9 +260,9 @@ export function PoForm({ entry, family, vendorId, listKind, carry, onEditList, o
     >
       <form id="po-form" onSubmit={save} noValidate>
         {isOpen && !editing && (
-          <p className="hint fabric-intro">
+          <InfoTip>
             An order for anything: something lost, something to reorder, or something that was never on a material list.
-          </p>
+          </InfoTip>
         )}
         <div className="po-head">
           {isOpen && !editing ? (
@@ -332,7 +333,7 @@ export function PoForm({ entry, family, vendorId, listKind, carry, onEditList, o
             </Field>
           )}
           {grocery && (
-            <Field label="Wishlist qty (pcs)" htmlFor="po-wishlist-qty" required hint={`${raisedFrom ? `${fullSetsNote(raisedFrom, combination.pieces_per_set)} ` : ''}${qtyChanged ? `Was ${entry.qty}. Saved on the wishlist item when the PO is raised.` : ''}`}>
+            <Field label="Wishlist qty (pcs)" htmlFor="po-wishlist-qty" required note={`${raisedFrom ? `${fullSetsNote(raisedFrom, combination.pieces_per_set)} ` : ''}${qtyChanged ? `Was ${entry.qty}. Saved on the wishlist item when the PO is raised.` : ''}`}>
               <input id="po-wishlist-qty" className="input" data-no-calc inputMode="numeric" value={qty}
                 onChange={(event) => changeQty(digitsOnly(event.target.value))}
                 onBlur={() => {
@@ -756,12 +757,12 @@ export function PoForm({ entry, family, vendorId, listKind, carry, onEditList, o
         <p className="po-total">
           Total amount: <strong data-po-total>{grandTotal !== null ? formatMoney(grandTotal) : '—'}</strong>
         </p>
-        <p className="hint">
+        <InfoTip>
           {grocery ? 'Untick a line to leave it for another PO. ' : ''}
           Qty is for one colour: one number is taken for every colour (100 with 3 colours = 300). Or write one number
           per colour joined with +, like 100+200+300. Until you type a qty, what is needed is divided equally between
           the colours, each share rounded up to the next 5.
-        </p>
+        </InfoTip>
         {error && (
           <p className="alert alert--error" role="alert">
             {error}
@@ -869,10 +870,10 @@ function PoCancelDialog({ po, onClose, onDone }) {
       )}
     >
       <form id="po-cancel-form" onSubmit={save} noValidate>
-        <p className="hint fabric-intro">
+        <InfoTip>
           A cancelled PO stays in the list, marked Cancelled, and its number is not used again. Its materials can then be
           ordered again.
-        </p>
+        </InfoTip>
         <Field label="Why it is cancelled" htmlFor="po-cancel-remarks">
           <input id="po-cancel-remarks" className="input" value={remarks} onChange={(event) => setRemarks(event.target.value)} />
         </Field>

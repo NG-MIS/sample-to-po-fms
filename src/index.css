@@ -3083,3 +3083,70 @@ td.material-actions .btn + .btn {
 .material-short td:first-child {
   text-align: left;
 }
+
+/* ---------- Help behind a small "i" button ---------- */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+.info-tip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  flex: none;
+  padding: 0;
+  border: 1px solid var(--border-strong);
+  border-radius: 50%;
+  background: var(--surface);
+  color: var(--text-muted);
+  font: italic 700 11px/1 Georgia, 'Times New Roman', serif;
+  cursor: help;
+  vertical-align: middle;
+}
+.info-tip:hover,
+.info-tip:focus-visible {
+  border-color: var(--accent);
+  color: var(--primary);
+}
+.field-head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.page-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.page-title h1 {
+  margin: 0;
+}
+
+/* The primary accessory chips: bold, in amber and pista by turns */
+.chip-button {
+  font-weight: 700;
+}
+.chip-button--amber {
+  background: #ffe2a8;
+  border-color: #e9b949;
+  color: #5c3d00;
+}
+.chip-button--pista {
+  background: #d3ecc0;
+  border-color: #93c572;
+  color: #2c4a14;
+}
+.chip-button.chip-button--on {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: #fff;
+}
