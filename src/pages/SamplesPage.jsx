@@ -4,6 +4,7 @@ import { useSearchParams } from 'react-router-dom'
 import ClickableImage from '../components/ClickableImage.jsx'
 import DataTable from '../components/DataTable.jsx'
 import DoneBox from '../components/DoneBox.jsx'
+import HoverCard from '../components/HoverCard.jsx'
 import ImageUpload from '../components/ImageUpload.jsx'
 import Modal, { ConfirmDialog } from '../components/Modal.jsx'
 import PickList from '../components/PickList.jsx'
@@ -134,6 +135,7 @@ export default function SamplesPage() {
       fabricVendor: new Map((data?.fabricVendors ?? []).map((vendor) => [vendor.id, vendor.code])),
       accessory: nameMap(data?.accessories),
       accessoryVendor: new Map((data?.accessoryVendors ?? []).map((vendor) => [vendor.id, vendor.code])),
+      combination: new Map((data?.sizeRatios ?? []).map((row) => [row.id, row])),
     }),
     [data],
   )
@@ -371,7 +373,35 @@ export default function SamplesPage() {
           </span>
         ),
       },
-      { key: 'wishlist', header: 'WISHLIST', value: (row) => row.wishlist.map((entry) => entry.wishlist_no) },
+      {
+        // how many times the sample is in the wishlist; the entries themselves show on hover
+        key: 'wishlist',
+        header: 'WISHLIST',
+        value: (row) => row.wishlist.map((entry) => entry.wishlist_no),
+        sortValue: (row) => row.wishlist.length,
+        render: (row) =>
+          row.wishlist.length > 0 && (
+            <HoverCard
+              label={`Wishlist items of ${row.sample_no}`}
+              content={
+                <ul className="gist-list" data-wishlist-tip>
+                  {row.wishlist.map((entry) => {
+                    const combination = lookups.combination.get(entry.size_ratio_id)
+                    return (
+                      <li key={entry.id}>
+                        <strong>{entry.wishlist_no}</strong>: {[combination?.size, combination?.ratio].filter(Boolean).join(' ')}, {entry.qty} pcs
+                      </li>
+                    )
+                  })}
+                </ul>
+              }
+            >
+              <span className="tip-text" data-wishlist-count>
+                {row.wishlist.length}
+              </span>
+            </HoverCard>
+          ),
+      },
       {
         key: 'remarks',
         header: 'REMARKS',
