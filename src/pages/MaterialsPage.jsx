@@ -21,6 +21,7 @@ import {
   listOrdered,
   listProgress,
   listStatus,
+  orderState,
   orderableItems,
   poLookups,
   primaryLinesToBring,
@@ -28,7 +29,8 @@ import {
   toAccessoryItems,
 } from '../lib/materials.js'
 import { BUCKET, callSampleAction, canWorkOn, latestImage, loadSampleData } from '../lib/sampleData.js'
-import { ListStatusTip, MaterialListDialog } from './MaterialParts.jsx'
+import StatusSymbol from '../components/StatusSymbol.jsx'
+import { CadCountTip, ListStatusTip, MaterialListDialog } from './MaterialParts.jsx'
 import { PoForm } from './PoParts.jsx'
 import SampleDetail from './SampleDetail.jsx'
 
@@ -159,16 +161,23 @@ export default function MaterialsPage() {
       {
         key: 'cad',
         header: 'CAD DRAWINGS',
-        value: (row) => (cadsOfEntry(row.sample, row).length ? cadsOfEntry(row.sample, row).map((cad) => cad.cad_no) : 'Pending'),
+        // how many drawings; the drawings themselves show on hover and are still searched
+        value: (row) => cadsOfEntry(row.sample, row).map((cad) => cad.cad_no),
+        sortValue: (row) => cadsOfEntry(row.sample, row).length,
+        render: (row) => <CadCountTip entry={row} />,
       },
     ]
     const statusColumn = (kind) => ({
       key: kind.key,
       header: kind.short,
-      value: (row) => LIST_STATUS_LABEL[listStatus(row, kind.key)],
+      // one sign for where the list stands; the status in words, the progress and the
+      // materials show on hover, and are what search, filter and export use
+      value: (row) => [LIST_STATUS_LABEL[listStatus(row, kind.key)], listProgress(row, kind.key)].filter(Boolean).join(', '),
       render: (row) => (
         <button type="button" className="link material-status" aria-label={`${kind.label} list of ${row.wishlist_no}`} onClick={() => openList(row, kind.key)}>
-          <ListStatusTip entry={row} kind={kind.key} data={data} />
+          <ListStatusTip entry={row} kind={kind.key} data={data} heading={[LIST_STATUS_LABEL[listStatus(row, kind.key)], listProgress(row, kind.key)].filter(Boolean).join(' · ')}>
+            <StatusSymbol symbols={data?.statusSymbols} name={`order_${orderState(row, kind.key)}`} />
+          </ListStatusTip>
           {listDrawingChanged(row, kind.key, cadsOfEntry(row.sample, row)) > 0 && (
             <span className="badge badge--pending" data-drawing-changed-mark>
               Drawing changed
@@ -183,7 +192,6 @@ export default function MaterialsPage() {
     return [
       ...first,
       statusColumn(kind),
-      { key: 'progress', header: 'PROGRESS', value: (row) => listProgress(row, tab) },
       ...last,
       {
         key: 'actions',
@@ -235,7 +243,7 @@ export default function MaterialsPage() {
         onChange={(key) => setParams(key === 'primary_fabric' ? {} : { tab: key }, { replace: true })}
       />
       <p className="tab-note">
-        {tab === 'all' ? 'Every wishlist item with its four lists. Click a status to open that list.' : NOTES[tab]}
+        {tab === 'all' ? 'Every wishlist item with its four lists. Click a sign to open that list.' : NOTES[tab]}
       </p>
       <DataTable
         key={tab}

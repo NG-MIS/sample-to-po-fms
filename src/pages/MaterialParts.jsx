@@ -17,6 +17,7 @@ import {
   pickValue,
   primaryDetailsPending,
   primaryLinesFor,
+  rowsMissingFabricDetails,
   sizeLabel,
   typedName,
   typedValue,
@@ -75,6 +76,31 @@ export function ListStatusBadge({ entry, kind }) {
 // list: every material, how much of it is needed, and where it stands.
 //   heading  - an extra first line, such as what a symbol means
 //   children - what the box hangs on; the status badge when left out
+// How many CAD drawings a wishlist item has, with the drawings on hover. Nothing
+// (a dash in a list) when it has none.
+export function CadCountTip({ entry }) {
+  const assigned = cadsOfEntry(entry.sample, entry)
+  if (assigned.length === 0) return null
+  return (
+    <HoverCard
+      label={`CAD drawings of ${entry.wishlist_no}`}
+      content={
+        <ul className="gist-list" data-cad-tip>
+          {assigned.map((cad) => (
+            <li key={cad.id}>
+              <strong>{cadTitle(cad)}</strong>: {cad.rows.length} {cad.rows.length === 1 ? 'row' : 'rows'}, {rowsMissingFabricDetails(cad).length === 0 ? 'fabric filled' : 'fabric pending'}
+            </li>
+          ))}
+        </ul>
+      }
+    >
+      <span className="tip-text" data-cad-count>
+        {assigned.length}
+      </span>
+    </HoverCard>
+  )
+}
+
 export function ListStatusTip({ entry, kind, data, heading, children }) {
   const items = itemsOf(entry, kind)
   const combination = data?.sizeRatios.find((row) => row.id === entry.size_ratio_id)
