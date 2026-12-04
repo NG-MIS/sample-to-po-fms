@@ -3291,3 +3291,31 @@ td.material-actions .btn + .btn {
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
+
+/* Phone, work tabs of Samples (Process to Design no): the sample number is a
+   banner across the top of its bar, with the open/close button on it */
+@media (max-width: 720px) {
+  [data-bars^='samples-'][data-bars$='-bars']:not([data-bars='samples-bars']) .bar-field[data-field='sample_no'] {
+    grid-column: 1 / -1;
+    flex-direction: row;
+    align-items: center;
+    gap: 8px;
+    margin: -8px -12px 2px -12px;
+    padding: 9px 12px 9px 48px;
+    background: var(--primary-soft);
+    border-bottom: 1px solid var(--border);
+  }
+  [data-bars^='samples-'][data-bars$='-bars']:not([data-bars='samples-bars']) .bar-field[data-field='sample_no'] .bar-label {
+    display: none;
+  }
+  [data-bars^='samples-'][data-bars$='-bars']:not([data-bars='samples-bars']) .bar-field[data-field='sample_no'] .bar-value {
+    font-size: 16px;
+  }
+  [data-bars^='samples-'][data-bars$='-bars']:not([data-bars='samples-bars']) .bar-head > .bar-toggle {
+    top: 6px;
+  }
+  /* under the banner the details use the full width of the bar */
+  [data-bars^='samples-'][data-bars$='-bars']:not([data-bars='samples-bars']) .bar-head {
+    padding-left: 12px;
+  }
+}
