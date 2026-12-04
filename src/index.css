@@ -3256,3 +3256,25 @@ td.material-actions .btn + .btn {
     flex-wrap: wrap;
   }
 }
+
+/* A small copy button: just the sign */
+.icon-copy {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  border: 1px solid #1fa855;
+  border-radius: 8px;
+  background: #fff;
+  color: #178a45;
+  cursor: pointer;
+}
+.icon-copy:hover {
+  background: #e9f8ef;
+}
+.icon-copy--done,
+.icon-copy--done:hover {
+  background: #1fa855;
+  color: #fff;
+}

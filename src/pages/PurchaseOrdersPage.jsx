@@ -165,8 +165,24 @@ export default function PurchaseOrdersPage({ family }) {
       align: 'right',
       render: (row) =>
         row.status === 'raised' && (
-          <button type="button" className="btn btn--small btn--whatsapp" data-copy-message={row.po_no} title="Copy the WhatsApp message of this PO" onClick={() => copyMessage(row)}>
-            {copiedNo === row.po_no ? 'Copied ✓' : 'Copy WhatsApp message'}
+          <button
+            type="button"
+            className={`icon-copy ${copiedNo === row.po_no ? 'icon-copy--done' : ''}`}
+            data-copy-message={row.po_no}
+            aria-label={`Copy the WhatsApp message of ${row.po_no}`}
+            title={copiedNo === row.po_no ? 'Copied' : 'Copy WhatsApp message'}
+            onClick={() => copyMessage(row)}
+          >
+            {copiedNo === row.po_no ? (
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="M5 12.5l4.5 4.5L19 7.5" />
+              </svg>
+            ) : (
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <rect x="9" y="9" width="11" height="11" rx="2" />
+                <path d="M5 15V6a2 2 0 0 1 2-2h9" />
+              </svg>
+            )}
           </button>
         ),
     },
