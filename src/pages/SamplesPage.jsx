@@ -464,22 +464,24 @@ export default function SamplesPage() {
         onChange={(key) => setParams(key === 'all' ? {} : { tab: key }, { replace: true })}
       />
       {tab === 'process' && (
-        <ProcessTab rows={waiting.process} lookups={lookups} loading={loading} onOpen={openSample} onSend={sendFrom} onReceive={receiveFrom} />
+        <ProcessTab data={data} onChanged={reload} rows={waiting.process} lookups={lookups} loading={loading} onOpen={openSample} onSend={sendFrom} onReceive={receiveFrom} />
       )}
       {tab === 'complete' && (
-        <CompleteTab rows={waiting.complete} lookups={lookups} loading={loading} onOpen={openSample} onComplete={completeFrom} />
+        <CompleteTab data={data} onChanged={reload} rows={waiting.complete} lookups={lookups} loading={loading} onOpen={openSample} onComplete={completeFrom} />
       )}
       {tab === 'images' && (
-        <ImagesTab rows={waiting.images} lookups={lookups} loading={loading} onOpen={openSample} onSaved={workSaved} onError={setWorkError} />
+        <ImagesTab data={data} onChanged={reload} rows={waiting.images} lookups={lookups} loading={loading} onOpen={openSample} onSaved={workSaved} onError={setWorkError} />
       )}
       {tab === 'fabrics' && (
-        <FabricTab rows={waiting.fabrics} lookups={lookups} loading={loading} onOpen={openSample} onEdit={fabricsFrom} />
+        <FabricTab data={data} onChanged={reload} rows={waiting.fabrics} lookups={lookups} loading={loading} onOpen={openSample} onEdit={fabricsFrom} />
       )}
       {tab === 'accessories' && (
-        <AccessoryTab rows={waiting.accessories} lookups={lookups} loading={loading} onOpen={openSample} onEdit={accessoriesFrom} />
+        <AccessoryTab data={data} onChanged={reload} rows={waiting.accessories} lookups={lookups} loading={loading} onOpen={openSample} onEdit={accessoriesFrom} />
       )}
       {tab === 'design' && (
         <DesignTab
+          data={data}
+          onChanged={reload}
           rows={waiting.design}
           lookups={lookups}
           loading={loading}
@@ -489,7 +491,7 @@ export default function SamplesPage() {
         />
       )}
       {tab === 'approval' && (
-        <ApprovalTab rows={waiting.approval} lookups={lookups} loading={loading} onOpen={openSample} onApprove={approveFrom} onSendToCad={sendToCadFrom} />
+        <ApprovalTab data={data} onChanged={reload} rows={waiting.approval} lookups={lookups} loading={loading} onOpen={openSample} onApprove={approveFrom} onSendToCad={sendToCadFrom} />
       )}
       {byPieces[tab] && (
       <DataTable

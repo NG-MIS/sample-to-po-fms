@@ -18,7 +18,7 @@ import {
   pieceStatus,
   stageImagePath,
 } from '../lib/sampleData.js'
-import { StageImageButton } from './SampleDetail.jsx'
+import { SampleBody, StageImageButton } from './SampleDetail.jsx'
 
 // The work tabs of the Samples screen. Each lists only what is waiting for
 // that activity, and only items the signed-in person may act on.
@@ -57,6 +57,15 @@ function sampleColumns(lookups, onOpen, getSample) {
   ]
 }
 
+// Every work tab is a list of bars. The bar shows what the work needs; designer,
+// product type and collection are inside it with the rest of the sample.
+const INSIDE = ['designer', 'product_type', 'collection']
+const barProps = (getSample, data, onChanged) => ({
+  rowLabel: (row) => getSample(row).sample_no,
+  defaultHidden: INSIDE,
+  renderExpanded: (row) => <SampleBody sample={getSample(row)} data={data} onChanged={onChanged} />,
+})
+
 const contextColumns = (lookups, getSample) => [
   { key: 'designer', header: 'DESIGNER', value: (row) => lookups.person.get(getSample(row).designer_id) ?? '' },
   {
@@ -83,7 +92,7 @@ const pieceColumns = () =>
 
 // ---------- Process tab: send and receive ----------
 
-export function ProcessTab({ rows, lookups, loading, onOpen, onSend, onReceive }) {
+export function ProcessTab({ data, onChanged, rows, lookups, loading, onOpen, onSend, onReceive }) {
   const columns = useMemo(
     () => [
       ...sampleColumns(lookups, onOpen, (row) => row.sample),
@@ -139,7 +148,8 @@ export function ProcessTab({ rows, lookups, loading, onOpen, onSend, onReceive }
         here when it comes back. A closed sample is listed only while a piece is still at a vendor, to be received.
       </p>
       <DataTable
-        tableId="samples-process-by-sample"
+        tableId="samples-process-by-sample-bars"
+        {...barProps((row) => row.sample, data, onChanged)}
         title="Samples in process"
         columns={columns}
         rows={rows}
@@ -182,7 +192,7 @@ export function ReceiveChooser({ row, lookups, onPick, onClose }) {
 
 // ---------- Mark completed tab ----------
 
-export function CompleteTab({ rows, lookups, loading, onOpen, onComplete }) {
+export function CompleteTab({ data, onChanged, rows, lookups, loading, onOpen, onComplete }) {
   const columns = useMemo(
     () => [
       ...sampleColumns(lookups, onOpen, (row) => row.sample),
@@ -225,7 +235,8 @@ export function CompleteTab({ rows, lookups, loading, onOpen, onComplete }) {
         completed once it is received.
       </p>
       <DataTable
-        tableId="samples-complete-by-sample"
+        tableId="samples-complete-by-sample-bars"
+        {...barProps((row) => row.sample, data, onChanged)}
         title="Samples to mark completed"
         columns={columns}
         rows={rows}
@@ -239,7 +250,7 @@ export function CompleteTab({ rows, lookups, loading, onOpen, onComplete }) {
 
 // ---------- Images tab ----------
 
-export function ImagesTab({ rows, lookups, loading, onOpen, onSaved, onError }) {
+export function ImagesTab({ data, onChanged, rows, lookups, loading, onOpen, onSaved, onError }) {
   const columns = useMemo(
     () => [
       {
@@ -280,7 +291,8 @@ export function ImagesTab({ rows, lookups, loading, onOpen, onSaved, onError }) 
         are added.
       </p>
       <DataTable
-        tableId="samples-images"
+        tableId="samples-images-bars"
+        {...barProps((row) => row, data, onChanged)}
         title="Samples missing images"
         columns={columns}
         rows={rows}
@@ -296,7 +308,7 @@ export function ImagesTab({ rows, lookups, loading, onOpen, onSaved, onError }) 
 
 const uniqueSorted = (values) => [...new Set(values.filter(Boolean))].sort()
 
-export function FabricTab({ rows, lookups, loading, onOpen, onEdit }) {
+export function FabricTab({ data, onChanged, rows, lookups, loading, onOpen, onEdit }) {
   const columns = useMemo(
     () => [
       ...sampleColumns(lookups, onOpen, (row) => row.sample),
@@ -349,7 +361,8 @@ export function FabricTab({ rows, lookups, loading, onOpen, onEdit }) {
         Completed: every component has a fabric. The number on the tab counts the samples that are not completed.
       </p>
       <DataTable
-        tableId="samples-fabric-status"
+        tableId="samples-fabric-status-bars"
+        {...barProps((row) => row.sample, data, onChanged)}
         title="Sample fabrics"
         columns={columns}
         rows={rows}
@@ -361,7 +374,7 @@ export function FabricTab({ rows, lookups, loading, onOpen, onEdit }) {
   )
 }
 
-export function AccessoryTab({ rows, lookups, loading, onOpen, onEdit }) {
+export function AccessoryTab({ data, onChanged, rows, lookups, loading, onOpen, onEdit }) {
   const columns = useMemo(
     () => [
       ...sampleColumns(lookups, onOpen, (row) => row.sample),
@@ -411,7 +424,8 @@ export function AccessoryTab({ rows, lookups, loading, onOpen, onEdit }) {
         on the tab counts the samples that are Pending.
       </p>
       <DataTable
-        tableId="samples-accessory-status"
+        tableId="samples-accessory-status-bars"
+        {...barProps((row) => row.sample, data, onChanged)}
         title="Sample accessories"
         columns={columns}
         rows={rows}
@@ -425,7 +439,7 @@ export function AccessoryTab({ rows, lookups, loading, onOpen, onEdit }) {
 
 // ---------- Design number tab ----------
 
-export function DesignTab({ rows, lookups, loading, nextNumber, onOpen, onAssign }) {
+export function DesignTab({ data, onChanged, rows, lookups, loading, nextNumber, onOpen, onAssign }) {
   const columns = useMemo(
     () => [
       ...sampleColumns(lookups, onOpen, (row) => row),
@@ -464,7 +478,8 @@ export function DesignTab({ rows, lookups, loading, nextNumber, onOpen, onAssign
           : 'The starting design number has not been set yet: a person with authority All sets it in Masters, under Numbering.'}
       </p>
       <DataTable
-        tableId="samples-design-number"
+        tableId="samples-design-number-bars"
+        {...barProps((row) => row, data, onChanged)}
         title="Samples waiting for a design number"
         columns={columns}
         rows={rows}
@@ -476,7 +491,7 @@ export function DesignTab({ rows, lookups, loading, nextNumber, onOpen, onAssign
   )
 }
 
-export function ApprovalTab({ rows, lookups, loading, onOpen, onApprove, onSendToCad }) {
+export function ApprovalTab({ data, onChanged, rows, lookups, loading, onOpen, onApprove, onSendToCad }) {
   const columns = useMemo(
     () => [
       ...sampleColumns(lookups, onOpen, (row) => row),
@@ -545,7 +560,8 @@ export function ApprovalTab({ rows, lookups, loading, onOpen, onApprove, onSendT
         approval. A sample whose initial approval is No is closed and leaves this list.
       </p>
       <DataTable
-        tableId="samples-approval"
+        tableId="samples-approval-bars"
+        {...barProps((row) => row, data, onChanged)}
         title="Samples awaiting approval"
         columns={columns}
         rows={rows}

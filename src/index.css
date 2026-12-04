@@ -3221,16 +3221,38 @@ td.material-actions .btn + .btn {
 @media (max-width: 720px) {
   [data-bars='wishlist-bars'] .bar-head,
   [data-bars='wishlist-bars'].bars--actions .bar-head {
-    grid-template-columns: 28px repeat(4, minmax(0, 1fr));
-  }
-  [data-bars='wishlist-bars'] .bar-toggle {
-    grid-row: 1 / span 4;
-    align-self: start;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
   }
   [data-bars='wishlist-bars'] .bar-field--empty {
     display: flex;
   }
   [data-bars='wishlist-bars'] .bar-field[data-field='primary_accessory'] {
     grid-column: span 2;
+  }
+}
+
+/* Bars: the buttons of a bar take the room they need */
+.bars--actions .bar-head {
+  grid-template-columns: 28px repeat(var(--bar-columns, 1), minmax(0, 1fr)) minmax(64px, max-content);
+}
+.bar-actions {
+  white-space: nowrap;
+}
+/* On a phone the open/close button sits in the corner and the fields use the full width */
+@media (max-width: 720px) {
+  .bar-head,
+  .bars--actions .bar-head {
+    position: relative;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    padding-left: 48px;
+  }
+  .bar-head > .bar-toggle {
+    position: absolute;
+    left: 10px;
+    top: 10px;
+  }
+  .bar-actions {
+    white-space: normal;
+    flex-wrap: wrap;
   }
 }

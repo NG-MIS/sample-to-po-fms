@@ -5,6 +5,7 @@ Newest first. A changed decision is not deleted: a new entry is added that repla
 
 | Date | Decision | Reason |
 |---|---|---|
+| 4 Dec 2026 | Work tabs of Samples are bars without designer, product type and collection; an opened bar shows the whole sample | Nihal: those three are not needed initially, "make them accordion style too"; the whole sample inside keeps it the same as All samples |
 | 4 Dec 2026 | Wishlist as bars with signs for ordering and receiving of each list; signs and colours kept in a Symbols master | Nihal: accordion style, symbols "in master with color picker", "make both options" (symbol and colour both changeable) |
 | 4 Dec 2026 | The signs are plain signs (✔ ■ ◯ ✖ —), not picture emoji | A picture emoji keeps its own colours, so the colour picked in the master would not show |
 | 4 Dec 2026 | A sample whose CAD accessory list is marked not required shows No on the bar | Nihal asked for Yes or No only; the reason shows on hover and inside the bar |
