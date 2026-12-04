@@ -9,6 +9,7 @@ import { formatDate, formatDateTime, friendlyError } from '../lib/format.js'
 import { formatQty, poAmount, poLineName, poLookups, poVendor } from '../lib/materials.js'
 import { loadSampleData } from '../lib/sampleData.js'
 import PoMessageBox from '../components/PoMessageBox.jsx'
+import { poMessage } from '../lib/poMessage.js'
 import { PoForm, PoLinesTable, PoView } from './PoParts.jsx'
 import { PoStandingBadge, PoTrackDialog } from './ReceivingParts.jsx'
 import { PO_RECEIVE_LABEL, poReceiveStatus } from '../lib/receiving.js'
@@ -38,6 +39,7 @@ export default function PurchaseOrdersPage({ family }) {
   const [notice, setNotice] = useState('')
   const [messageNo, setMessageNo] = useState(null) // the PO whose WhatsApp message is shown
   const [raised, setRaised] = useState(false) // it was raised just now
+  const [copiedNo, setCopiedNo] = useState(null) // the PO whose message was copied just now
   const [params, setParams] = useSearchParams()
 
   const orders = useMemo(() => (data?.purchaseOrders ?? []).filter((po) => po.kind === family), [data, family])
@@ -144,6 +146,32 @@ export default function PurchaseOrdersPage({ family }) {
     </div>
   )
 
+  // Copies the WhatsApp message of a PO straight from its bar. If the browser will
+  // not let it, the message box opens so it can be copied by hand.
+  const copyMessage = async (po) => {
+    try {
+      await navigator.clipboard.writeText(poMessage(po, lookups, data.purchaseSettings?.fabric_tolerance ?? 0))
+      setCopiedNo(po.po_no)
+      setTimeout(() => setCopiedNo((now) => (now === po.po_no ? null : now)), 2500)
+    } catch {
+      setMessageNo(po.po_no)
+    }
+  }
+  const barColumns = [
+    ...orderColumns,
+    {
+      key: 'actions',
+      header: '',
+      align: 'right',
+      render: (row) =>
+        row.status === 'raised' && (
+          <button type="button" className="btn btn--small btn--whatsapp" data-copy-message={row.po_no} title="Copy the WhatsApp message of this PO" onClick={() => copyMessage(row)}>
+            {copiedNo === row.po_no ? 'Copied ✓' : 'Copy WhatsApp message'}
+          </button>
+        ),
+    },
+  ]
+
   const lineColumns = useMemo(
     () => [
       ...poColumns,
@@ -198,7 +226,7 @@ export default function PurchaseOrdersPage({ family }) {
           key={tab}
           tableId={`${family}-pos-bars`}
           title={`${FAMILY_TITLE[family]}${tab === 'all' ? '' : ` ${tab}`}`}
-          columns={orderColumns}
+          columns={barColumns}
           rows={byLevel[tab]}
           loading={loading}
           rowLabel={(row) => row.po_no}
