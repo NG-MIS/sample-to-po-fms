@@ -281,6 +281,7 @@ export default function MaterialsPage() {
           family={raising.family}
           vendorId={raising.vendorId}
           listKind={raising.listKind}
+          ofKind={raising.ofKind}
           carry={raising.carry}
           data={data}
           onListChanged={async (carry) => {

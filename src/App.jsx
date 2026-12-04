@@ -67,7 +67,9 @@ export default function App() {
         <Route path="/wishlist" element={<WishlistPage />} />
         <Route path="/cad" element={<CadPage />} />
         <Route path="/materials" element={<MaterialsPage />} />
-        <Route path="/purchase-orders" element={<PurchaseOrdersPage />} />
+        <Route path="/fabric-pos" element={<PurchaseOrdersPage key="fabric" family="fabric" />} />
+        <Route path="/accessory-pos" element={<PurchaseOrdersPage key="accessory" family="accessory" />} />
+        <Route path="/purchase-orders" element={<Navigate to="/fabric-pos" replace />} />
         <Route path="/fabric-receiving" element={<ReceivingPage key="fabric" kind="fabric" />} />
         <Route path="/accessory-receiving" element={<ReceivingPage key="accessory" kind="accessory" />} />
         {/* Every master is a tab of the one Masters screen */}

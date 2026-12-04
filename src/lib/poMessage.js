@@ -1,3 +1,4 @@
+import { formatDate } from './format.js'
 // A purchase order as a WhatsApp message for the vendor, and the link that opens
 // WhatsApp with the message already typed.
 
@@ -7,12 +8,8 @@ const RULE = '━━━━━━━━━━━━━━━━━━'
 const UNIT = { mtr: 'm', pcs: 'pcs', inch: 'inch' }
 const rupees = (value) => Number(value).toLocaleString('en-IN', { maximumFractionDigits: 2 })
 const plain = (value) => String(Number(value))
-// 2026-11-29 -> 29-11-2026, or 29-11-26 when short
-const dayFirst = (value, short = false) => {
-  if (!value) return ''
-  const [year, month, day] = value.split('-')
-  return `${day}-${month}-${short ? year.slice(2) : year}`
-}
+// 2026-11-09 -> 9-11-26, as every date in the app
+const dayFirst = (value) => formatDate(value)
 
 // The quantity of each colour of a line: one number is for every colour, numbers
 // joined with + are one per colour.
@@ -53,11 +50,11 @@ export function poMessage(po, lookups, tolerance) {
     ].filter(Boolean)
     if (facts.length) out.push(`  📐 ${facts.join('  ·  ')}`)
     out.push(`  TOTAL : ${formatQty(line.total_qty)} ${unit} | ₹ ${rupees(line.amount)}/-`)
-    if (!oneDate && line.promised_date) out.push(`  🚚 DELIVERY BY : ${dayFirst(line.promised_date, true)}`)
+    if (!oneDate && line.promised_date) out.push(`  🚚 DELIVERY BY : ${dayFirst(line.promised_date)}`)
   })
 
   if (po.lines.length > 1) out.push(`💰 PO TOTAL : ₹ ${rupees(poAmount(po))}/-`)
-  if (oneDate) out.push(`🚚 DELIVERY BY : ${dayFirst(dates[0], true)}`)
+  if (oneDate) out.push(`🚚 DELIVERY BY : ${dayFirst(dates[0])}`)
   if (po.remarks) out.push(`📝 ${po.remarks}`)
   out.push(RULE)
   return out.join('\n')

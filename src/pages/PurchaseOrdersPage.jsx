@@ -6,10 +6,10 @@ import { PageHead } from '../components/Layout.jsx'
 import { useAuth } from '../lib/auth.jsx'
 import { useLoad } from '../lib/data.js'
 import { formatDate, formatDateTime, friendlyError } from '../lib/format.js'
-import { PO_KIND_LABEL, formatQty, poAmount, poLineName, poLookups, poVendor } from '../lib/materials.js'
+import { formatQty, poAmount, poLineName, poLookups, poVendor } from '../lib/materials.js'
 import { loadSampleData } from '../lib/sampleData.js'
 import PoMessageBox from '../components/PoMessageBox.jsx'
-import { PoForm, PoView } from './PoParts.jsx'
+import { PoForm, PoLinesTable, PoView } from './PoParts.jsx'
 import { PoStandingBadge, PoTrackDialog } from './ReceivingParts.jsx'
 import { PO_RECEIVE_LABEL, poReceiveStatus } from '../lib/receiving.js'
 
@@ -17,10 +17,18 @@ const STATUS_LABEL = { raised: 'Raised', cancelled: 'Cancelled' }
 const TYPE_LABEL = { primary: 'Primary', secondary: 'Secondary' }
 const money = (value) => Math.round(Number(value) * 100) / 100
 
-// Purchase orders: every PO raised from the material lists, and open orders.
-//   Purchase orders - one row per PO
-//   PO lines        - one row per line, for filtering by item, colour or date
-export default function PurchaseOrdersPage() {
+const FAMILY_TITLE = { fabric: 'Fabric POs', accessory: 'Accessory POs' }
+// What the bar of a PO does not show; it is inside the bar.
+const PO_INSIDE = ['wishlist_no', 'amount', 'receiving', 'remarks', 'raised_by', 'raised_on']
+// Primary or secondary: a PO is one or the other, by what is on its lines. An open
+// order has neither.
+const levelOfPo = (po) => (po.is_open ? 'open' : (po.lines.find((line) => line.item_type)?.item_type ?? 'open'))
+
+// The POs of fabric, or of accessories (family): every PO raised from the material
+// lists, and open orders.
+//   Primary, Secondary, Open orders, All - one bar per PO
+//   PO lines - one row per line, for filtering by item, colour or date
+export default function PurchaseOrdersPage({ family }) {
   const { profile, isAdmin } = useAuth()
   const { data, loading, error, reload } = useLoad(() => loadSampleData(profile))
   const [viewingId, setViewingId] = useState(null)
@@ -32,7 +40,8 @@ export default function PurchaseOrdersPage() {
   const [raised, setRaised] = useState(false) // it was raised just now
   const [params, setParams] = useSearchParams()
 
-  const orders = useMemo(() => data?.purchaseOrders ?? [], [data])
+  const orders = useMemo(() => (data?.purchaseOrders ?? []).filter((po) => po.kind === family), [data, family])
+  const byLevel = useMemo(() => ({ primary: orders.filter((po) => levelOfPo(po) === 'primary'), secondary: orders.filter((po) => levelOfPo(po) === 'secondary'), open: orders.filter((po) => levelOfPo(po) === 'open'), all: orders }), [orders])
   const lookups = useMemo(() => (data ? poLookups(data) : null), [data])
   const lines = useMemo(() => orders.flatMap((po) => po.lines.map((line) => ({ ...line, po }))), [orders])
   // An open order can be raised by the people who look after samples, and by the designer of any sample.
@@ -44,10 +53,13 @@ export default function PurchaseOrdersPage() {
   const allowance = data?.purchaseSettings?.receive_allowance ?? 0
 
   const tabs = [
-    { key: 'orders', label: 'Purchase orders', count: orders.length },
+    { key: 'primary', label: 'Primary', count: byLevel.primary.length },
+    { key: 'secondary', label: 'Secondary', count: byLevel.secondary.length },
+    { key: 'open', label: 'Open orders', count: byLevel.open.length },
+    { key: 'all', label: 'All', count: orders.length },
     { key: 'lines', label: 'PO lines', count: lines.length },
   ]
-  const tab = params.get('tab') === 'lines' ? 'lines' : 'orders'
+  const tab = tabs.some((item) => item.key === params.get('tab')) ? params.get('tab') : 'primary'
 
   const poColumns = useMemo(() => {
     const po = (row) => row.po ?? row
@@ -64,27 +76,41 @@ export default function PurchaseOrdersPage() {
         ),
       },
       { key: 'order_date', header: 'ORDER DATE', value: (row) => formatDate(po(row).order_date), sortValue: (row) => po(row).order_date },
-      { key: 'kind', header: 'FABRIC / ACCESSORY', value: (row) => PO_KIND_LABEL[po(row).kind] },
-      { key: 'open', header: 'OPEN ORDER', value: (row) => (po(row).is_open ? 'Yes' : 'No') },
-      { key: 'vendor_code', header: 'VENDOR CODE', value: (row) => poVendor(po(row), lookups)?.code ?? '' },
-      { key: 'vendor', header: 'VENDOR NAME', value: (row) => poVendor(po(row), lookups)?.name ?? '' },
-      { key: 'wishlist_no', header: 'WISHLIST ID', value: (row) => lookups.entry.get(po(row).wishlist_entry_id)?.wishlist_no ?? '' },
-      { key: 'sample_no', header: 'SAMPLE NO', value: (row) => lookups.sample.get(po(row).sample_id)?.sample_no ?? '' },
-      { key: 'design_no', header: 'DESIGN NO', value: (row) => lookups.sample.get(po(row).sample_id)?.design_no ?? '' },
+      {
+        // sample number and design number together: VM-511 – LB-3001
+        key: 'sample_design',
+        header: 'SAMPLE NO – DESIGN NO',
+        value: (row) => {
+          const sample = lookups.sample.get(po(row).sample_id)
+          return sample ? [sample.sample_no, sample.design_no].filter(Boolean).join(' – ') : ''
+        },
+      },
     ]
   }, [lookups])
+  // the vendor is shown by its code only
+  const tailColumns = useMemo(() => {
+    const po = (row) => row.po ?? row
+    return [
+      { key: 'vendor_code', header: 'VENDOR CODE', value: (row) => poVendor(po(row), lookups)?.code ?? '' },
+      { key: 'open', header: 'OPEN ORDER', value: (row) => (po(row).is_open ? 'Yes' : 'No') },
+    ]
+  }, [lookups])
+  const wishlistColumn = useMemo(() => ({ key: 'wishlist_no', header: 'WISHLIST ID', value: (row) => lookups.entry.get((row.po ?? row).wishlist_entry_id)?.wishlist_no ?? '' }), [lookups])
 
   const orderColumns = useMemo(
     () => [
       ...poColumns,
-      { key: 'items', header: 'LINES', align: 'right', value: (row) => row.lines.length },
-      { key: 'amount', header: 'AMOUNT', align: 'right', value: (row) => money(poAmount(row)) },
       {
         key: 'status',
         header: 'STATUS',
         value: (row) => STATUS_LABEL[row.status],
         render: (row) => <span className={`badge badge--${row.status === 'raised' ? 'completed' : 'skip'}`}>{STATUS_LABEL[row.status]}</span>,
       },
+      ...tailColumns,
+      { key: 'items', header: 'LINES', align: 'right', value: (row) => row.lines.length },
+      // ----- inside the bar -----
+      wishlistColumn,
+      { key: 'amount', header: 'AMOUNT', align: 'right', value: (row) => money(poAmount(row)) },
       {
         key: 'receiving',
         header: 'RECEIVING',
@@ -95,12 +121,34 @@ export default function PurchaseOrdersPage() {
       { key: 'raised_by', header: 'RAISED BY', value: (row) => lookups.person.get(row.created_by)?.name ?? '' },
       { key: 'raised_on', header: 'RAISED ON', value: (row) => formatDateTime(row.created_at), sortValue: (row) => row.created_at },
     ],
-    [poColumns, lookups, allowance],
+    [poColumns, tailColumns, wishlistColumn, lookups, allowance],
+  )
+
+  // Inside an opened bar: what the bar does not show, and the lines of the PO.
+  const orderBody = (row) => (
+    <div data-po-body={row.po_no}>
+      <dl className="details wishlist-body">
+        {orderColumns
+          .filter((column) => PO_INSIDE.includes(column.key))
+          .map((column) => {
+            const content = column.render ? column.render(row) : [column.value(row)].flat().join(', ')
+            return (
+              <div key={column.key} data-field={column.key}>
+                <dt>{column.header}</dt>
+                <dd>{content === '' || content === null || content === undefined || content === false ? '—' : content}</dd>
+              </div>
+            )
+          })}
+      </dl>
+      <PoLinesTable po={row} lookups={lookups} />
+    </div>
   )
 
   const lineColumns = useMemo(
     () => [
       ...poColumns,
+      ...tailColumns,
+      wishlistColumn,
       { key: 'item', header: 'ITEM NAME', value: (row) => poLineName(row, lookups) },
       { key: 'item_type', header: 'TYPE', value: (row) => TYPE_LABEL[row.item_type] ?? '' },
       { key: 'dimension', header: 'DIMENSION', value: (row) => row.dimension ?? '' },
@@ -117,7 +165,7 @@ export default function PurchaseOrdersPage() {
       { key: 'paina', header: 'PAINA', align: 'right', value: (row) => (row.paina === null ? '' : Number(row.paina)) },
       { key: 'status', header: 'STATUS', value: (row) => STATUS_LABEL[row.po.status] },
     ],
-    [poColumns, lookups],
+    [poColumns, tailColumns, wishlistColumn, lookups],
   )
 
   const openButton = canOpen && (
@@ -131,7 +179,7 @@ export default function PurchaseOrdersPage() {
   return (
     <>
       <PageHead
-        title="Purchase orders"
+        title={FAMILY_TITLE[family]}
         note="POs raised from the material lists, one per wishlist item and vendor, and open orders. A PO is raised from Material lists; only a person with authority All can change or cancel one."
       />
       {error && (
@@ -144,23 +192,26 @@ export default function PurchaseOrdersPage() {
           {notice}
         </p>
       )}
-      <Tabs tabs={tabs} value={tab} label="Purchase order views" onChange={(key) => setParams(key === 'orders' ? {} : { tab: key }, { replace: true })} />
-      {tab === 'orders' && (
+      <Tabs tabs={tabs} value={tab} label="Purchase order views" onChange={(key) => setParams(key === 'primary' ? {} : { tab: key }, { replace: true })} />
+      {tab !== 'lines' && (
         <DataTable
-          tableId="purchase-orders"
-          title="Purchase orders"
+          key={tab}
+          tableId={`${family}-pos-bars`}
+          title={`${FAMILY_TITLE[family]}${tab === 'all' ? '' : ` ${tab}`}`}
           columns={orderColumns}
-          rows={orders}
+          rows={byLevel[tab]}
           loading={loading}
-          onRowClick={(row) => setViewingId(row.id)}
-          emptyText="No PO has been raised yet."
+          rowLabel={(row) => row.po_no}
+          defaultHidden={PO_INSIDE}
+          renderExpanded={orderBody}
+          emptyText={tab === 'all' ? 'No PO has been raised yet.' : tab === 'open' ? 'There is no open order.' : `No ${tab} PO has been raised yet.`}
           searchPlaceholder="Search POs…"
           toolbar={openButton}
         />
       )}
       {tab === 'lines' && (
         <DataTable
-          tableId="purchase-order-lines"
+          tableId={`${family}-po-lines`}
           title="PO lines"
           columns={lineColumns}
           rows={lines}
@@ -227,6 +278,7 @@ export default function PurchaseOrdersPage() {
       {adding && (
         <PoForm
           open
+          family={family}
           data={data}
           onClose={() => setAdding(false)}
           onSaved={async (number) => {

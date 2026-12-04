@@ -76,6 +76,7 @@ Next to discuss: the CAD stage (CAD drawing and its approval).
 | 25 Nov 2026 | Design number assignment and the accessory list of a sample (31 database rule checks; 46 new screen checks, 475 pass in total) |
 | 25 Nov 2026 | Wishlist: Sizes and ratios master, entries at final approval or later, Wishlist screen (29 database rule checks; 43 new screen checks, 520 pass in total) |
 | 25 Nov 2026 | CAD drawings (table view, new, copy, assign to wishlist, fabric by sample people) and the primary accessory list with size groups (41 database rule checks; 69 new screen checks, 591 pass in total) |
+| 4 Dec 2026 | Purchase orders split into Fabric POs and Accessory POs, each with Primary, Secondary, Open orders, All and PO lines; POs as bars; a PO is either primary or secondary; vendor name off the screen; every date as D-M-YY (3 database rule checks; 8 new screen checks, 1169 pass in total) |
 | 4 Dec 2026 | Samples, Fabrics and Accessories tabs: fabrics, components without fabric and accessories as counts with the list on hover (checks changed, 1161 pass in total) |
 | 4 Dec 2026 | Material lists: CAD drawings as a count with the drawings on hover; list status and progress as one sign with the details on hover, on every tab (1 new screen check, 1161 pass in total) |
 | 4 Dec 2026 | Samples work tabs (Process, Mark completed, Images, Fabrics, Accessories, Approval, Design no) as bars, with designer, product type and collection inside; bar buttons take the room they need; phone bars use the full width (2 new screen checks, 1160 pass in total) |

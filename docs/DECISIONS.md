@@ -5,6 +5,9 @@ Newest first. A changed decision is not deleted: a new entry is added that repla
 
 | Date | Decision | Reason |
 |---|---|---|
+| 4 Dec 2026 | A PO never mixes primary and secondary materials | Nihal chose this (option 3) so the Primary and Secondary parts of the PO screens are clean |
+| 4 Dec 2026 | Open orders have their own tab on the PO screens | An open order is not tied to a list, so it is neither primary nor secondary |
+| 4 Dec 2026 | Dates are shown as D-M-YY everywhere | Nihal: "date should be D-M-YY format everywhere" |
 | 4 Dec 2026 | Material lists show one sign per list in place of status and progress columns | Nihal: "two headers can be combined in one if we use symbol and tooltip" |
 | 4 Dec 2026 | Work tabs of Samples are bars without designer, product type and collection; an opened bar shows the whole sample | Nihal: those three are not needed initially, "make them accordion style too"; the whole sample inside keeps it the same as All samples |
 | 4 Dec 2026 | Wishlist as bars with signs for ordering and receiving of each list; signs and colours kept in a Symbols master | Nihal: accordion style, symbols "in master with color picker", "make both options" (symbol and colour both changeable) |

@@ -472,7 +472,8 @@ export function MaterialListDialog({ entry, sample, kind, data, canEdit, isAdmin
 
   // One PO per vendor: the vendors that still have something to order.
   const family = familyOf(kind)
-  const open = orderableItems(entry, family)
+  // a PO is either primary or secondary: only the materials of this list go on it
+  const open = orderableItems(entry, family).filter((item) => item.kind === kind)
   const byVendor = new Map()
   open.forEach((item) => {
     const vendor = vendorOfItem(item)
@@ -1016,8 +1017,8 @@ export function MaterialListDialog({ entry, sample, kind, data, canEdit, isAdmin
             )}
             {byVendor.size > 0 && (
               <InfoTip>
-                One PO per vendor. It carries every {family} of this wishlist item that is confirmed and still to order from
-                that vendor.
+                One PO per vendor. It carries everything on this list that is confirmed and still to order from that vendor. A PO
+                is either primary or secondary, never both.
               </InfoTip>
             )}
             <div className="material-order-buttons">
@@ -1030,7 +1031,7 @@ export function MaterialListDialog({ entry, sample, kind, data, canEdit, isAdmin
                     className="btn btn--primary"
                     disabled={dirty || waitsForPrimary}
                     title={dirty ? 'Save your changes first' : waitsForPrimary ? 'Order a primary fabric first' : ''}
-                    onClick={() => onRaise({ family, vendorId })}
+                    onClick={() => onRaise({ family, vendorId, ofKind: kind })}
                   >
                     Raise PO to {vendor?.code} ({count} {count === 1 ? 'item' : 'items'})
                   </button>

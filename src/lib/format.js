@@ -1,24 +1,18 @@
-const dateTime = new Intl.DateTimeFormat('en-GB', {
-  day: '2-digit',
-  month: 'short',
-  year: 'numeric',
-  hour: '2-digit',
-  minute: '2-digit',
-  hour12: true,
-})
+// Every date in the app shows as day-month-year in short form: 4-12-26.
+const shortDate = (date) => `${date.getDate()}-${date.getMonth() + 1}-${String(date.getFullYear()).slice(2)}`
+const timeOnly = new Intl.DateTimeFormat('en-GB', { hour: '2-digit', minute: '2-digit', hour12: true })
 
 export function formatDateTime(value) {
   if (!value) return ''
-  return dateTime.format(new Date(value))
+  const date = new Date(value)
+  return `${shortDate(date)}, ${timeOnly.format(date)}`
 }
-
-const dateOnly = new Intl.DateTimeFormat('en-GB', { day: '2-digit', month: 'short', year: 'numeric' })
 
 // For plain dates stored as YYYY-MM-DD (no time of day).
 export function formatDate(value) {
   if (!value) return ''
   const [year, month, day] = value.split('-').map(Number)
-  return dateOnly.format(new Date(year, month - 1, day))
+  return shortDate(new Date(year, month - 1, day))
 }
 
 // Today's date on this computer, as YYYY-MM-DD.

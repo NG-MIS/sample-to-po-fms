@@ -53,13 +53,15 @@ const text = (value) => (value === null || value === undefined || String(value).
 // Three ways in:
 //   { entry, family, vendorId } - a PO from the material lists of a wishlist item
 //   { entry, family, listKind } - the same, for one list with the vendor chosen here
+//   ofKind - with a vendor: the one list the PO is for. A PO is either primary or
+//            secondary, never both, so it carries the materials of one list only.
 //   { open: true }              - an open order: anything, for any vendor
 //   { po }                      - changing a raised PO (authority All)
 // A PO from the lists is a short list, one row per material, like a shopping list:
 //   carry      - what was typed before the form was put aside to change a list
 //   onEditList - called with (kind, what was typed) to change the list of a row
 //   onListChanged - called with what was typed, after a row was marked not required
-export function PoForm({ entry, family, vendorId, listKind, carry, onEditList, onListChanged, open = false, po, data, onClose, onSaved }) {
+export function PoForm({ entry, family, vendorId, listKind, ofKind, carry, onEditList, onListChanged, open = false, po, data, onClose, onSaved }) {
   const lookups = useMemo(() => poLookups(data), [data])
   const editing = Boolean(po)
   const isOpen = editing ? po.is_open : open
@@ -74,9 +76,9 @@ export function PoForm({ entry, family, vendorId, listKind, carry, onEditList, o
   const items = useMemo(
     () =>
       grocery
-        ? orderableItems(entry, family).filter((item) => (chooseVendor ? !listKind || item.kind === listKind : vendorOfItem(item) === vendorId))
+        ? orderableItems(entry, family).filter((item) => (chooseVendor ? !listKind || item.kind === listKind : vendorOfItem(item) === vendorId && (!ofKind || item.kind === ofKind)))
         : [],
-    [grocery, chooseVendor, entry, family, vendorId, listKind],
+    [grocery, chooseVendor, entry, family, vendorId, listKind, ofKind],
   )
   // With the vendor chosen here, it starts as the vendor the list already names, when it names one only.
   const listVendors = [...new Set(items.map(vendorOfItem).filter(Boolean))]
@@ -106,7 +108,7 @@ export function PoForm({ entry, family, vendorId, listKind, carry, onEditList, o
   }
   const initial = useMemo(() => {
     if (editing) return toPoLines(po, lookups.item)
-    if (!fromList) return [newPoLine({ unit: 'mtr' })]
+    if (!fromList) return [newPoLine({ unit: family === 'accessory' ? 'pcs' : 'mtr' })]
     const fresh = linesFor(carry?.qty ?? entry.qty, carry?.lines ?? [])
     return carry ? mergePoLines(fresh, carry.lines) : fresh
     // The form starts from what is given.
@@ -194,9 +196,9 @@ export function PoForm({ entry, family, vendorId, listKind, carry, onEditList, o
     if (grocery && !/^\d{1,7}$/.test(qty.trim())) return setError('Wishlist qty must be a whole number.')
     if (grocery && Number(qty) < 1) return setError('Wishlist qty must be 1 or more.')
     if (grocery && chosen.length === 0) return setError('Tick at least one line to order.')
-    // the other fabrics and accessories wait for a primary fabric: one already ordered, or one on this PO
+    // the other fabrics and accessories wait for a primary fabric to be ordered
     if (grocery && !primaryStarted(entry) && !chosen.some((line) => lookups.item.get(line.material_item_id)?.kind === 'primary_fabric')) {
-      return setError('Order at least one primary fabric of this item first, or tick one on this PO.')
+      return setError('Order at least one primary fabric of this item first.')
     }
     const problem = checkPoLines(grocery ? chosen : lines, kind, isOpen)
     if (problem) return setError(problem)
@@ -241,7 +243,7 @@ export function PoForm({ entry, family, vendorId, listKind, carry, onEditList, o
   const title = editing
     ? `Change ${po.po_no}`
     : isOpen
-      ? 'Open order'
+      ? family ? `Open order: ${PO_KIND_LABEL[family].toLowerCase()}` : 'Open order'
       : chooseVendor
         ? `${listKind ? KIND_LABEL[listKind] : PO_KIND_LABEL[family]} PO: ${entry.wishlist_no}`
         : `${PO_KIND_LABEL[family]} PO: ${entry.wishlist_no}, ${vendors.find((row) => row.id === vendorId)?.code ?? ''}`
@@ -272,20 +274,23 @@ export function PoForm({ entry, family, vendorId, listKind, carry, onEditList, o
         <div className="po-head">
           {isOpen && !editing ? (
             <>
-              <Field label="Fabric or accessory" htmlFor="po-kind" required>
-                <PickList
-                  id="po-kind"
-                  options={PO_KINDS}
-                  value={kind}
-                  clearable={false}
-                  onChange={(value) => {
-                    if (value === kind) return
-                    setKind(value)
-                    setVendor(null)
-                    setLines([newPoLine({ unit: value === 'fabric' ? 'mtr' : 'pcs' })])
-                  }}
-                />
-              </Field>
+              {/* opened from the Fabric POs or Accessory POs screen, it is that kind */}
+              {!family && (
+                <Field label="Fabric or accessory" htmlFor="po-kind" required>
+                  <PickList
+                    id="po-kind"
+                    options={PO_KINDS}
+                    value={kind}
+                    clearable={false}
+                    onChange={(value) => {
+                      if (value === kind) return
+                      setKind(value)
+                      setVendor(null)
+                      setLines([newPoLine({ unit: value === 'fabric' ? 'mtr' : 'pcs' })])
+                    }}
+                  />
+                </Field>
+              )}
               <Field label="Vendor" htmlFor="po-vendor" required>
                 <PickList id="po-vendor" options={vendorOptions} value={vendor} onChange={setVendor} />
               </Field>
@@ -900,7 +905,6 @@ export function PoView({ po, data, isAdmin, onClose, onEdit, onChanged, onTrack,
   const [error, setError] = useState('')
   const entry = lookups.entry.get(po.wishlist_entry_id)
   const sample = lookups.sample.get(po.sample_id)
-  const fabric = po.kind === 'fabric'
 
   const pdf = async () => {
     setError('')
@@ -996,46 +1000,7 @@ export function PoView({ po, data, isAdmin, onClose, onEdit, onChanged, onTrack,
           </div>
         )}
       </dl>
-      <div className="po-view-scroll">
-        <table className="cad-table po-view-table">
-          <thead>
-            <tr>
-              <th>{fabric ? 'FABRIC NAME' : 'ACCESSORY NAME'}</th>
-              <th>{fabric ? 'FABRIC TYPE' : 'TYPE'}</th>
-              {!fabric && <th>DIMENSION</th>}
-              <th>NO. OF COLOURS</th>
-              <th>COLOURS NAME</th>
-              <th>QTY</th>
-              <th>TOTAL QTY</th>
-              <th>RATE</th>
-              <th>AMOUNT</th>
-              <th>PROMISED DATE OF DELIVERY</th>
-              {fabric && <th>FOLDS</th>}
-              {fabric && <th>PAINA</th>}
-            </tr>
-          </thead>
-          <tbody>
-            {po.lines.map((line) => (
-              <tr key={line.id}>
-                <td>{poLineName(line, lookups)}</td>
-                <td>{TYPE_LABEL[line.item_type] ?? ''}</td>
-                {!fabric && <td>{line.dimension ?? ''}</td>}
-                <td>{line.colours.length || ''}</td>
-                <td>{poLineColours(line, lookups)}</td>
-                <td>{line.qty_text}</td>
-                <td>
-                  {formatQty(line.total_qty)} {line.unit}
-                </td>
-                <td>{formatMoney(line.rate)}</td>
-                <td>{formatMoney(line.amount)}</td>
-                <td>{formatDate(line.promised_date)}</td>
-                {fabric && <td>{line.folds ?? ''}</td>}
-                {fabric && <td>{line.paina === null ? '' : formatQty(line.paina)}</td>}
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
+      <PoLinesTable po={po} lookups={lookups} />
       <p className="po-total">
         Total amount: <strong>{formatMoney(poAmount(po))}</strong>
       </p>
@@ -1046,5 +1011,52 @@ export function PoView({ po, data, isAdmin, onClose, onEdit, onChanged, onTrack,
       )}
       {cancelling && <PoCancelDialog po={po} onClose={() => setCancelling(false)} onDone={() => onChanged(`${po.po_no} cancelled.`)} />}
     </Modal>
+  )
+}
+
+// The lines of a PO as a table: what, which colours, how much, at what rate, by when.
+export function PoLinesTable({ po, lookups }) {
+  const fabric = po.kind === 'fabric'
+  return (
+    <div className="po-view-scroll">
+      <table className="cad-table po-view-table">
+        <thead>
+          <tr>
+            <th>{fabric ? 'FABRIC NAME' : 'ACCESSORY NAME'}</th>
+            <th>{fabric ? 'FABRIC TYPE' : 'TYPE'}</th>
+            {!fabric && <th>DIMENSION</th>}
+            <th>NO. OF COLOURS</th>
+            <th>COLOURS NAME</th>
+            <th>QTY</th>
+            <th>TOTAL QTY</th>
+            <th>RATE</th>
+            <th>AMOUNT</th>
+            <th>PROMISED DATE OF DELIVERY</th>
+            {fabric && <th>FOLDS</th>}
+            {fabric && <th>PAINA</th>}
+          </tr>
+        </thead>
+        <tbody>
+          {po.lines.map((line) => (
+            <tr key={line.id}>
+              <td>{poLineName(line, lookups)}</td>
+              <td>{TYPE_LABEL[line.item_type] ?? ''}</td>
+              {!fabric && <td>{line.dimension ?? ''}</td>}
+              <td>{line.colours.length || ''}</td>
+              <td>{poLineColours(line, lookups)}</td>
+              <td>{line.qty_text}</td>
+              <td>
+                {formatQty(line.total_qty)} {line.unit}
+              </td>
+              <td>{formatMoney(line.rate)}</td>
+              <td>{formatMoney(line.amount)}</td>
+              <td>{formatDate(line.promised_date)}</td>
+              {fabric && <td>{line.folds ?? ''}</td>}
+              {fabric && <td>{line.paina === null ? '' : formatQty(line.paina)}</td>}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
   )
 }
