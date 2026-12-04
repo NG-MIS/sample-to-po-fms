@@ -3365,3 +3365,21 @@ td.material-actions .btn + .btn {
     grid-column: 1 / -1;
   }
 }
+
+/* Phone, Mark completed tab: processes done is a banner of its own under the row */
+@media (max-width: 720px) {
+  [data-bars='samples-complete-by-sample-bars'] .bar-field[data-field='process_count'] {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin: 2px -12px;
+    padding: 7px 12px;
+    background: var(--surface-2);
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+  }
+  [data-bars='samples-complete-by-sample-bars'] .bar-field[data-field='process_count'] .bar-value {
+    font-weight: 700;
+  }
+}
