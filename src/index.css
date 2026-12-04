@@ -3278,3 +3278,16 @@ td.material-actions .btn + .btn {
   background: #1fa855;
   color: #fff;
 }
+
+/* The WhatsApp message of a PO, shown on hover */
+.message-tip {
+  margin: 4px 0 0;
+  max-width: 340px;
+  max-height: 60vh;
+  overflow: hidden;
+  font: inherit;
+  font-size: 12px;
+  line-height: 1.45;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
