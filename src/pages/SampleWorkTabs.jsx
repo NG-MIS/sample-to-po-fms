@@ -1,6 +1,7 @@
 import { useMemo } from 'react'
 import ClickableImage from '../components/ClickableImage.jsx'
 import DataTable from '../components/DataTable.jsx'
+import HoverCard from '../components/HoverCard.jsx'
 import Modal from '../components/Modal.jsx'
 import { formatDate } from '../lib/format.js'
 import {
@@ -308,6 +309,28 @@ export function ImagesTab({ data, onChanged, rows, lookups, loading, onOpen, onS
 
 const uniqueSorted = (values) => [...new Set(values.filter(Boolean))].sort()
 
+// How many, with the list on hover; nothing (a dash on the bar) when there is none.
+//   lines - what to list: text, or [name, detail]
+function CountTip({ lines, label, name }) {
+  if (lines.length === 0) return null
+  return (
+    <HoverCard
+      label={label}
+      content={
+        <ul className="gist-list" data-count-tip={name}>
+          {lines.map((line, at) => (
+            <li key={at}>{Array.isArray(line) ? <><strong>{line[0]}</strong>{line[1] ? `: ${line[1]}` : ''}</> : line}</li>
+          ))}
+        </ul>
+      }
+    >
+      <span className="tip-text" data-count={name}>
+        {lines.length}
+      </span>
+    </HoverCard>
+  )
+}
+
 export function FabricTab({ data, onChanged, rows, lookups, loading, onOpen, onEdit }) {
   const columns = useMemo(
     () => [
@@ -324,11 +347,24 @@ export function FabricTab({ data, onChanged, rows, lookups, loading, onOpen, onE
         key: 'fabrics',
         header: 'FABRICS',
         value: (row) => uniqueSorted(row.sample.fabrics.map((line) => lookups.fabric.get(line.fabric_id))),
+        sortValue: (row) => row.sample.fabrics.length,
+        render: (row) => (
+          <CountTip
+            name="fabrics"
+            label={`Fabrics of ${row.sample.sample_no}`}
+            lines={row.sample.fabrics.map((line) => [
+              lookups.fabric.get(line.fabric_id) ?? '',
+              [uniqueSorted((line.component_ids ?? []).map((id) => lookups.component.get(id))).join(', '), lookups.fabricVendor.get(line.vendor_id)].filter(Boolean).join(' · '),
+            ])}
+          />
+        ),
       },
       {
         key: 'without_fabric',
         header: 'COMPONENTS WITHOUT FABRIC',
         value: (row) => uniqueSorted(row.missing.map((id) => lookups.component.get(id))),
+        sortValue: (row) => row.missing.length,
+        render: (row) => <CountTip name="without_fabric" label={`Components of ${row.sample.sample_no} without fabric`} lines={uniqueSorted(row.missing.map((id) => lookups.component.get(id)))} />,
       },
       {
         key: 'vendor_codes',
@@ -392,6 +428,14 @@ export function AccessoryTab({ data, onChanged, rows, lookups, loading, onOpen, 
         key: 'accessories',
         header: 'ACCESSORIES',
         value: (row) => uniqueSorted(row.sample.accessories.map((line) => lookups.accessory.get(line.accessory_id))),
+        sortValue: (row) => row.sample.accessories.length,
+        render: (row) => (
+          <CountTip
+            name="accessories"
+            label={`Accessories of ${row.sample.sample_no}`}
+            lines={row.sample.accessories.map((line) => [lookups.accessory.get(line.accessory_id) ?? '', lookups.accessoryVendor.get(line.vendor_id) ?? ''])}
+          />
+        ),
       },
       {
         key: 'vendor_codes',
