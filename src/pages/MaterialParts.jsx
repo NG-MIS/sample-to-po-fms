@@ -73,13 +73,15 @@ export function ListStatusBadge({ entry, kind }) {
 
 // The status of a list with its details in a small box on hover, like a shopping
 // list: every material, how much of it is needed, and where it stands.
-export function ListStatusTip({ entry, kind, data }) {
+//   heading  - an extra first line, such as what a symbol means
+//   children - what the box hangs on; the status badge when left out
+export function ListStatusTip({ entry, kind, data, heading, children }) {
   const items = itemsOf(entry, kind)
   const combination = data?.sizeRatios.find((row) => row.id === entry.size_ratio_id)
   const tolerance = data?.purchaseSettings?.fabric_tolerance ?? 0
   const standing = (item) => {
     const state = itemState(item)
-    if (state === 'ordered') return item.orders.map((order) => `${order.po_no}${order.received ? ' received' : ''}`).join(', ')
+    if (state === 'ordered') return item.orders.map((order) => `${order.po_no}${order.received ? ' received' : order.started ? ' part received' : ''}`).join(', ')
     return state === 'not_required' ? NOT_REQUIRED_LABEL[item.not_required] : 'to order'
   }
   const line = (item) => {
@@ -98,6 +100,7 @@ export function ListStatusTip({ entry, kind, data }) {
         : 'Nothing is on this list yet.'
   const content = data && (
     <div data-list-tip={kind}>
+      {heading && <p className="gist-heading">{heading}</p>}
       <p className="gist-title">
         {KIND_LABEL[kind]} of {entry.wishlist_no}: {LIST_STATUS_LABEL[status]}
         {items.length > 0 && !isConfirmed(entry, kind) ? ' (draft)' : ''}
@@ -120,7 +123,7 @@ export function ListStatusTip({ entry, kind, data }) {
   )
   return (
     <HoverCard content={content} label={`${KIND_LABEL[kind]} of ${entry.wishlist_no}`}>
-      <ListStatusBadge entry={entry} kind={kind} />
+      {children ?? <ListStatusBadge entry={entry} kind={kind} />}
     </HoverCard>
   )
 }

@@ -5,6 +5,9 @@ Newest first. A changed decision is not deleted: a new entry is added that repla
 
 | Date | Decision | Reason |
 |---|---|---|
+| 4 Dec 2026 | Wishlist as bars with signs for ordering and receiving of each list; signs and colours kept in a Symbols master | Nihal: accordion style, symbols "in master with color picker", "make both options" (symbol and colour both changeable) |
+| 4 Dec 2026 | The signs are plain signs (✔ ■ ◯ ✖ —), not picture emoji | A picture emoji keeps its own colours, so the colour picked in the master would not show |
+| 4 Dec 2026 | A sample whose CAD accessory list is marked not required shows No on the bar | Nihal asked for Yes or No only; the reason shows on hover and inside the bar |
 | 3 Dec 2026 | The secondary fabric is shown in the primary fabric list for viewing only | Nihal: "only for viewing" |
 | 3 Dec 2026 | The other lists wait for at least one primary fabric to be ordered, not for the whole primary fabric list; applied to the accessory lists as well as the secondary fabric | Nihal: "the po cannot be raised until one of the primary fabric is not ordered"; widening to accessories told to him, not asked |
 | 3 Dec 2026 | Updated renamed Confirmed; Part PO raised for a partly ordered list | Nihal asked what Updated means and for "part po raised" |

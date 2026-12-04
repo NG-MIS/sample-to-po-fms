@@ -69,6 +69,39 @@ export function listStatus(entry, kind) {
   const onOrder = items.filter((item) => itemState(item) === 'ordered')
   return onOrder.length > 0 && onOrder.every((item) => item.orders.every((order) => order.received)) ? 'received' : 'ordered'
 }
+// Where the ordering of a list stands, for the symbols of the wishlist:
+//   'na' (nothing to order), 'none' (the list is not made yet), 'pending' (made, nothing
+//   ordered), 'part' (some ordered or dealt with), 'full' (everything ordered).
+export function orderState(entry, kind) {
+  const status = listStatus(entry, kind)
+  if (status === 'not_required') return 'na'
+  if (status === 'pending') return 'none'
+  if (status === 'updated') return 'pending'
+  if (status === 'part' || status === 'part_skipped') return 'part'
+  return itemsOf(entry, kind).some((item) => itemState(item) === 'ordered') ? 'full' : 'na'
+}
+// Where the receiving of what was ordered stands:
+//   'na' (nothing is ordered), 'due' (nothing has come), 'part' (some has come), 'full' (all of it).
+export function receiveState(entry, kind) {
+  const orders = itemsOf(entry, kind).flatMap((item) => item.orders)
+  if (orders.length === 0) return 'na'
+  if (orders.every((order) => order.received)) return 'full'
+  return orders.some((order) => order.received || order.started) ? 'part' : 'due'
+}
+export const ORDER_STATE_LABEL = {
+  full: 'Everything is ordered',
+  part: 'Partly ordered',
+  pending: 'The list is made, nothing is ordered yet',
+  none: 'The list is not made yet',
+  na: 'Not applicable',
+}
+export const RECEIVE_STATE_LABEL = {
+  full: 'Everything ordered has been received',
+  part: 'Partly received, some still due',
+  due: 'Ordered, nothing received yet',
+  na: 'Not applicable',
+}
+
 // Ordered, received or not required: nothing on the list still waits for a PO.
 export const listOrdered = (entry, kind) => ['ordered', 'received', 'not_required'].includes(listStatus(entry, kind))
 

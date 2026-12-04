@@ -10,11 +10,18 @@ import { formatDate, formatDateTime, friendlyError } from '../lib/format.js'
 import { BUCKET, isApproved, latestImage, loadSampleData } from '../lib/sampleData.js'
 import HoverCard from '../components/HoverCard.jsx'
 import { PRIMARY_STATE_LABEL, cadTitle, cadsOfEntry, primaryGist, primaryLinesFor, primaryListState, primaryNoneFor, rowsMissingFabricDetails } from '../lib/cad.js'
-import { KINDS, LIST_STATUS_LABEL, listStatus } from '../lib/materials.js'
+import StatusSymbol from '../components/StatusSymbol.jsx'
+import { KINDS, LIST_STATUS_LABEL, ORDER_STATE_LABEL, RECEIVE_STATE_LABEL, listStatus, orderState, receiveState } from '../lib/materials.js'
 import { ListStatusTip } from './MaterialParts.jsx'
 import { setsText, wishlistKind } from '../lib/wishlist.js'
 import SampleDetail from './SampleDetail.jsx'
 import { WishlistCorrectDialog, WishlistDialog } from './WishlistParts.jsx'
+
+// What an opened bar of the wishlist shows; the bar itself shows the rest.
+const ENTRY_INSIDE = ['wishlist_no', 'sample_no', 'design_no', 'sets', 'cad', ...KINDS.map((kind) => `list_${kind.key}`), 'designer', 'product_type', 'collection', 'added_by', 'added_on']
+
+// Short headings for the sign columns, so fifteen fields fit on one bar.
+const SIGN_HEAD = { primary_fabric: 'PRI. FABRIC', primary_accessory: 'PRI. ACC.', secondary_fabric: 'SEC. FABRIC', secondary_accessory: 'SEC. ACC.' }
 
 // Columns that say which sample a row is about.
 function sampleColumns(lookups, onOpen, getSample) {
@@ -106,81 +113,120 @@ export default function WishlistPage() {
 
   const openSample = useCallback((sample) => setViewingId(sample.id), [])
 
+  const cadTip = (row) => {
+    const assigned = cadsOfEntry(row.sample, row)
+    return assigned.length ? (
+      <HoverCard
+        label={`CAD drawings of ${row.wishlist_no}`}
+        content={
+          <ul className="gist-list" data-cad-tip>
+            {assigned.map((cad) => (
+              <li key={cad.id}>
+                <strong>{cadTitle(cad)}</strong>: {cad.rows.length} {cad.rows.length === 1 ? 'row' : 'rows'}, {rowsMissingFabricDetails(cad).length === 0 ? 'fabric filled' : 'fabric pending'}
+              </li>
+            ))}
+          </ul>
+        }
+      >
+        <span className="tip-text">{assigned.map((cad) => cad.cad_no).join(', ')}</span>
+      </HoverCard>
+    ) : (
+      <span className="badge badge--pending">Pending</span>
+    )
+  }
+  const primaryState = (row) => primaryListState(primaryLinesFor(row.sample, row.size_ratio_id), primaryNoneFor(row.sample, row.size_ratio_id))
+  // The CAD accessory list of an item with its details on hover; `children` is what the box hangs on.
+  const primaryTip = (row, children) => {
+    const list = primaryLinesFor(row.sample, row.size_ratio_id)
+    const sizes = lookups.combination.get(row.size_ratio_id)?.sizes ?? []
+    return (
+      <HoverCard
+        label={`CAD accessory list of ${row.wishlist_no}`}
+        content={
+          <div data-primary-tip>
+            <p className="gist-title">CAD accessory list: {PRIMARY_STATE_LABEL[primaryState(row)]}</p>
+            {list.length > 0 && (
+              <ul className="gist-list" data-primary-gist>
+                {list.map((line) => (
+                  <li key={line.id}>
+                    <strong>{lookups.accessory.get(line.accessory_id)}</strong>: {primaryGist(line, sizes)}
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+        }
+      >
+        {children}
+      </HoverCard>
+    )
+  }
+
+  // The bar of an item shows the design (or sample) number, image, type, size, ratio, qty,
+  // and a symbol for the ordering and the receiving of each of its four lists. Everything
+  // else is inside the bar; Columns can put any of it on the bar.
   const entryColumns = useMemo(
     () => [
-      { key: 'wishlist_no', header: 'WISHLIST ID', value: (row) => row.wishlist_no },
-      ...sampleColumns(lookups, openSample, (row) => row.sample),
+      {
+        key: 'number',
+        header: 'DESIGN / SAMPLE NO',
+        value: (row) => row.sample.design_no ?? row.sample.sample_no,
+        render: (row) => (
+          <button type="button" className="link link--strong" title={row.sample.design_no ? `Design number of sample ${row.sample.sample_no}` : 'Sample number: no design number yet'} onClick={() => openSample(row.sample)}>
+            {row.sample.design_no ?? row.sample.sample_no}
+          </button>
+        ),
+      },
+      sampleColumns(lookups, openSample, (row) => row.sample)[2],
       {
         key: 'kind',
         header: 'TYPE',
         value: (row) => wishlistKind(row),
-        render: (row) => (
-          <span className={`badge badge--${row.repeat_no === 0 ? 'completed' : 'maybe'}`}>{wishlistKind(row)}</span>
-        ),
+        render: (row) => <span className={`badge badge--${row.repeat_no === 0 ? 'completed' : 'maybe'}`}>{wishlistKind(row)}</span>,
       },
       { key: 'size', header: 'SIZE', value: (row) => lookups.combination.get(row.size_ratio_id)?.size ?? '' },
       { key: 'ratio', header: 'RATIO', value: (row) => lookups.combination.get(row.size_ratio_id)?.ratio ?? '' },
       { key: 'qty', header: 'QTY (PCS)', align: 'right', value: (row) => row.qty },
       {
-        key: 'sets',
-        header: 'SETS',
-        value: (row) => setsText(row.qty, lookups.combination.get(row.size_ratio_id)?.pieces_per_set),
+        key: 'primary_accessory',
+        header: 'CAD ACC. LIST',
+        value: (row) => (['added', 'details'].includes(primaryState(row)) ? 'Yes' : 'No'),
+        render: (row) => primaryTip(row, <span className="yes-no" data-cad-accessory>{['added', 'details'].includes(primaryState(row)) ? 'Yes' : 'No'}</span>),
       },
+      // each list: a symbol for its ordering and one for its receiving
+      ...KINDS.flatMap((kind) => [
+        {
+          key: `order_${kind.key}`,
+          header: `${SIGN_HEAD[kind.key]} ORDER`,
+          value: (row) => ORDER_STATE_LABEL[orderState(row, kind.key)],
+          render: (row) => (
+            <ListStatusTip entry={row} kind={kind.key} data={data} heading={`Order: ${ORDER_STATE_LABEL[orderState(row, kind.key)].toLowerCase()}`}>
+              <StatusSymbol symbols={data?.statusSymbols} name={`order_${orderState(row, kind.key)}`} />
+            </ListStatusTip>
+          ),
+        },
+        {
+          key: `receive_${kind.key}`,
+          header: `${SIGN_HEAD[kind.key]} RECD`,
+          value: (row) => RECEIVE_STATE_LABEL[receiveState(row, kind.key)],
+          render: (row) => (
+            <ListStatusTip entry={row} kind={kind.key} data={data} heading={`Receive: ${RECEIVE_STATE_LABEL[receiveState(row, kind.key)].toLowerCase()}`}>
+              <StatusSymbol symbols={data?.statusSymbols} name={`receive_${receiveState(row, kind.key)}`} />
+            </ListStatusTip>
+          ),
+        },
+      ]),
+      // ----- inside the bar -----
+      { key: 'wishlist_no', header: 'WISHLIST ID', value: (row) => row.wishlist_no },
+      { key: 'sample_no', header: 'SAMPLE NO', value: (row) => row.sample.sample_no },
+      { key: 'design_no', header: 'DESIGN NO', value: (row) => row.sample.design_no ?? '' },
+      { key: 'sets', header: 'SETS', value: (row) => setsText(row.qty, lookups.combination.get(row.size_ratio_id)?.pieces_per_set) },
       {
         key: 'cad',
         header: 'CAD DRAWINGS',
         value: (row) => (cadsOfEntry(row.sample, row).length ? cadsOfEntry(row.sample, row).map((cad) => cad.cad_no) : 'Pending'),
-        render: (row) => {
-          const assigned = cadsOfEntry(row.sample, row)
-          return assigned.length ? (
-            <HoverCard
-              label={`CAD drawings of ${row.wishlist_no}`}
-              content={
-                <ul className="gist-list" data-cad-tip>
-                  {assigned.map((cad) => (
-                    <li key={cad.id}>
-                      <strong>{cadTitle(cad)}</strong>: {cad.rows.length} {cad.rows.length === 1 ? 'row' : 'rows'}, {rowsMissingFabricDetails(cad).length === 0 ? 'fabric filled' : 'fabric pending'}
-                    </li>
-                  ))}
-                </ul>
-              }
-            >
-              <span className="tip-text">{assigned.map((cad) => cad.cad_no).join(', ')}</span>
-            </HoverCard>
-          ) : (
-            <span className="badge badge--pending">Pending</span>
-          )
-        },
+        render: cadTip,
       },
-      {
-        key: 'primary_accessory',
-        header: 'CAD ACCESSORY LIST',
-        value: (row) => PRIMARY_STATE_LABEL[primaryListState(primaryLinesFor(row.sample, row.size_ratio_id), primaryNoneFor(row.sample, row.size_ratio_id))],
-        render: (row) => {
-          const state = primaryListState(primaryLinesFor(row.sample, row.size_ratio_id), primaryNoneFor(row.sample, row.size_ratio_id))
-          const list = primaryLinesFor(row.sample, row.size_ratio_id)
-          const sizes = lookups.combination.get(row.size_ratio_id)?.sizes ?? []
-          return (
-            <HoverCard
-              label={`CAD accessory list of ${row.wishlist_no}`}
-              content={
-                list.length > 0 && (
-                  <ul className="gist-list" data-primary-gist>
-                    {list.map((line) => (
-                      <li key={line.id}>
-                        <strong>{lookups.accessory.get(line.accessory_id)}</strong>: {primaryGist(line, sizes)}
-                      </li>
-                    ))}
-                  </ul>
-                )
-              }
-            >
-              <span className={`badge badge--${['added', 'none'].includes(state) ? 'completed' : 'pending'}`}>{PRIMARY_STATE_LABEL[state]}</span>
-            </HoverCard>
-          )
-        },
-      },
-      // where each of its four material lists stands: Pending, Updated or Ordered
       ...KINDS.map((kind) => ({
         key: `list_${kind.key}`,
         header: kind.short,
@@ -189,12 +235,7 @@ export default function WishlistPage() {
       })),
       ...contextColumns(lookups, (row) => row.sample),
       { key: 'added_by', header: 'ADDED BY', value: (row) => lookups.person.get(row.created_by) ?? '' },
-      {
-        key: 'added_on',
-        header: 'ADDED ON',
-        value: (row) => formatDateTime(row.created_at),
-        sortValue: (row) => row.created_at,
-      },
+      { key: 'added_on', header: 'ADDED ON', value: (row) => formatDateTime(row.created_at), sortValue: (row) => row.created_at },
       ...(isAdmin
         ? [
             {
@@ -210,7 +251,24 @@ export default function WishlistPage() {
           ]
         : []),
     ],
+    // eslint-disable-next-line react-hooks/exhaustive-deps
     [lookups, openSample, isAdmin, data],
+  )
+  // What is inside an opened bar: everything the bar itself does not show.
+  const entryBody = (row) => (
+    <dl className="details wishlist-body" data-wishlist-body>
+      {entryColumns
+        .filter((column) => ENTRY_INSIDE.includes(column.key))
+        .map((column) => {
+          const content = column.render ? column.render(row) : [column.value(row)].flat().join(', ')
+          return (
+            <div key={column.key} data-field={column.key}>
+              <dt>{column.header}</dt>
+              <dd>{content === '' || content === null || content === undefined ? '—' : content}</dd>
+            </div>
+          )
+        })}
+    </dl>
   )
 
   const newColumns = useMemo(
@@ -292,10 +350,13 @@ export default function WishlistPage() {
       />
       {tab === 'entries' && (
         <DataTable
-          tableId="wishlist-entries"
+          tableId="wishlist-bars"
           title="Wishlist"
           columns={entryColumns}
           rows={entries}
+          rowLabel={(row) => row.wishlist_no}
+          defaultHidden={ENTRY_INSIDE}
+          renderExpanded={entryBody}
           loading={loading}
           emptyText="Nothing is in the wishlist yet."
           searchPlaceholder="Search the wishlist…"

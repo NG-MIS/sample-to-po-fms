@@ -3169,3 +3169,68 @@ td.material-actions .btn + .btn {
 .material-view .cad-table {
   margin-top: 6px;
 }
+
+/* ---------- The symbols of the wishlist: where the ordering and receiving of a list stand ---------- */
+.status-symbol {
+  display: inline-block;
+  min-width: 1.2em;
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1;
+  text-align: center;
+  font-variant-emoji: text;
+  cursor: default;
+}
+.yes-no {
+  font-weight: 700;
+}
+.gist-heading {
+  margin: 0 0 4px;
+  font-weight: 700;
+  color: var(--primary);
+}
+.wishlist-body {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+  gap: 10px 16px;
+  margin: 0;
+}
+.symbol-input {
+  width: 70px;
+  text-align: center;
+  font-size: 18px;
+}
+.colour-input {
+  width: 54px;
+  height: 34px;
+  padding: 2px;
+  border: 1px solid var(--border-strong);
+  border-radius: 8px;
+  background: var(--surface);
+  cursor: pointer;
+}
+
+/* Wishlist bars: fifteen fields on one bar */
+[data-bars='wishlist-bars'] .bar-head {
+  gap: 8px 6px;
+}
+[data-bars='wishlist-bars'] .bar-label {
+  font-size: 10px;
+  letter-spacing: 0.02em;
+}
+@media (max-width: 720px) {
+  [data-bars='wishlist-bars'] .bar-head,
+  [data-bars='wishlist-bars'].bars--actions .bar-head {
+    grid-template-columns: 28px repeat(4, minmax(0, 1fr));
+  }
+  [data-bars='wishlist-bars'] .bar-toggle {
+    grid-row: 1 / span 4;
+    align-self: start;
+  }
+  [data-bars='wishlist-bars'] .bar-field--empty {
+    display: flex;
+  }
+  [data-bars='wishlist-bars'] .bar-field[data-field='primary_accessory'] {
+    grid-column: span 2;
+  }
+}

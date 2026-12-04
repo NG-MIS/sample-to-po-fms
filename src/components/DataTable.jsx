@@ -757,7 +757,7 @@ export default function DataTable({
       )}
 
       {bars ? (
-        <ul className={`bars ${barActions.length ? 'bars--actions' : ''}`}>
+        <ul className={`bars ${barActions.length ? 'bars--actions' : ''}`} data-bars={tableId}>
           {display.map((item) => {
             if (item.type === 'group') {
               return (

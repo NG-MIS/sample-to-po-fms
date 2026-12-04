@@ -170,6 +170,7 @@ export async function loadSampleData(profile) {
     roles,
     userRoles,
     authorityDepartments,
+    statusSymbols,
   ] = await Promise.all([
     fetchRows('samples'),
     fetchRows('sample_remarks', 'created_at'),
@@ -220,6 +221,7 @@ export async function loadSampleData(profile) {
     fetchRows('roles'),
     fetchRows('user_roles', null),
     fetchRows('user_authority_departments', null),
+    fetchRows('status_symbols', 'position'),
   ])
 
   const remarksBySample = groupBy(remarks, 'sample_id')
@@ -276,9 +278,11 @@ export async function loadSampleData(profile) {
       po.lines.forEach((line) => {
         if (!line.material_item_id) return
         const list = ordersByItem.get(line.material_item_id) ?? []
-        const order = list.find((item) => item.id === po.id) ?? { id: po.id, po_no: po.po_no, received: true }
+        const order = list.find((item) => item.id === po.id) ?? { id: po.id, po_no: po.po_no, received: true, started: false }
         // received: every line of this material on the PO has come, or was closed short
         order.received = order.received && lineDone(line, allowance)
+        // started: something of it has come
+        order.started = order.started || line.receiptItems.length > 0
         if (!list.includes(order)) list.push(order)
         ordersByItem.set(line.material_item_id, list)
       }),
@@ -363,6 +367,7 @@ export async function loadSampleData(profile) {
     purchaseOrders: orders,
     colours,
     purchaseSettings: purchaseSettings[0] ?? null,
+    statusSymbols,
     lotSeries,
     sizeRatios,
     cadParticulars,

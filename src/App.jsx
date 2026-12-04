@@ -4,6 +4,7 @@ import { useAuth } from './lib/auth.jsx'
 import { MASTERS } from './lib/masters.js'
 import SignIn, { NoAccess, SetPassword } from './pages/SignIn.jsx'
 import NumberingPage from './pages/NumberingPage.jsx'
+import StatusSymbolsPage from './pages/StatusSymbolsPage.jsx'
 import ProcessLogPage from './pages/ProcessLogPage.jsx'
 import ProcessRemarksPage from './pages/ProcessRemarksPage.jsx'
 import SamplesPage from './pages/SamplesPage.jsx'
@@ -133,6 +134,7 @@ export default function App() {
             element={<SimpleListPage key="cad-particulars" table="cad_particulars" title="CAD particulars" singular="particular" />}
           />
           <Route path="/sizes" element={<SizeRatiosPage />} />
+          <Route path="/symbols" element={<StatusSymbolsPage />} />
           <Route path="/primary-accessories" element={<PrimaryAccessoriesPage />} />
           <Route
             path="/accessories"

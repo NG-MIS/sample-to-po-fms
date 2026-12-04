@@ -21,6 +21,7 @@ export const MASTERS = [
   { path: '/sizes', label: 'Sizes and ratios' },
   { path: '/cad-particulars', label: 'CAD particulars' },
   { path: '/colours', label: 'Colours' },
+  { path: '/symbols', label: 'Symbols' },
 ].sort((a, b) => a.label.localeCompare(b.label))
 
 export const isMasterPath = (pathname) => pathname === '/masters' || MASTERS.some((master) => master.path === pathname)
