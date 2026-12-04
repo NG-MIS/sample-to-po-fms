@@ -3383,3 +3383,28 @@ td.material-actions .btn + .btn {
     font-weight: 700;
   }
 }
+
+/* Phone, Process tab: where a piece is out, and for how many days, is a banner of
+   its own under the row */
+@media (max-width: 720px) {
+  [data-bars='samples-process-by-sample-bars'] .bar-field:is([data-field='out_at'], [data-field='days']) {
+    margin: 0 -12px;
+    padding: 7px 12px;
+    background: var(--surface-2);
+  }
+  [data-bars='samples-process-by-sample-bars'] .bar-field[data-field='out_at'] {
+    margin-top: 2px;
+    border-top: 1px solid var(--border);
+  }
+  [data-bars='samples-process-by-sample-bars'] .bar-field[data-field='days'] {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-top: -8px;
+    border-bottom: 1px solid var(--border);
+  }
+  [data-bars='samples-process-by-sample-bars'] .bar-field[data-field='days'] .bar-value {
+    font-weight: 700;
+  }
+}
