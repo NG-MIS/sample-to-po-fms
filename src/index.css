@@ -3319,3 +3319,49 @@ td.material-actions .btn + .btn {
     padding-left: 12px;
   }
 }
+
+/* Phone, Process and Mark completed tabs: under the banner, the image on the left,
+   the two piece statuses stacked in the middle, the buttons on the right */
+@media (max-width: 720px) {
+  :is([data-bars='samples-process-by-sample-bars'], [data-bars='samples-complete-by-sample-bars']) .bar-head {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+  }
+  :is([data-bars='samples-process-by-sample-bars'], [data-bars='samples-complete-by-sample-bars']) .bar-field[data-field='image'] {
+    grid-column: 1;
+    grid-row: 2 / span 2;
+  }
+  :is([data-bars='samples-process-by-sample-bars'], [data-bars='samples-complete-by-sample-bars']) .bar-field[data-field='image'] .bar-label {
+    display: none;
+  }
+  :is([data-bars='samples-process-by-sample-bars'], [data-bars='samples-complete-by-sample-bars']) .bar-field[data-field='piece_1'] {
+    grid-column: 2;
+    grid-row: 2;
+  }
+  :is([data-bars='samples-process-by-sample-bars'], [data-bars='samples-complete-by-sample-bars']) .bar-field[data-field='piece_2'] {
+    grid-column: 2;
+    grid-row: 3;
+  }
+  :is([data-bars='samples-process-by-sample-bars'], [data-bars='samples-complete-by-sample-bars']) .bar-field:is([data-field='piece_1'], [data-field='piece_2']) {
+    flex-direction: row;
+    align-items: center;
+    gap: 8px;
+  }
+  :is([data-bars='samples-process-by-sample-bars'], [data-bars='samples-complete-by-sample-bars']) .bar-field:is([data-field='piece_1'], [data-field='piece_2']) .bar-label {
+    min-width: 62px;
+  }
+  :is([data-bars='samples-process-by-sample-bars'], [data-bars='samples-complete-by-sample-bars']) .bar-actions {
+    grid-column: 3;
+    grid-row: 2 / span 2;
+    align-self: center;
+    justify-content: flex-end;
+  }
+  :is([data-bars='samples-process-by-sample-bars'], [data-bars='samples-complete-by-sample-bars']) .bar-actions .row-actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  /* anything else (where it is out, days out, processes done) goes under, full width */
+  :is([data-bars='samples-process-by-sample-bars'], [data-bars='samples-complete-by-sample-bars']) .bar-field:not([data-field='sample_no'], [data-field='image'], [data-field='piece_1'], [data-field='piece_2']) {
+    grid-column: 1 / -1;
+  }
+}
