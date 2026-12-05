@@ -3726,3 +3726,56 @@ td.material-actions .btn + .btn {
     grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 }
+
+/* ---------- Phone: even columns and the biggest picture that fits ----------
+   The columns of a bar are all the same width, so the distance between them is even.
+   The picture fills its column from top to bottom of the row; it never makes the bar
+   taller, because the row keeps the height its other details need. */
+@media (max-width: 720px) {
+  .sp-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .bars:is([data-bars='samples-process-by-sample-bars'], [data-bars='samples-complete-by-sample-bars'], [data-bars='samples-fabric-status-bars'], [data-bars='samples-accessory-status-bars'], [data-bars='samples-design-number-bars'], [data-bars='samples-approval-bars']) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .bars[data-bars='samples-approval-bars'] {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .sp-image,
+  .bars:is([data-bars='samples-process-by-sample-bars'], [data-bars='samples-complete-by-sample-bars'], [data-bars='samples-fabric-status-bars'], [data-bars='samples-accessory-status-bars'], [data-bars='samples-design-number-bars'], [data-bars='samples-approval-bars']) .bar-field[data-field='image'] {
+    position: relative;
+    align-self: stretch;
+    min-height: 64px;
+  }
+  .sp-image .thumb,
+  .bars:is([data-bars='samples-process-by-sample-bars'], [data-bars='samples-complete-by-sample-bars'], [data-bars='samples-fabric-status-bars'], [data-bars='samples-accessory-status-bars'], [data-bars='samples-design-number-bars'], [data-bars='samples-approval-bars']) .bar-field[data-field='image'] .thumb {
+    position: absolute;
+    inset: 0;
+    width: 100% !important;
+    height: 100% !important;
+    border-radius: 8px;
+  }
+  /* buttons take the width of their column, on as many lines as they need */
+  .bars:is([data-bars='samples-process-by-sample-bars'], [data-bars='samples-complete-by-sample-bars'], [data-bars='samples-fabric-status-bars'], [data-bars='samples-accessory-status-bars'], [data-bars='samples-design-number-bars'], [data-bars='samples-approval-bars']) .bar-actions,
+  .bars:is([data-bars='samples-process-by-sample-bars'], [data-bars='samples-complete-by-sample-bars'], [data-bars='samples-fabric-status-bars'], [data-bars='samples-accessory-status-bars'], [data-bars='samples-design-number-bars'], [data-bars='samples-approval-bars']) .bar-actions > span,
+  .bars:is([data-bars='samples-process-by-sample-bars'], [data-bars='samples-complete-by-sample-bars'], [data-bars='samples-fabric-status-bars'], [data-bars='samples-accessory-status-bars'], [data-bars='samples-design-number-bars'], [data-bars='samples-approval-bars']) .bar-actions .row-actions {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 6px;
+    width: 100%;
+  }
+  .bars:is([data-bars='samples-process-by-sample-bars'], [data-bars='samples-complete-by-sample-bars'], [data-bars='samples-fabric-status-bars'], [data-bars='samples-accessory-status-bars'], [data-bars='samples-design-number-bars'], [data-bars='samples-approval-bars']) .bar-actions .btn {
+    width: 100%;
+    white-space: normal;
+    line-height: 1.2;
+  }
+}
+@media (max-width: 720px) {
+  /* in an even column the label sits over its status, so neither is cut */
+  .bars:is([data-bars='samples-process-by-sample-bars'], [data-bars='samples-complete-by-sample-bars']) .bar-field:is([data-field='piece_1'], [data-field='piece_2']) {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 2px;
+  }
+}
