@@ -3488,3 +3488,58 @@ td.material-actions .btn + .btn {
     gap: 8px;
   }
 }
+
+/* Phone, Approval tab: under the banner four columns - the image; 1st piece, 2nd piece
+   and sent to CAD stacked; initial approval and changes requested stacked; the buttons stacked */
+@media (max-width: 720px) {
+  [data-bars='samples-approval-bars'] .bar-head {
+    grid-template-columns: auto minmax(0, 1fr) minmax(0, 1fr) auto;
+    align-items: start;
+    gap: 6px 8px;
+  }
+  [data-bars='samples-approval-bars'] .bar-field[data-field='image'] {
+    grid-column: 1;
+    grid-row: 2 / span 3;
+  }
+  [data-bars='samples-approval-bars'] .bar-field[data-field='image'] .bar-label {
+    display: none;
+  }
+  [data-bars='samples-approval-bars'] .bar-field:is([data-field='piece_1'], [data-field='piece_2'], [data-field='sent_to_cad'], [data-field='first_approval'], [data-field='changes_requested']) {
+    display: flex;
+  }
+  [data-bars='samples-approval-bars'] .bar-field:is([data-field='piece_1'], [data-field='piece_2'], [data-field='sent_to_cad']) {
+    grid-column: 2;
+  }
+  [data-bars='samples-approval-bars'] .bar-field:is([data-field='first_approval'], [data-field='changes_requested']) {
+    grid-column: 3;
+  }
+  [data-bars='samples-approval-bars'] .bar-field:is([data-field='piece_1'], [data-field='first_approval']) {
+    grid-row: 2;
+  }
+  [data-bars='samples-approval-bars'] .bar-field:is([data-field='piece_2'], [data-field='changes_requested']) {
+    grid-row: 3;
+  }
+  [data-bars='samples-approval-bars'] .bar-field[data-field='sent_to_cad'] {
+    grid-row: 4;
+  }
+  [data-bars='samples-approval-bars'] .bar-field .bar-label {
+    font-size: 10px;
+  }
+  [data-bars='samples-approval-bars'] .bar-actions {
+    grid-column: 4;
+    grid-row: 2 / span 3;
+    justify-content: flex-end;
+  }
+  [data-bars='samples-approval-bars'] .bar-actions .row-actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  [data-bars='samples-approval-bars'] .bar-actions .btn {
+    padding-left: 8px;
+    padding-right: 8px;
+  }
+  /* the latest remarks go under, full width */
+  [data-bars='samples-approval-bars'] .bar-field[data-field='first_remarks'] {
+    grid-column: 1 / -1;
+  }
+}
