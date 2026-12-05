@@ -3831,3 +3831,17 @@ td.material-actions .btn + .btn {
     column-gap: 10px;
   }
 }
+
+/* The note of a tab is an "i" button at the end of the row of tabs */
+.tab-note-slot {
+  display: inline-flex;
+  align-items: center;
+  align-self: center;
+}
+.tab-note-slot:empty {
+  display: none;
+}
+span.tab-note {
+  display: inline-flex;
+  margin: 0 0 0 2px;
+}

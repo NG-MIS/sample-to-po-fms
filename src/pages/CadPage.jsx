@@ -26,6 +26,7 @@ import { formatDateTime, friendlyError } from '../lib/format.js'
 import { BUCKET, canWorkOn, isReadyForCad, latestImage, loadSampleData } from '../lib/sampleData.js'
 import { CadCard, CadFabricDialog, CadForm, PrimaryAccessoryDialog } from './CadParts.jsx'
 import SampleDetail from './SampleDetail.jsx'
+import TabNote from '../components/TabNote.jsx'
 
 function sampleColumns(onOpen, getSample) {
   return [
@@ -373,11 +374,11 @@ export default function CadPage() {
       )}
       {tab === 'pending' && (
         <>
-          <p className="tab-note">
+          <TabNote>
             Wishlist items with no CAD of their sample, size and ratio yet. Once that CAD is made, every wishlist item
             of that sample, size and ratio leaves this list. Approved samples not in the wishlist yet are listed too,
             until their first CAD is made.
-          </p>
+          </TabNote>
           <DataTable
             tableId="cad-pending-drawing"
             title="Pending drawing"
@@ -391,10 +392,10 @@ export default function CadPage() {
       )}
       {tab === 'accessory' && (
         <>
-          <p className="tab-note">
+          <TabNote>
             A sample and size that has a CAD, while its primary accessory list is not added yet, or has an accessory whose
             details are still to be filled.
-          </p>
+          </TabNote>
           <Tabs
             sub
             label="Accessory pending views"
@@ -418,10 +419,10 @@ export default function CadPage() {
       )}
       {tab === 'fabric' && (
         <>
-          <p className="tab-note">
+          <TabNote>
             CADs of the samples you look after, with a drawing row whose fabric, vendor or rate is still missing. Partly
             filled shows the ones where some of these are already entered.
-          </p>
+          </TabNote>
           <Tabs
             sub
             label="Fabric pending views"

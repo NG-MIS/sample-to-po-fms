@@ -16,6 +16,7 @@ import { ListStatusTip } from './MaterialParts.jsx'
 import { setsText, wishlistKind } from '../lib/wishlist.js'
 import SampleDetail from './SampleDetail.jsx'
 import { WishlistCorrectDialog, WishlistDialog } from './WishlistParts.jsx'
+import TabNote from '../components/TabNote.jsx'
 
 // What an opened bar of the wishlist shows; the bar itself shows the rest.
 const ENTRY_INSIDE = ['wishlist_no', 'sample_no', 'design_no', 'sets', 'cad', ...KINDS.map((kind) => `list_${kind.key}`), 'designer', 'product_type', 'collection', 'added_by', 'added_on']
@@ -364,10 +365,10 @@ export default function WishlistPage() {
       )}
       {tab === 'new' && (
         <>
-          <p className="tab-note">
+          <TabNote>
             Samples with final approval Yes that have not been added to the wishlist yet. A sample leaves this list
             once its first entry is added.
-          </p>
+          </TabNote>
           <DataTable
             tableId="wishlist-newly-approved"
             title="Newly approved samples"
@@ -381,7 +382,7 @@ export default function WishlistPage() {
       )}
       {tab === 'repeat' && (
         <>
-          <p className="tab-note">Samples that are already in the wishlist. Add another entry here; it becomes a repeat.</p>
+          <TabNote>Samples that are already in the wishlist. Add another entry here; it becomes a repeat.</TabNote>
           <DataTable
             tableId="wishlist-add-repeat"
             title="Samples in the wishlist"

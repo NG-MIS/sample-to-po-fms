@@ -17,6 +17,8 @@ export default function Tabs({ tabs, value, onChange, label = 'Views', sub = fal
           {tab.count !== undefined && <span className="tab-count">{tab.count}</span>}
         </button>
       ))}
+      {/* where the note of the open tab puts its "i" button */}
+      {!sub && <span className="tab-note-slot" />}
     </div>
   )
 }

@@ -23,6 +23,7 @@ import {
 } from '../lib/receiving.js'
 import { loadSampleData } from '../lib/sampleData.js'
 import { PoTrackDialog } from './ReceivingParts.jsx'
+import TabNote from '../components/TabNote.jsx'
 
 const NOTES = {
   pending: 'POs raised and not received at all yet.',
@@ -190,7 +191,7 @@ export default function ReceivingPage({ kind }) {
         </p>
       )}
       <Tabs tabs={tabs} value={tab} label={`${info.label} receiving views`} onChange={(key) => setParams(key === 'pending' ? {} : { tab: key }, { replace: true })} />
-      <p className="tab-note">{NOTES[tab]}</p>
+      <TabNote>{NOTES[tab]}</TabNote>
       {tab === 'lots' ? (
         <DataTable
           tableId={`${kind}-lots`}

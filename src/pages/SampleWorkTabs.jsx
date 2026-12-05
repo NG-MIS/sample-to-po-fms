@@ -20,6 +20,7 @@ import {
   stageImagePath,
 } from '../lib/sampleData.js'
 import { SampleBody, StageImageButton } from './SampleDetail.jsx'
+import TabNote from '../components/TabNote.jsx'
 
 // The work tabs of the Samples screen. Each lists only what is waiting for
 // that activity, and only items the signed-in person may act on.
@@ -144,10 +145,10 @@ export function ProcessTab({ data, onChanged, rows, lookups, loading, onOpen, on
 
   return (
     <>
-      <p className="tab-note">
+      <TabNote>
         One row per sample that still has a piece which is not completed. Send a piece to a process, and receive it
         here when it comes back. A closed sample is listed only while a piece is still at a vendor, to be received.
-      </p>
+      </TabNote>
       <DataTable
         tableId="samples-process-by-sample-bars"
         {...barProps((row) => row.sample, data, onChanged)}
@@ -231,10 +232,10 @@ export function CompleteTab({ data, onChanged, rows, lookups, loading, onOpen, o
 
   return (
     <>
-      <p className="tab-note">
+      <TabNote>
         One row per sample with a piece that is in-house and not yet completed. A piece that is at a vendor can be
         completed once it is received.
-      </p>
+      </TabNote>
       <DataTable
         tableId="samples-complete-by-sample-bars"
         {...barProps((row) => row.sample, data, onChanged)}
@@ -287,10 +288,10 @@ export function ImagesTab({ data, onChanged, rows, lookups, loading, onOpen, onS
 
   return (
     <>
-      <p className="tab-note">
+      <TabNote>
         Samples still missing a 1st sample, 2nd sample or photoshoot image. A sample leaves this list once all three
         are added.
-      </p>
+      </TabNote>
       <DataTable
         tableId="samples-images-bars"
         {...barProps((row) => row, data, onChanged)}
@@ -392,10 +393,10 @@ export function FabricTab({ data, onChanged, rows, lookups, loading, onOpen, onE
 
   return (
     <>
-      <p className="tab-note">
+      <TabNote>
         One row per open sample you look after. Pending: no fabric yet. Incomplete: some components have no fabric.
         Completed: every component has a fabric. The number on the tab counts the samples that are not completed.
-      </p>
+      </TabNote>
       <DataTable
         tableId="samples-fabric-status-bars"
         {...barProps((row) => row.sample, data, onChanged)}
@@ -463,10 +464,10 @@ export function AccessoryTab({ data, onChanged, rows, lookups, loading, onOpen, 
 
   return (
     <>
-      <p className="tab-note">
+      <TabNote>
         One row per open sample you look after. Pending: no accessory yet. Added: it has an accessory list. The number
         on the tab counts the samples that are Pending.
-      </p>
+      </TabNote>
       <DataTable
         tableId="samples-accessory-status-bars"
         {...barProps((row) => row.sample, data, onChanged)}
@@ -515,12 +516,12 @@ export function DesignTab({ data, onChanged, rows, lookups, loading, nextNumber,
 
   return (
     <>
-      <p className="tab-note">
+      <TabNote>
         Samples with final approval Yes that have no design number yet.{' '}
         {nextNumber
           ? `The next design number is ${nextNumber}.`
           : 'The starting design number has not been set yet: a person with authority All sets it in Masters, under Numbering.'}
-      </p>
+      </TabNote>
       <DataTable
         tableId="samples-design-number-bars"
         {...barProps((row) => row, data, onChanged)}
@@ -598,11 +599,11 @@ export function ApprovalTab({ data, onChanged, rows, lookups, loading, onOpen, o
 
   return (
     <>
-      <p className="tab-note">
+      <TabNote>
         Samples with no final approval yet. Give the initial approval (again, if changes were requested), or go
         straight to the final approval. Send to CAD is for a sample that needs its CAD drawing before the final
         approval. A sample whose initial approval is No is closed and leaves this list.
-      </p>
+      </TabNote>
       <DataTable
         tableId="samples-approval-bars"
         {...barProps((row) => row, data, onChanged)}

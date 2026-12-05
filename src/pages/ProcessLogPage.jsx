@@ -11,6 +11,7 @@ import PickList from '../components/PickList.jsx'
 import { Field } from '../components/Field.jsx'
 import { PIECES, PIECE_LABEL, canWorkOn, daysOut, isClosed, loadSampleData } from '../lib/sampleData.js'
 import SampleDetail, { EntryDialog } from './SampleDetail.jsx'
+import TabNote from '../components/TabNote.jsx'
 
 // Every process entry of every sample the person can see, in one list.
 // Tabs: All, Completed (received back), Running (still at the vendor).
@@ -114,9 +115,9 @@ export default function ProcessLogPage() {
         </p>
       )}
       <Tabs tabs={tabs} value={tab} label="Process log views" onChange={(key) => setParams(key === 'all' ? {} : { tab: key }, { replace: true })} />
-      <p className="tab-note">
+      <TabNote>
         {tab === 'all' ? 'Every process entry.' : tab === 'completed' ? 'Processes that have been received back.' : 'Processes still at the vendor, not received back yet.'}
-      </p>
+      </TabNote>
       <DataTable
         key={tab}
         tableId="process-log"

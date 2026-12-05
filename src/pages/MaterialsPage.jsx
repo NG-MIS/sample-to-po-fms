@@ -33,6 +33,7 @@ import StatusSymbol from '../components/StatusSymbol.jsx'
 import { CadCountTip, ListStatusTip, MaterialListDialog } from './MaterialParts.jsx'
 import { PoForm } from './PoParts.jsx'
 import SampleDetail from './SampleDetail.jsx'
+import TabNote from '../components/TabNote.jsx'
 
 const NOTES = {
   primary_fabric: 'Wishlist items whose primary fabric is still to be listed or ordered. This comes first: the other three lists wait for it.',
@@ -242,9 +243,9 @@ export default function MaterialsPage() {
         label="Material list views"
         onChange={(key) => setParams(key === 'primary_fabric' ? {} : { tab: key }, { replace: true })}
       />
-      <p className="tab-note">
+      <TabNote>
         {tab === 'all' ? 'Every wishlist item with its four lists. Click a sign to open that list.' : NOTES[tab]}
-      </p>
+      </TabNote>
       <DataTable
         key={tab}
         tableId={`materials-${tab}`}
