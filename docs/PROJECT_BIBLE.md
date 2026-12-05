@@ -787,6 +787,7 @@ Newest first.
 
 | Date | Change |
 |---|---|
+| 5 Dec 2026 | **Phone view, Accessories tab of Samples:** under the sample number banner, one row with the image, then the status, then the Add / Edit accessories button. The accessories count and vendor codes go underneath, full width, when there are any. |
 | 5 Dec 2026 | **Phone view, Fabrics tab of Samples:** under the sample number banner, the image is on the left, Fabrics and Components without fabric (counts) are stacked in the middle, and the status with the Add / Edit fabrics button under it is on the right. Vendor codes go underneath, full width. |
 | 4 Dec 2026 | **Phone view, Process and Mark completed tabs:** under the sample number banner, the image is on the left, the 1st and 2nd piece statuses are stacked in the middle, and the buttons are on the right (one under the other). On Mark completed, Processes done is a banner of its own under that row; on Process, Out at and Days out are a banner of their own, shown only while a piece is out. Where a piece is out, days out and the like go underneath, full width. |
 | 4 Dec 2026 | **Phone view, work tabs of Samples (Process to Design no):** the sample number is a tinted banner across the top of its bar, with the open/close button on it; the other details sit under it using the full width. |

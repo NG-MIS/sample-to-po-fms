@@ -3455,3 +3455,36 @@ td.material-actions .btn + .btn {
     grid-column: 1 / -1;
   }
 }
+
+/* Phone, Accessories tab: under the banner, the image, then the status, then the button */
+@media (max-width: 720px) {
+  [data-bars='samples-accessory-status-bars'] .bar-head {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+  }
+  [data-bars='samples-accessory-status-bars'] .bar-field[data-field='image'] {
+    grid-column: 1;
+    grid-row: 2;
+  }
+  [data-bars='samples-accessory-status-bars'] .bar-field[data-field='image'] .bar-label,
+  [data-bars='samples-accessory-status-bars'] .bar-field[data-field='accessory_status'] .bar-label {
+    display: none;
+  }
+  [data-bars='samples-accessory-status-bars'] .bar-field[data-field='accessory_status'] {
+    grid-column: 2;
+    grid-row: 2;
+  }
+  [data-bars='samples-accessory-status-bars'] .bar-actions {
+    grid-column: 3;
+    grid-row: 2;
+    justify-content: flex-end;
+  }
+  /* the accessories and the vendor codes go under, full width */
+  [data-bars='samples-accessory-status-bars'] .bar-field:not([data-field='sample_no'], [data-field='image'], [data-field='accessory_status']) {
+    grid-column: 1 / -1;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+}
