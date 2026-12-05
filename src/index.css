@@ -3832,7 +3832,7 @@ td.material-actions .btn + .btn {
   }
 }
 
-/* The note of a tab is an "i" button at the end of the row of tabs */
+/* The note of a tab is an "i" button beside the name of the screen */
 .tab-note-slot {
   display: inline-flex;
   align-items: center;

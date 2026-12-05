@@ -144,6 +144,8 @@ export function PageHead({ title, note }) {
       <div className="page-title">
         <h1>{title}</h1>
         <InfoTip>{note}</InfoTip>
+        {/* where the note of the open tab puts its "i" button */}
+        <span className="tab-note-slot" />
       </div>
     </div>
   )
