@@ -436,6 +436,69 @@ export default function SamplesPage() {
     ]
   }, [lookups, isAdmin, data])
 
+  // On a phone the bar of a sample is laid out by hand:
+  //   banner 1 - the sample number (and design number), and Edit as a settings sign
+  //   banner 2 - status, initial and final approval, times in the wishlist
+  //   below    - image | designer, product type, collection | pieces, fabric, accessory
+  const phoneBar = (row) => {
+    const show = (key) => {
+      const column = columns.find((item) => item.key === key)
+      const text = [column.value(row)].flat().join(', ')
+      const content = text === '' ? null : column.render ? column.render(row) : text
+      return content === null || content === undefined || content === false ? <span className="sp-none">—</span> : content
+    }
+    const field = (key, label) => (
+      <div className="sp-field" data-field={key}>
+        <span className="bar-label">{label}</span>
+        <span className="sp-value">{show(key)}</span>
+      </div>
+    )
+    return (
+      <div className="sample-phone" data-sample-phone={row.sample_no}>
+        <div className="sp-banner sp-banner--main">
+          <strong className="sp-no" data-field="sample_no">
+            {row.sample_no}
+          </strong>
+          {row.design_no && (
+            <span className="sp-design" data-field="design_no">
+              {row.design_no}
+            </span>
+          )}
+          {isAdmin && (
+            <button type="button" className="icon-gear" aria-label={`Edit ${row.sample_no}`} title="Edit" onClick={() => setEditing(row)}>
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="3.2" />
+                <path d="M19.4 13.5a7.6 7.6 0 0 0 0-3l2-1.5-2-3.5-2.4 1a7.6 7.6 0 0 0-2.6-1.5L14 2.5h-4l-.4 2.5A7.6 7.6 0 0 0 7 6.5l-2.4-1-2 3.5 2 1.5a7.6 7.6 0 0 0 0 3l-2 1.5 2 3.5 2.4-1a7.6 7.6 0 0 0 2.6 1.5l.4 2.5h4l.4-2.5a7.6 7.6 0 0 0 2.6-1.5l2.4 1 2-3.5z" />
+              </svg>
+            </button>
+          )}
+        </div>
+        <div className="sp-banner sp-banner--status">
+          {field('sample_status', 'STATUS')}
+          {field('approval_initial', 'INITIAL')}
+          {field('approval_final', 'FINAL')}
+          {field('wishlist', 'WISHLIST')}
+        </div>
+        <div className="sp-grid">
+          <div className="sp-image" data-field="image">
+            {show('image')}
+          </div>
+          <div className="sp-stack">
+            {field('designer', 'DESIGNER')}
+            {field('product_type', 'PRODUCT TYPE')}
+            {field('collection', 'COLLECTION')}
+          </div>
+          <div className="sp-stack">
+            {field('piece_1', '1ST PIECE')}
+            {field('piece_2', '2ND PIECE')}
+            {field('fabric_status', 'FABRIC')}
+            {field('accessory_status', 'ACCESSORY')}
+          </div>
+        </div>
+      </div>
+    )
+  }
+
   return (
     <>
       <PageHead
@@ -502,6 +565,7 @@ export default function SamplesPage() {
         rows={byPieces[tab]}
         rowLabel={(row) => row.sample_no}
         defaultHidden={BAR_HIDDEN}
+        renderPhoneBar={phoneBar}
         renderExpanded={(row) => <SampleBody sample={row} data={data} onChanged={reload} />}
         loading={loading}
         emptyText={tab === 'all' ? 'No sample has been created yet.' : tab === 'completed' ? 'No sample has both its pieces completed yet.' : 'No sample is running.'}

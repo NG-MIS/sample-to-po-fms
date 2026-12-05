@@ -3577,3 +3577,80 @@ td.material-actions .btn + .btn {
     grid-column: 1 / -1;
   }
 }
+
+/* ---------- Phone: the bar of a sample on All samples, Completed and Running ---------- */
+.bars .bar-head.bar-head--own {
+  display: block;
+  padding: 0;
+}
+.bar-head--own > .bar-toggle {
+  position: absolute;
+  left: 10px;
+  top: 7px;
+}
+.sp-banner {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--border);
+}
+.sp-banner--main {
+  padding-left: 48px;
+  background: var(--primary-soft);
+}
+.sp-no {
+  font-size: 17px;
+  color: var(--primary-hover);
+}
+.sp-design {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+.icon-gear {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  margin-left: auto;
+  border: 1px solid var(--border-strong);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--primary-hover);
+  cursor: pointer;
+}
+.sp-banner--status {
+  justify-content: space-between;
+  align-items: flex-start;
+  background: var(--surface-2);
+}
+.sp-field {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.sp-field .bar-label {
+  font-size: 10px;
+}
+.sp-value {
+  overflow-wrap: anywhere;
+}
+.sp-none {
+  color: var(--border-strong);
+}
+.sp-grid {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) minmax(0, 1fr);
+  gap: 10px;
+  padding: 10px 12px;
+  align-items: start;
+}
+.sp-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}

@@ -16,6 +16,8 @@ import { useIsPhone } from '../lib/screen.js'
 // tableId - a short name for this table, used to remember which columns
 //           the person chose to show (in their own browser).
 // title   - the name of the list, used as the heading and file name of exports.
+// renderPhoneBar(row) - optional, with renderExpanded: what the head of a bar shows on a
+//                     phone, in place of the fields and buttons laid out by the table
 // renderExpanded(row) - optional. Turns the list into collapsible bars: each row is one bar
 //           showing the chosen columns, and clicking it opens what this gives, right under it.
 //           rowLabel(row) names the bar for screen readers; defaultHidden lists the column
@@ -429,6 +431,7 @@ export default function DataTable({
   rowKey = 'id',
   onRowClick,
   renderExpanded,
+  renderPhoneBar,
   rowLabel = (row) => String(row[rowKey]),
   defaultHidden = [],
   toolbar,
@@ -437,6 +440,7 @@ export default function DataTable({
   searchPlaceholder = 'Search…',
 }) {
   const isPhone = useIsPhone()
+  const phoneBar = isPhone && Boolean(renderPhoneBar)
   const columnsRef = useRef(null)
   const phoneRef = useRef(null)
   const groupRef = useRef(null)
@@ -770,7 +774,7 @@ export default function DataTable({
             const open = openRows.has(key)
             return (
               <li key={key} className={`bar ${open ? 'bar--open' : ''}`} data-bar={rowLabel(item.row)}>
-                <div className="bar-head" style={{ '--bar-columns': barFields.length }} onClick={barClick(item.row)}>
+                <div className={`bar-head ${phoneBar ? 'bar-head--own' : ''}`} style={{ '--bar-columns': barFields.length }} onClick={barClick(item.row)}>
                   <button
                     type="button"
                     className="bar-toggle"
@@ -780,8 +784,10 @@ export default function DataTable({
                   >
                     <Chevron open={open} />
                   </button>
+                  {/* on a phone a screen may lay its bar out itself */}
+                  {phoneBar && <div className="bar-own">{renderPhoneBar(item.row)}</div>}
                   {/* every bar has the same fields in the same places, so they line up down the list */}
-                  {barFields.map((column) => {
+                  {!phoneBar && barFields.map((column) => {
                     const empty = column.value ? asText(column.value(item.row)) === '' : false
                     const content = empty ? null : column.render ? column.render(item.row) : asText(column.value?.(item.row))
                     const nothing = content === null || content === undefined || content === '' || content === false
@@ -792,7 +798,7 @@ export default function DataTable({
                       </div>
                     )
                   })}
-                  {barActions.length > 0 && <div className="bar-actions">{barActions.map((column) => <span key={column.key}>{column.render(item.row)}</span>)}</div>}
+                  {!phoneBar && barActions.length > 0 && <div className="bar-actions">{barActions.map((column) => <span key={column.key}>{column.render(item.row)}</span>)}</div>}
                 </div>
                 {open && <div className="bar-body">{renderExpanded(item.row)}</div>}
               </li>

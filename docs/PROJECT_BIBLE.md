@@ -787,6 +787,7 @@ Newest first.
 
 | Date | Change |
 |---|---|
+| 5 Dec 2026 | **Phone view, All samples, Completed and Running:** the bar of a sample is two banners and three columns. Banner 1 (tinted): the sample number, bigger, the design number beside it when there is one, and Edit as a settings sign at the far right. Banner 2: status, initial approval, final approval, times in the wishlist. Below: the image; designer, product type (in full, wrapping) and collection stacked; 1st piece, 2nd piece, fabric status and accessory status stacked. The computer view is unchanged. The table can now be given its own phone layout for a bar (`renderPhoneBar`). |
 | 5 Dec 2026 | **Phone view, Design no tab of Samples:** under the sample number banner, the image, then Approved by and Final approval on stacked, then the Assign design number button. |
 | 5 Dec 2026 | **Phone view, Approval tab of Samples:** under the sample number banner, four columns: the image; 1st piece, 2nd piece and Sent to CAD stacked; Initial approval and Changes requested stacked; the buttons stacked. Latest remarks go underneath, full width. |
 | 5 Dec 2026 | **Phone view, Accessories tab of Samples:** under the sample number banner, one row with the image, then the status, then the Add / Edit accessories button. The accessories count and vendor codes go underneath, full width, when there are any. |
