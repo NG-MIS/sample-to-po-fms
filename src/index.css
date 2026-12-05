@@ -3654,3 +3654,75 @@ td.material-actions .btn + .btn {
   gap: 6px;
   min-width: 0;
 }
+
+/* ---------- Bars line up like a table ----------
+   The list owns the columns and every bar borrows them, so the same detail starts at the
+   same place on every bar, whatever its buttons or text. Inside a bar every detail starts
+   on the same line. */
+@media (min-width: 721px) {
+  .bars {
+    display: grid;
+    /* 41px = the open/close button + the padding and border of a bar */
+    grid-template-columns: 41px repeat(var(--bar-columns, 1), minmax(0, 1fr));
+    column-gap: 10px;
+    row-gap: 8px;
+  }
+  .bars.bars--actions {
+    grid-template-columns: 41px repeat(var(--bar-columns, 1), minmax(0, 1fr)) minmax(64px, max-content);
+  }
+  .bars > * {
+    grid-column: 1 / -1;
+  }
+  .bars > .bar {
+    display: grid;
+    grid-template-columns: subgrid;
+  }
+  .bars .bar-head,
+  .bars.bars--actions .bar-head {
+    grid-column: 1 / -1;
+    grid-template-columns: subgrid;
+    align-items: start;
+  }
+  .bars .bar-body {
+    grid-column: 1 / -1;
+  }
+  .bars .bar-actions {
+    align-self: center;
+  }
+}
+@media (max-width: 720px) {
+  /* the tabs with their own phone layout share their columns the same way */
+  .bars:is([data-bars='samples-process-by-sample-bars'], [data-bars='samples-complete-by-sample-bars'], [data-bars='samples-fabric-status-bars'], [data-bars='samples-accessory-status-bars'], [data-bars='samples-design-number-bars'], [data-bars='samples-approval-bars']) {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    column-gap: 12px;
+    row-gap: 8px;
+  }
+  .bars[data-bars='samples-approval-bars'] {
+    grid-template-columns: auto minmax(0, 1fr) minmax(0, 1fr) auto;
+    column-gap: 8px;
+  }
+  .bars:is([data-bars='samples-process-by-sample-bars'], [data-bars='samples-complete-by-sample-bars'], [data-bars='samples-fabric-status-bars'], [data-bars='samples-accessory-status-bars'], [data-bars='samples-design-number-bars'], [data-bars='samples-approval-bars']) > * {
+    grid-column: 1 / -1;
+  }
+  .bars:is([data-bars='samples-process-by-sample-bars'], [data-bars='samples-complete-by-sample-bars'], [data-bars='samples-fabric-status-bars'], [data-bars='samples-accessory-status-bars'], [data-bars='samples-design-number-bars'], [data-bars='samples-approval-bars']) > .bar {
+    display: grid;
+    grid-template-columns: subgrid;
+  }
+  .bars:is([data-bars='samples-process-by-sample-bars'], [data-bars='samples-complete-by-sample-bars'], [data-bars='samples-fabric-status-bars'], [data-bars='samples-accessory-status-bars'], [data-bars='samples-design-number-bars'], [data-bars='samples-approval-bars']) .bar-head {
+    grid-column: 1 / -1;
+    grid-template-columns: subgrid;
+  }
+  .bars:is([data-bars='samples-process-by-sample-bars'], [data-bars='samples-complete-by-sample-bars'], [data-bars='samples-fabric-status-bars'], [data-bars='samples-accessory-status-bars'], [data-bars='samples-design-number-bars'], [data-bars='samples-approval-bars']) .bar-body {
+    grid-column: 1 / -1;
+  }
+  /* elsewhere an empty detail keeps its place with a dash, so nothing after it moves */
+  .bars:not([data-bars='samples-process-by-sample-bars'], [data-bars='samples-complete-by-sample-bars'], [data-bars='samples-fabric-status-bars'], [data-bars='samples-accessory-status-bars'], [data-bars='samples-design-number-bars'], [data-bars='samples-approval-bars']) .bar-field--empty {
+    display: flex;
+  }
+  /* the second banner of a sample: four equal parts */
+  .sp-banner--status {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
