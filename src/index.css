@@ -3408,3 +3408,50 @@ td.material-actions .btn + .btn {
     font-weight: 700;
   }
 }
+
+/* Phone, Fabrics tab: under the banner, the image on the left, fabrics and components
+   without fabric stacked in the middle, the status and the button stacked on the right */
+@media (max-width: 720px) {
+  [data-bars='samples-fabric-status-bars'] .bar-head {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+  }
+  [data-bars='samples-fabric-status-bars'] .bar-field[data-field='image'] {
+    grid-column: 1;
+    grid-row: 2 / span 2;
+  }
+  [data-bars='samples-fabric-status-bars'] .bar-field[data-field='image'] .bar-label,
+  [data-bars='samples-fabric-status-bars'] .bar-field[data-field='fabric_status'] .bar-label {
+    display: none;
+  }
+  [data-bars='samples-fabric-status-bars'] .bar-field:is([data-field='fabrics'], [data-field='without_fabric']) {
+    display: flex;
+    grid-column: 2;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  [data-bars='samples-fabric-status-bars'] .bar-field[data-field='fabrics'] {
+    grid-row: 2;
+  }
+  [data-bars='samples-fabric-status-bars'] .bar-field[data-field='without_fabric'] {
+    grid-row: 3;
+  }
+  [data-bars='samples-fabric-status-bars'] .bar-field:is([data-field='fabrics'], [data-field='without_fabric']) .bar-value {
+    font-weight: 700;
+  }
+  [data-bars='samples-fabric-status-bars'] .bar-field[data-field='fabric_status'] {
+    grid-column: 3;
+    grid-row: 2;
+    align-items: flex-end;
+  }
+  [data-bars='samples-fabric-status-bars'] .bar-actions {
+    grid-column: 3;
+    grid-row: 3;
+    justify-content: flex-end;
+  }
+  [data-bars='samples-fabric-status-bars'] .bar-field:not([data-field='sample_no'], [data-field='image'], [data-field='fabrics'], [data-field='without_fabric'], [data-field='fabric_status']) {
+    grid-column: 1 / -1;
+  }
+}
