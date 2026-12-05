@@ -787,6 +787,7 @@ Newest first.
 
 | Date | Change |
 |---|---|
+| 5 Dec 2026 | **Phone view, Design no tab of Samples:** under the sample number banner, the image, then Approved by and Final approval on stacked, then the Assign design number button. |
 | 5 Dec 2026 | **Phone view, Approval tab of Samples:** under the sample number banner, four columns: the image; 1st piece, 2nd piece and Sent to CAD stacked; Initial approval and Changes requested stacked; the buttons stacked. Latest remarks go underneath, full width. |
 | 5 Dec 2026 | **Phone view, Accessories tab of Samples:** under the sample number banner, one row with the image, then the status, then the Add / Edit accessories button. The accessories count and vendor codes go underneath, full width, when there are any. |
 | 5 Dec 2026 | **Phone view, Fabrics tab of Samples:** under the sample number banner, the image is on the left, Fabrics and Components without fabric (counts) are stacked in the middle, and the status with the Add / Edit fabrics button under it is on the right. Vendor codes go underneath, full width. |

@@ -3543,3 +3543,37 @@ td.material-actions .btn + .btn {
     grid-column: 1 / -1;
   }
 }
+
+/* Phone, Design no tab: under the banner, the image, then approved by and approved on
+   stacked, then the button */
+@media (max-width: 720px) {
+  [data-bars='samples-design-number-bars'] .bar-head {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+  }
+  [data-bars='samples-design-number-bars'] .bar-field[data-field='image'] {
+    grid-column: 1;
+    grid-row: 2 / span 2;
+  }
+  [data-bars='samples-design-number-bars'] .bar-field[data-field='image'] .bar-label {
+    display: none;
+  }
+  [data-bars='samples-design-number-bars'] .bar-field:is([data-field='approved_by'], [data-field='approved_on']) {
+    display: flex;
+    grid-column: 2;
+  }
+  [data-bars='samples-design-number-bars'] .bar-field[data-field='approved_by'] {
+    grid-row: 2;
+  }
+  [data-bars='samples-design-number-bars'] .bar-field[data-field='approved_on'] {
+    grid-row: 3;
+  }
+  [data-bars='samples-design-number-bars'] .bar-actions {
+    grid-column: 3;
+    grid-row: 2 / span 2;
+    justify-content: flex-end;
+  }
+  [data-bars='samples-design-number-bars'] .bar-field:not([data-field='sample_no'], [data-field='image'], [data-field='approved_by'], [data-field='approved_on']) {
+    grid-column: 1 / -1;
+  }
+}
