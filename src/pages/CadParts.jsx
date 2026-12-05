@@ -84,13 +84,27 @@ export function CadCard({ alt, cad, sample, data, lookups, canCad, canFabric, on
         <span className="cad-entered" data-cad-entered>
           Entered by {lookups.person.get(cad.created_by) || 'someone not in the user master'}, {formatDateTime(cad.created_at)}
         </span>
-        <span className="tag-list">
-          {assigned.length === 0 && <span className="badge badge--pending">No wishlist item of this size yet</span>}
-          {assigned.map((entry) => (
-            <span key={entry.id} className="tag-chip">
-              {entry.wishlist_no}
-            </span>
-          ))}
+        {/* how many wishlist items this drawing serves; which ones show on hover */}
+        <span className="cad-used" data-cad-wishlist>
+          Wishlist items:{' '}
+          {assigned.length === 0 ? (
+            <strong title="No wishlist item of this size yet">—</strong>
+          ) : (
+            <HoverCard
+              label={`Wishlist items of ${cad.cad_no}`}
+              content={
+                <ul className="gist-list" data-cad-wishlist-tip>
+                  {assigned.map((entry) => (
+                    <li key={entry.id}>
+                      <strong>{entry.wishlist_no}</strong>: {sizeLabel(lookups.combination.get(entry.size_ratio_id))}, {entry.qty} pcs
+                    </li>
+                  ))}
+                </ul>
+              }
+            >
+              <strong className="tip-text">{assigned.length}</strong>
+            </HoverCard>
+          )}
         </span>
         <span className="cad-used" data-cad-used title={usedIn.map((entry) => entry.wishlist_no).join(', ') || 'No material list has been made from this CAD yet'}>
           Used in material lists: <strong>{usedIn.length}</strong>

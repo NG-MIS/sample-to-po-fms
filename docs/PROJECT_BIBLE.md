@@ -787,6 +787,7 @@ Newest first.
 
 | Date | Change |
 |---|---|
+| 5 Dec 2026 | **CAD drawing banner:** the wishlist ids are replaced by a count, "Wishlist items: N" (a dash when none); resting the mouse on the number lists each wishlist item with its size and qty. |
 | 5 Dec 2026 | **The description of a tab is behind an i button** beside the name of the screen (first put at the end of the tabs, moved the same day), on every screen that had one as text: Samples (Process to Design no), Wishlist, CAD drawings, Material lists, Fabric and Accessory receiving, Process log. One shared component (`TabNote`); new tabs use it instead of writing a paragraph. |
 | 5 Dec 2026 | **Computer view of bars:** the bar stays one row; the detail columns are all the same width with a wider, even space between them, and the picture fills its column from top to bottom of the bar (its IMAGE label is dropped) without making the bar taller. **Phone:** the space between columns is wider too. |
 | 5 Dec 2026 | **Phone rule for every bar with its own layout:** the columns are all the same width, so the distance between them is even; the picture fills its column from top to bottom of the row (the whole picture is still shown) and never makes the bar taller; buttons take the width of their column and wrap onto a second line if needed. Applied to All samples, Completed, Running, Process, Mark completed, Fabrics, Accessories, Approval and Design no. |
