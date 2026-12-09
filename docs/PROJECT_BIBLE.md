@@ -585,6 +585,10 @@ itself has to change. The copy is checked after the change (the new column or ta
 from `sheet_export`). A change that leaves the copy behind is not finished. If the script
 changed, Nihal is told to copy it again from Masters > Google Sheet copy.
 
+**The look of every tab of the Google Sheet copy (from 9 Dec 2026).** Font Merriweather; text
+size 10; every cell aligned middle across and middle down, with text wrap; the heading row bold
+and italic in size 12. The script sets this on every tab at every refresh, new tabs included.
+
 ## 6. How we work
 
 1. One step at a time. A step is discussed, agreed, built, checked, then the next begins.

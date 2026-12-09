@@ -20,6 +20,11 @@ const APP_KEY = '${appKey}';
 const KEY_NAME = 'FMS_COPY_KEY';
 const NOTE_TAB = 'About this copy';
 const DATE_FORMAT = 'd-m-yy';
+// The look of every tab: Merriweather, size 10, centred both ways, text wrapped;
+// the heading row bold and italic in size 12.
+const FONT = 'Merriweather';
+const TEXT_SIZE = 10;
+const HEAD_SIZE = 12;
 
 function onOpen() {
   SpreadsheetApp.getUi()
@@ -118,7 +123,8 @@ function writeTab_(book, tab) {
   sheet.clearContents();
   if (sheet.getMaxColumns() < columns) sheet.insertColumnsAfter(sheet.getMaxColumns(), columns - sheet.getMaxColumns());
   if (sheet.getMaxRows() < rows + 1) sheet.insertRowsAfter(sheet.getMaxRows(), rows + 1 - sheet.getMaxRows());
-  sheet.getRange(1, 1, 1, columns).setNumberFormat('@').setValues([tab.headers]).setFontWeight('bold');
+  dress_(sheet, 1);
+  sheet.getRange(1, 1, 1, columns).setNumberFormat('@').setValues([tab.headers]);
   sheet.setFrozenRows(1);
   // each column keeps its kind: text stays as typed (so "1:1" or "2-4" is not turned
   // into a time or a date), numbers stay numbers, dates are real dates shown as D-M-YY
@@ -137,6 +143,15 @@ function writeTab_(book, tab) {
     });
   });
   sheet.getRange(2, 1, rows, columns).setValues(values);
+}
+
+// Gives a tab its look: every cell Merriweather 10, centred across and down, wrapped;
+// the first headRows rows bold and italic in size 12.
+function dress_(sheet, headRows) {
+  sheet.getRange(1, 1, sheet.getMaxRows(), sheet.getMaxColumns())
+    .setFontFamily(FONT).setFontSize(TEXT_SIZE).setFontWeight('normal').setFontStyle('normal')
+    .setHorizontalAlignment('center').setVerticalAlignment('middle').setWrap(true);
+  sheet.getRange(1, 1, headRows, sheet.getMaxColumns()).setFontWeight('bold').setFontStyle('italic').setFontSize(HEAD_SIZE);
 }
 
 // The first tab says when the copy was last refreshed, and whether the last try worked.
@@ -162,7 +177,8 @@ function writeNote_(book, data, problem) {
     return;
   }
   sheet.clearContents();
+  dress_(sheet, 1);
+  sheet.setColumnWidth(1, 520);
   sheet.getRange(1, 1, lines.length, 1).setNumberFormat('@').setValues(lines);
-  sheet.getRange(1, 1).setFontWeight('bold');
 }
 `
