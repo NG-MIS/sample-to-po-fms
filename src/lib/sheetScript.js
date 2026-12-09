@@ -130,7 +130,8 @@ function writeTab_(book, tab) {
   sheet.setFrozenRows(1);
   // each column keeps its kind: text stays as typed (so "1:1" or "2-4" is not turned
   // into a time or a date), numbers stay numbers, dates are real dates shown as D-M-YY,
-  // and a picture is a link that says View and opens the picture
+  // a picture is a link that says View and opens the picture, and a sign is a symbol in
+  // the colour it has in the app
   const formats = [tab.types.map(function (type) { return type === 'date' ? DATE_FORMAT : type === 'number' ? '0.##' : type === 'link' ? 'General' : '@'; })];
   const depth = Math.max(sheet.getMaxRows() - 1, 1);
   for (let at = 0; at < columns; at += 1) sheet.getRange(2, at + 1, depth, 1).setNumberFormat(formats[0][at]);
@@ -143,10 +144,18 @@ function writeTab_(book, tab) {
         return new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
       }
       if (tab.types[at] === 'link') return '=HYPERLINK("' + String(value).replace(/"/g, '%22') + '","View")';
+      // a sign comes as "sign|#colour": the cell gets the sign, its colour is set below
+      if (tab.types[at] === 'sign') return String(value).split('|')[0];
       return value;
     });
   });
   sheet.getRange(2, 1, rows, columns).setValues(values);
+  // the signs of the Wishlist status tab take the colours of the Symbols master
+  tab.types.forEach(function (type, at) {
+    if (type !== 'sign') return;
+    const colours = tab.rows.map(function (row) { return [String(row[at] === null ? '' : row[at]).split('|')[1] || '#000000']; });
+    sheet.getRange(2, at + 1, rows, 1).setFontColors(colours).setFontSize(HEAD_SIZE + 2);
+  });
 }
 
 // Gives a tab its look: every cell Merriweather 10, centred across and down, wrapped;
