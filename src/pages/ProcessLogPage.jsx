@@ -89,6 +89,8 @@ export default function ProcessLogPage() {
         ),
       },
       { key: 'days', header: 'DAYS', value: (row) => daysOut(row) },
+      { key: 'wash', header: 'WASH TYPE', value: (row) => row.washText ?? '' },
+      { key: 'remarks', header: 'REMARKS', value: (row) => row.remarks ?? '' },
       { key: 'designer', header: 'DESIGNER', value: (row) => person.get(row.sample.designer_id) ?? '' },
       { key: 'sent_by', header: 'SENT BY', value: (row) => person.get(row.created_by) ?? '' },
       { key: 'received_by', header: 'RECD BY', value: (row) => person.get(row.received_by) ?? '' },

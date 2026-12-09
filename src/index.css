@@ -3845,3 +3845,17 @@ span.tab-note {
   display: inline-flex;
   margin: 0 0 0 2px;
 }
+
+/* Numbering: default promise days */
+.promise-title {
+  margin-top: 16px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.promise-form {
+  flex-wrap: wrap;
+}
+.promise-form .field {
+  width: 150px;
+}

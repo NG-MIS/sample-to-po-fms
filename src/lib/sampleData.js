@@ -171,6 +171,7 @@ export async function loadSampleData(profile) {
     userRoles,
     authorityDepartments,
     statusSymbols,
+    washTypes,
   ] = await Promise.all([
     fetchRows('samples'),
     fetchRows('sample_remarks', 'created_at'),
@@ -222,6 +223,7 @@ export async function loadSampleData(profile) {
     fetchRows('user_roles', null),
     fetchRows('user_authority_departments', null),
     fetchRows('status_symbols', 'position'),
+    fetchRows('wash_types'),
   ])
 
   const remarksBySample = groupBy(remarks, 'sample_id')
@@ -287,6 +289,11 @@ export async function loadSampleData(profile) {
         ordersByItem.set(line.material_item_id, list)
       }),
     )
+  // a sending to a wash carries its wash types; their names are kept on the entry as one text
+  const washName = new Map(washTypes.map((row) => [row.id, row.name]))
+  entries.forEach((entry) => {
+    entry.washText = [entry.wash_type_id, entry.wash_type_2_id].map((id) => washName.get(id)).filter(Boolean).join(' + ')
+  })
   const entriesBySample = groupBy(entries, 'sample_id')
   const completionsBySample = groupBy(completions, 'sample_id')
   const imagesBySample = groupBy(stageImages, 'sample_id')
@@ -368,6 +375,7 @@ export async function loadSampleData(profile) {
     colours,
     purchaseSettings: purchaseSettings[0] ?? null,
     statusSymbols,
+    washTypes,
     lotSeries,
     sizeRatios,
     cadParticulars,

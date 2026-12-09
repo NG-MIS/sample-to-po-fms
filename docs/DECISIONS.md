@@ -5,6 +5,9 @@ Newest first. A changed decision is not deleted: a new entry is added that repla
 
 | Date | Decision | Reason |
 |---|---|---|
+| 9 Dec 2026 | Six default promise days, one per kind of PO, 7 to begin with | Nihal chose six (option 1): "different promise days may be set for all the po types" |
+| 9 Dec 2026 | A wash is any process with "wash" in its name | Nihal chose this (option 2) over a tick box on the process |
+| 9 Dec 2026 | First wash type required, second optional; anyone who may send the sample can add a wash type | Put to Nihal as the plan with the wash change; not objected to |
 | 4 Dec 2026 | A PO never mixes primary and secondary materials | Nihal chose this (option 3) so the Primary and Secondary parts of the PO screens are clean |
 | 4 Dec 2026 | Open orders have their own tab on the PO screens | An open order is not tied to a list, so it is neither primary nor secondary |
 | 4 Dec 2026 | Dates are shown as D-M-YY everywhere | Nihal: "date should be D-M-YY format everywhere" |

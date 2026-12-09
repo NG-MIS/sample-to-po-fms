@@ -10,6 +10,7 @@ export const MASTERS = [
   { path: '/product-types', label: 'Product types' },
   { path: '/collections', label: 'Collections' },
   { path: '/processes', label: 'Processes' },
+  { path: '/wash-types', label: 'Wash types' },
   { path: '/vendors', label: 'Vendors' },
   { path: '/references', label: 'References' },
   { path: '/tags', label: 'Tags' },

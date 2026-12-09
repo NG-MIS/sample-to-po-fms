@@ -1,4 +1,5 @@
 import InfoTip from '../components/InfoTip.jsx'
+import { defaultPromiseDays } from '../lib/wash.js'
 import { useMemo, useState } from 'react'
 import { digitsTyped, numberTyped } from '../lib/calc.js'
 import Modal from '../components/Modal.jsx'
@@ -106,11 +107,15 @@ export function PoForm({ entry, family, vendorId, listKind, ofKind, carry, onEdi
         : poLinesForAccessoryItem(item, forQty, combination, previous.find((line) => line.material_item_id === item.id)?.lengthMode ?? 'pcs'),
     )
   }
+  // The promise days a line gets when none are typed: the number of its kind of PO,
+  // from Masters > Numbering (primary or secondary, fabric or accessory, or an open order).
+  const dayDefault = (line, ofKind = kind) => String(defaultPromiseDays(data.purchaseSettings, ofKind, line.material_item_id ? (line.item_type ?? 'primary') : null))
+  const withDays = (list, ofKind = kind) => list.map((line) => (line.promise_days === '' ? { ...line, promise_days: dayDefault(line, ofKind) } : line))
   const initial = useMemo(() => {
     if (editing) return toPoLines(po, lookups.item)
-    if (!fromList) return [newPoLine({ unit: family === 'accessory' ? 'pcs' : 'mtr' })]
+    if (!fromList) return withDays([newPoLine({ unit: family === 'accessory' ? 'pcs' : 'mtr' })])
     const fresh = linesFor(carry?.qty ?? entry.qty, carry?.lines ?? [])
-    return carry ? mergePoLines(fresh, carry.lines) : fresh
+    return withDays(carry ? mergePoLines(fresh, carry.lines) : fresh)
     // The form starts from what is given.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
@@ -178,7 +183,7 @@ export function PoForm({ entry, family, vendorId, listKind, ofKind, carry, onEdi
   const changeQty = (value) => {
     setQty(value)
     setRaisedFrom(null)
-    if (Number(value) > 0) setLines((previous) => mergePoLines(linesFor(value, previous), previous))
+    if (Number(value) > 0) setLines((previous) => withDays(mergePoLines(linesFor(value, previous), previous)))
   }
   // What was typed so far, to carry over while a list is changed.
   const typedSoFar = () => ({ lines, qty, vendor, orderDate, remarks })
@@ -230,7 +235,8 @@ export function PoForm({ entry, family, vendorId, listKind, ofKind, carry, onEdi
           vendor_id: vendor,
           order_date: orderDate,
           remarks,
-          lines: poLinesPayload(grocery ? chosen : lines, kind),
+          // a line left with no promise days takes the default of its kind
+          lines: poLinesPayload(withDays(grocery ? chosen : lines), kind),
         },
       })
       await onSaved(number)
@@ -286,7 +292,7 @@ export function PoForm({ entry, family, vendorId, listKind, ofKind, carry, onEdi
                       if (value === kind) return
                       setKind(value)
                       setVendor(null)
-                      setLines([newPoLine({ unit: value === 'fabric' ? 'mtr' : 'pcs' })])
+                      setLines(withDays([newPoLine({ unit: value === 'fabric' ? 'mtr' : 'pcs' })], value))
                     }}
                   />
                 </Field>
@@ -496,10 +502,11 @@ export function PoForm({ entry, family, vendorId, listKind, ofKind, carry, onEdi
                           aria-label={`Promise days of ${name}`}
                           inputMode="numeric"
                           value={line.promise_days}
+                          placeholder={dayDefault(line)}
                           onChange={(event) => setDays(line.key, digitsOnly(event.target.value))}
                         />
                         <span className="po-grocery-under" data-promised>
-                          {formatDate(promisedDate(orderDate, line.promise_days)) || '—'}
+                          {formatDate(promisedDate(orderDate, line.promise_days || dayDefault(line))) || '—'}
                         </span>
                       </td>
                       {kind === 'fabric' && (
@@ -719,12 +726,13 @@ export function PoForm({ entry, family, vendorId, listKind, ofKind, carry, onEdi
                     className="input"
                     inputMode="numeric"
                     value={line.promise_days}
+                    placeholder={dayDefault(line)}
                     onChange={(event) => setDays(line.key, digitsOnly(event.target.value))}
                   />
                 </div>
                 <div className="po-line-fact">
                   <span className="field-label">Promised date</span>
-                  <span data-promised>{formatDate(promisedDate(orderDate, line.promise_days)) || '—'}</span>
+                  <span data-promised>{formatDate(promisedDate(orderDate, line.promise_days || dayDefault(line))) || '—'}</span>
                 </div>
                 {kind === 'fabric' && (
                   <>

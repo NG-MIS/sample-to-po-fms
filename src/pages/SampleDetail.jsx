@@ -1,3 +1,4 @@
+import { isWashName } from '../lib/wash.js'
 import InfoTip from '../components/InfoTip.jsx'
 import { useMemo, useRef, useState } from 'react'
 import ClickableImage from '../components/ClickableImage.jsx'
@@ -166,6 +167,8 @@ export function SampleBody({ sample, data, onChanged }) {
         ),
       },
       { key: 'days', header: 'DAYS', value: (entry) => daysOut(entry) },
+      { key: 'wash', header: 'WASH TYPE', value: (entry) => entry.washText ?? '' },
+      { key: 'remarks', header: 'REMARKS', value: (entry) => entry.remarks ?? '' },
       { key: 'sent_by', header: 'SENT BY', value: (entry) => names.person.get(entry.created_by) ?? '' },
       {
         key: 'actions',
@@ -754,6 +757,9 @@ export function EntryDialog({ mode, sample, data, entry, piece, pieces, onClose,
       vendor_id: entry?.vendor_id ?? null,
       sent_date: entry?.sent_date ?? today,
       received_date: mode === 'receive' ? today : (entry?.received_date ?? ''),
+      wash_type_id: entry?.wash_type_id ?? null,
+      wash_type_2_id: entry?.wash_type_2_id ?? null,
+      remarks: entry?.remarks ?? '',
     }),
     [entry, piece, pieces, mode, today],
   )
@@ -762,6 +768,22 @@ export function EntryDialog({ mode, sample, data, entry, piece, pieces, onClose,
   const [error, setError] = useState('')
   const set = (key) => (value) => setForm((previous) => ({ ...previous, [key]: value }))
   const dirty = JSON.stringify(form) !== JSON.stringify(initial)
+  // a wash is a process with "wash" in its name: it needs to know which wash
+  const isWash = isWashName(names.process.get(form.process_id))
+  // wash types added from this form, until the screen is loaded again
+  const [addedWash, setAddedWash] = useState([])
+  const washTypes = useMemo(() => [...(data.washTypes ?? []), ...addedWash], [data, addedWash])
+  const addWash = (key) => async (text) => {
+    setError('')
+    try {
+      const id = await call('add_wash_type', { p_name: text, p_sample_id: sample.id })
+      const name = text.trim().replace(/\s+/g, ' ')
+      setAddedWash((previous) => (previous.some((item) => item.id === id) || (data.washTypes ?? []).some((item) => item.id === id) ? previous : [...previous, { id, name, is_active: true }]))
+      setForm((previous) => ({ ...previous, [key]: id }))
+    } catch (failure) {
+      setError(friendlyError(failure))
+    }
+  }
 
   const options = (items, currentId) =>
     items
@@ -777,6 +799,14 @@ export function EntryDialog({ mode, sample, data, entry, piece, pieces, onClose,
       if (!form.vendor_id) return setError('Choose the vendor.')
       if (!form.sent_date) return setError('Sent date is required.')
       if (form.sent_date > today) return setError('Sent date cannot be in the future.')
+      if (isWash && !form.wash_type_id) return setError('Choose the wash type.')
+      if (isWash && form.wash_type_2_id && form.wash_type_2_id === form.wash_type_id) return setError('The second wash type must be different from the first.')
+      if (form.remarks.trim().length > 500) return setError('Remarks can be up to 500 letters.')
+    }
+    const extra = {
+      p_wash_type_id: isWash ? form.wash_type_id : null,
+      p_wash_type_2_id: isWash ? form.wash_type_2_id : null,
+      p_remarks: form.remarks.trim() || null,
     }
     if (mode === 'receive' && !form.received_date) return setError('Received date is required.')
     if (form.received_date) {
@@ -788,23 +818,25 @@ export function EntryDialog({ mode, sample, data, entry, piece, pieces, onClose,
     setError('')
     try {
       if (mode === 'send') {
-        await call('send_sample_process', {
+        await call('send_sample_to_process', {
           p_sample_id: sample.id,
           p_piece: form.piece,
           p_process_id: form.process_id,
           p_vendor_id: form.vendor_id,
           p_sent_date: form.sent_date,
+          ...extra,
         })
       } else if (mode === 'receive') {
         await call('receive_sample_process', { p_entry_id: entry.id, p_received_date: form.received_date })
       } else {
-        await call('correct_sample_process', {
+        await call('correct_sample_entry', {
           p_entry_id: entry.id,
           p_piece: form.piece,
           p_process_id: form.process_id,
           p_vendor_id: form.vendor_id,
           p_sent_date: form.sent_date,
           p_received_date: form.received_date || null,
+          ...extra,
         })
       }
       await onSaved()
@@ -845,6 +877,8 @@ export function EntryDialog({ mode, sample, data, entry, piece, pieces, onClose,
             <Detail label="Process">{names.process.get(entry.process_id)}</Detail>
             <Detail label="Vendor">{names.vendor.get(entry.vendor_id)}</Detail>
             <Detail label="Sent date">{formatDate(entry.sent_date)}</Detail>
+            {entry.washText && <Detail label="Wash type">{entry.washText}</Detail>}
+            {entry.remarks && <Detail label="Remarks">{entry.remarks}</Detail>}
           </dl>
         ) : (
           <>
@@ -881,6 +915,41 @@ export function EntryDialog({ mode, sample, data, entry, piece, pieces, onClose,
                 placeholder={data.vendors.some((item) => item.is_active) ? 'Select…' : 'No vendor in Masters yet'}
               />
             </Field>
+            {isWash && (
+              <>
+                <Field label="Wash type" htmlFor="entry-wash" required>
+                  <PickList
+                    id="entry-wash"
+                    clearable={false}
+                    options={options(washTypes, entry?.wash_type_id)}
+                    value={form.wash_type_id}
+                    onChange={set('wash_type_id')}
+                    onCreate={addWash('wash_type_id')}
+                  />
+                </Field>
+                <Field label="Wash type" htmlFor="entry-wash-2" hint="A second wash, if the piece gets two.">
+                  <PickList
+                    id="entry-wash-2"
+                    options={options(washTypes, entry?.wash_type_2_id).filter((item) => item.value !== form.wash_type_id)}
+                    value={form.wash_type_2_id}
+                    onChange={set('wash_type_2_id')}
+                    onCreate={addWash('wash_type_2_id')}
+                  />
+                </Field>
+              </>
+            )}
+            <div className="form-wide">
+            <Field label="Remarks" htmlFor="entry-remarks">
+              <textarea
+                id="entry-remarks"
+                className="input"
+                rows={2}
+                maxLength={500}
+                value={form.remarks}
+                onChange={(event) => set('remarks')(event.target.value)}
+              />
+            </Field>
+            </div>
           </>
         )}
         {mode !== 'send' && (

@@ -1,3 +1,4 @@
+import { PROMISE_TYPES } from '../lib/wash.js'
 import InfoTip from '../components/InfoTip.jsx'
 import { useMemo, useState } from 'react'
 import { digitsTyped, numberTyped } from '../lib/calc.js'
@@ -238,6 +239,8 @@ function PurchaseSettings({ settings, isAdmin, onSaved }) {
   const [start, setStart] = useState(settings?.po_start_number ? String(settings.po_start_number) : '')
   const [tolerance, setTolerance] = useState(settings ? String(Number(settings.fabric_tolerance)) : '0')
   const [allowance, setAllowance] = useState(settings ? String(Number(settings.receive_allowance ?? 10)) : '10')
+  // default promise days, one number for each kind of PO
+  const [days, setDays] = useState(() => Object.fromEntries(PROMISE_TYPES.map((type) => [type.key, String(settings?.[type.key] ?? 7)])))
   const [busy, setBusy] = useState('')
   const [error, setError] = useState('')
   const next = settings?.po_start_number ? (settings.po_last_number ?? settings.po_start_number - 1) + 1 : null
@@ -271,6 +274,13 @@ function PurchaseSettings({ settings, isAdmin, onSaved }) {
     update('allowance', { receive_allowance: Number(allowance) })
   }
 
+  const saveDays = (event) => {
+    event.preventDefault()
+    const bad = PROMISE_TYPES.find((type) => !/^\d{1,3}$/.test(days[type.key]))
+    if (bad) return setError(`Promise days of ${bad.label.toLowerCase()} must be a whole number from 0 to 999.`)
+    update('days', Object.fromEntries(PROMISE_TYPES.map((type) => [type.key, Number(days[type.key])])))
+  }
+
   return (
     <section className="design-box purchase-box" aria-label="Purchase orders">
       <h3 className="section-title">Purchase orders</h3>
@@ -300,6 +310,39 @@ function PurchaseSettings({ settings, isAdmin, onSaved }) {
           <dd>{settings ? `${Number(settings.receive_allowance ?? 10)}%` : ''}</dd>
         </div>
       </dl>
+      <h4 className="section-title promise-title">
+        Default promise days{' '}
+        <InfoTip>
+          A PO line with no promise days of its own takes the number of its kind, so every line has a promised date: the
+          order date plus these days. A change here is for POs raised after it.
+        </InfoTip>
+      </h4>
+      <dl className="details" data-promise-days>
+        {PROMISE_TYPES.map((type) => (
+          <div key={type.key} data-promise={type.key}>
+            <dt>{type.label}</dt>
+            <dd>{settings?.[type.key] ?? 7} days</dd>
+          </div>
+        ))}
+      </dl>
+      {isAdmin && (
+        <form className="design-form promise-form" onSubmit={saveDays} noValidate>
+          {PROMISE_TYPES.map((type) => (
+            <Field key={type.key} label={type.label} htmlFor={type.key}>
+              <input
+                id={type.key}
+                className="input"
+                inputMode="numeric"
+                value={days[type.key]}
+                onChange={(event) => setDays((previous) => ({ ...previous, [type.key]: digitsTyped(event.target.value).slice(0, 3) }))}
+              />
+            </Field>
+          ))}
+          <button type="submit" className="btn btn--primary" disabled={busy !== ''}>
+            {busy === 'days' ? 'Setting…' : 'Set promise days'}
+          </button>
+        </form>
+      )}
       {isAdmin && !used && (
         <form className="design-form" onSubmit={saveStart} noValidate>
           <Field label="Starting PO number" htmlFor="po-start">

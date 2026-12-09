@@ -76,6 +76,7 @@ Next to discuss: the CAD stage (CAD drawing and its approval).
 | 25 Nov 2026 | Design number assignment and the accessory list of a sample (31 database rule checks; 46 new screen checks, 475 pass in total) |
 | 25 Nov 2026 | Wishlist: Sizes and ratios master, entries at final approval or later, Wishlist screen (29 database rule checks; 43 new screen checks, 520 pass in total) |
 | 25 Nov 2026 | CAD drawings (table view, new, copy, assign to wishlist, fabric by sample people) and the primary accessory list with size groups (41 database rule checks; 69 new screen checks, 591 pass in total) |
+| 9 Dec 2026 | Default promise days per kind of PO in Numbering; Wash types master, two wash types and remarks when sending a piece to a process (13 database rule checks; 22 new screen checks, 1223 pass in total) |
 | 5 Dec 2026 | Bars line up like a table on computer and phone: shared columns down the list, one line inside a bar (22 new screen checks, 1195 pass in total) |
 | 5 Dec 2026 | Phone layouts: All samples / Completed / Running bars as two banners and three columns; Process, Mark completed, Fabrics, Accessories, Approval and Design no bars arranged as asked (2 new screen checks, 1174 pass in total) |
 | 4 Dec 2026 | Phone: sample number as a banner on top of each bar in the Samples work tabs; PO copy button as a sign with the message on hover (1 new screen check, 1172 pass in total) |

@@ -79,7 +79,7 @@ const contextColumns = (lookups, getSample) => [
 ]
 
 const describeEntry = (entry, lookups) =>
-  `${PIECE_LABEL[entry.piece]}: ${lookups.process.get(entry.process_id) ?? ''} @ ${lookups.vendor.get(entry.vendor_id) ?? ''}`
+  `${PIECE_LABEL[entry.piece]}: ${lookups.process.get(entry.process_id) ?? ''}${entry.washText ? ` (${entry.washText})` : ''} @ ${lookups.vendor.get(entry.vendor_id) ?? ''}`
 
 // The status of the 1st and of the 2nd piece, one column each.
 const pieceColumns = () =>

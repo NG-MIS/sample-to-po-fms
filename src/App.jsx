@@ -77,6 +77,10 @@ export default function App() {
         <Route element={<MastersLayout />}>
           <Route path="/numbering" element={<NumberingPage />} />
           <Route
+            path="/wash-types"
+            element={<SimpleListPage key="wash-types" table="wash_types" title="Wash types" singular="wash type" />}
+          />
+          <Route
             path="/processes"
             element={<SimpleListPage key="processes" table="processes" title="Processes" singular="process" />}
           />
