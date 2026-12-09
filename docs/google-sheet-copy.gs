@@ -10,12 +10,14 @@
  *   3. FMS copy > Set the key, and paste the key made in the app (Masters > Google Sheet copy).
  *   4. FMS copy > Refresh now. Allow the permissions Google asks for.
  *   5. FMS copy > Refresh automatically, and choose how often.
+ *
+ * The first tab, Index, lists every tab with a link that jumps to it.
  */
 
 const APP_URL = 'PUT-THE-APP-ADDRESS-HERE';
 const APP_KEY = 'PUT-THE-PUBLIC-KEY-HERE';
 const KEY_NAME = 'FMS_COPY_KEY';
-const NOTE_TAB = 'About this copy';
+const NOTE_TAB = 'Index';
 const DATE_FORMAT = 'd-m-yy';
 // The look of every tab: Merriweather, size 10, centred both ways, text wrapped;
 // the heading row bold and italic in size 12.
@@ -151,30 +153,38 @@ function dress_(sheet, headRows) {
   sheet.getRange(1, 1, headRows, sheet.getMaxColumns()).setFontWeight('bold').setFontStyle('italic').setFontSize(HEAD_SIZE);
 }
 
-// The first tab says when the copy was last refreshed, and whether the last try worked.
+// The first tab is the index: when the copy was last refreshed, and every tab with a
+// link that jumps to it and its number of rows. A failed try is written here too.
 function writeNote_(book, data, problem) {
   const sheet = book.getSheetByName(NOTE_TAB) || book.insertSheet(NOTE_TAB, 0);
   const now = Utilities.formatDate(new Date(), book.getSpreadsheetTimeZone(), 'd-M-yy HH:mm');
-  const lines = [
+  if (problem) {
+    // keep the index of the last good refresh underneath
+    sheet.getRange(4, 1, 2, 1).setNumberFormat('@').setValues([['Last try: ' + now + ' - it did NOT work'], [problem]]);
+    return;
+  }
+  const top = [
     ['SAMPLE TO PO FMS: copy of the data'],
     ['This sheet is only a copy. Do the work in the app: whatever is typed in a copied tab is overwritten at the next refresh.'],
     [''],
+    ['Last refreshed: ' + now],
+    [''],
   ];
-  if (problem) {
-    lines.push(['Last try: ' + now + ' - it did NOT work']);
-    lines.push([problem]);
-  } else {
-    lines.push(['Last refreshed: ' + now]);
-    lines.push(['']);
-    data.tabs.forEach(function (tab) { lines.push([tab.name + ': ' + tab.rows.length + ' rows']); });
-  }
-  if (problem) {
-    // keep what the last good refresh wrote underneath
-    sheet.getRange(4, 1, 2, 1).setNumberFormat('@').setValues(lines.slice(3, 5));
-    return;
-  }
+  const listAt = top.length + 1; // the row of the headings TAB and ROWS
   sheet.clearContents();
+  if (sheet.getMaxColumns() < 2) sheet.insertColumnsAfter(1, 1);
+  const depth = listAt + data.tabs.length;
+  if (sheet.getMaxRows() < depth) sheet.insertRowsAfter(sheet.getMaxRows(), depth - sheet.getMaxRows());
   dress_(sheet, 1);
   sheet.setColumnWidth(1, 520);
-  sheet.getRange(1, 1, lines.length, 1).setNumberFormat('@').setValues(lines);
+  sheet.getRange(1, 1, top.length, 1).setNumberFormat('@').setValues(top);
+  sheet.getRange(listAt, 1, 1, 2).setNumberFormat('@').setValues([['TAB', 'ROWS']]).setFontWeight('bold').setFontStyle('italic').setFontSize(HEAD_SIZE);
+  // a click on the name of a tab jumps to it
+  const links = data.tabs.map(function (tab) {
+    const target = book.getSheetByName(tab.name);
+    return ['=HYPERLINK("#gid=' + target.getSheetId() + '","' + tab.name.replace(/"/g, '""') + '")'];
+  });
+  const counts = data.tabs.map(function (tab) { return [tab.rows.length]; });
+  sheet.getRange(listAt + 1, 1, links.length, 1).setNumberFormat('General').setFormulas(links);
+  sheet.getRange(listAt + 1, 2, counts.length, 1).setNumberFormat('0').setValues(counts);
 }

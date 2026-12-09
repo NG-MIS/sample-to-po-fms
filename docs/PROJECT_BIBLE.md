@@ -588,6 +588,8 @@ changed, Nihal is told to copy it again from Masters > Google Sheet copy.
 **The look of every tab of the Google Sheet copy (from 9 Dec 2026).** Font Merriweather; text
 size 10; every cell aligned middle across and middle down, with text wrap; the heading row bold
 and italic in size 12. The script sets this on every tab at every refresh, new tabs included.
+The first tab is **Index**: when the copy was last refreshed, and every tab by name with a link
+that jumps to it and its number of rows (it replaces the tab first called "About this copy").
 
 ## 6. How we work
 
