@@ -577,6 +577,14 @@ white glass-style panels with a faint green edge, deep green side menu, emerald 
 rounded corners. All colours are set in one place at the top of `src/index.css`, so the
 theme can be changed without touching any screen.
 
+**The Google Sheet copy moves with the database (from 9 Dec 2026).** Every change to what the
+database holds (a new field, a new list, a new screen with its own data, a renamed or removed
+field) updates the Google Sheet copy in the same change: the tab views in the `sheet` schema,
+and the script (`src/lib/sheetScript.js` and `docs/google-sheet-copy.gs`) whenever the script
+itself has to change. The copy is checked after the change (the new column or tab comes back
+from `sheet_export`). A change that leaves the copy behind is not finished. If the script
+changed, Nihal is told to copy it again from Masters > Google Sheet copy.
+
 ## 6. How we work
 
 1. One step at a time. A step is discussed, agreed, built, checked, then the next begins.
