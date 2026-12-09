@@ -3859,3 +3859,31 @@ span.tab-note {
 .promise-form .field {
   width: 150px;
 }
+
+/* Google Sheet copy */
+.sheet-copy-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-top: 14px;
+}
+.sheet-key {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  margin-top: 14px;
+  padding: 12px;
+  border: 1px dashed var(--border-strong);
+  border-radius: 10px;
+  background: var(--surface-2);
+}
+.sheet-key p {
+  margin: 0;
+}
+.sheet-key code {
+  font-size: 13px;
+  overflow-wrap: anywhere;
+  user-select: all;
+}

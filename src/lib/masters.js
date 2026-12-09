@@ -6,6 +6,7 @@ export const MASTERS = [
   { path: '/designations', label: 'Designations' },
   { path: '/roles', label: 'Roles' },
   { path: '/numbering', label: 'Numbering' },
+  { path: '/sheet-copy', label: 'Google Sheet copy' },
   { path: '/components', label: 'Components' },
   { path: '/product-types', label: 'Product types' },
   { path: '/collections', label: 'Collections' },

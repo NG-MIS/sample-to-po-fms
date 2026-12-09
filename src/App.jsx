@@ -4,6 +4,7 @@ import { useAuth } from './lib/auth.jsx'
 import { MASTERS } from './lib/masters.js'
 import SignIn, { NoAccess, SetPassword } from './pages/SignIn.jsx'
 import NumberingPage from './pages/NumberingPage.jsx'
+import SheetCopyPage from './pages/SheetCopyPage.jsx'
 import StatusSymbolsPage from './pages/StatusSymbolsPage.jsx'
 import ProcessLogPage from './pages/ProcessLogPage.jsx'
 import ProcessRemarksPage from './pages/ProcessRemarksPage.jsx'
@@ -76,6 +77,7 @@ export default function App() {
         <Route path="/masters" element={<Navigate to={MASTERS[0].path} replace />} />
         <Route element={<MastersLayout />}>
           <Route path="/numbering" element={<NumberingPage />} />
+          <Route path="/sheet-copy" element={<SheetCopyPage />} />
           <Route
             path="/wash-types"
             element={<SimpleListPage key="wash-types" table="wash_types" title="Wash types" singular="wash type" />}

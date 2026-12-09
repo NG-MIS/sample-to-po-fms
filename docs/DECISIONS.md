@@ -5,6 +5,8 @@ Newest first. A changed decision is not deleted: a new entry is added that repla
 
 | Date | Decision | Reason |
 |---|---|---|
+| 9 Dec 2026 | The Google Sheet reads through one key that can only read the copy, not through the database's master key | The sheet is shared with the team; a key in a script must not be able to change or see anything else |
+| 9 Dec 2026 | The copy is one way: sheet edits never come back to the app | One place where work is done; the sheet is for looking, filtering and sharing |
 | 9 Dec 2026 | Six default promise days, one per kind of PO, 7 to begin with | Nihal chose six (option 1): "different promise days may be set for all the po types" |
 | 9 Dec 2026 | A wash is any process with "wash" in its name | Nihal chose this (option 2) over a tick box on the process |
 | 9 Dec 2026 | First wash type required, second optional; anyone who may send the sample can add a wash type | Put to Nihal as the plan with the wash change; not objected to |
