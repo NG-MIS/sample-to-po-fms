@@ -5,6 +5,7 @@ Newest first. A changed decision is not deleted: a new entry is added that repla
 
 | Date | Decision | Reason |
 |---|---|---|
+| 15 Dec 2026 | The Supabase project is hosted in an organisation Nihal does not own; it was moved by transfer, not by making a copy | It had to be hosted outside his own account. A transfer keeps the address, keys and data, so nothing in the app changes and development goes on as before |
 | 9 Dec 2026 | The file store is open to anyone who has a file's link, so pictures open from the Google Sheet with no sign-in | Nihal chose direct links (option 2) over links that open inside the app, and confirmed after being told it also covers voice notes and remark attachments and has no expiry |
 | 9 Dec 2026 | Every tab of the Google Sheet copy: Merriweather, size 10, centred both ways, wrapped, heading row bold italic size 12 | Nihal's instruction for the sheet |
 | 9 Dec 2026 | The Google Sheet copy is updated with every schema change, as part of the same change | Nihal: "as we changing the schema you positively update the script" |
