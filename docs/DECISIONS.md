@@ -5,6 +5,9 @@ Newest first. A changed decision is not deleted: a new entry is added that repla
 
 | Date | Decision | Reason |
 |---|---|---|
+| 16 Dec 2026 | A picture link in an import is copied into the app's file store; the link itself is not kept | Nihal chose this (option 1) over showing the picture from Google each time: the picture keeps working if the Drive file is removed or un-shared, and works everywhere a picture works |
+| 16 Dec 2026 | A row whose picture cannot be fetched is not imported | Import only adds rows, so a row saved without its picture could not get it from a second import; left out, the link can be put right and the file imported again. Told to Nihal with the plan |
+| 16 Dec 2026 | The picture fetcher on Supabase answers only authority All and only Google picture and Drive links | It must not become a way to make Supabase fetch any address for anybody. Claude's choice |
 | 16 Dec 2026 | A sample can take earlier samples as references, searched by sample number or design number, in the same box as the Mumbai samples | Nihal: "the reference can be taken from previous samples too, so can search design number, sample number and mumbai sample all there" |
 | 16 Dec 2026 | The list called References in Masters is the Mumbai samples and is named so | Nihal: the Mumbai samples are "same" as the References list; "call mumbai samples not bombay sample" |
 | 16 Dec 2026 | Any sample can be picked as a reference, also a closed one and another designer's; the person picking sees only its number, design number and picture. A sample cannot be its own reference | Put to Nihal in the plan before building; he answered "yes sure" |

@@ -11,7 +11,11 @@ import { fetchRows, nameMap, useLoad } from '../lib/data.js'
 import { readYesNo } from '../lib/exportFiles.js'
 import { cleanTagName, formatDateTime, friendlyError } from '../lib/format.js'
 import { uploadFile } from '../lib/images.js'
+import { storePictureFromLink, tidyPictureLink } from '../lib/pictureLinks.js'
 import { supabase } from '../lib/supabase.js'
+
+// The import column that holds a link to the picture of a row (masters with pictures).
+const PICTURE_LINK = 'PICTURE LINK'
 
 const IMPORT_FIELDS = [
   { header: 'NAME', required: true, hint: 'The name exactly as it should appear. Each name can be used once.' },
@@ -65,6 +69,12 @@ export default function SimpleListPage({
     const isActive = readYesNo(cells.ACTIVE, true)
     if (isActive === null) return { error: 'ACTIVE must be Yes or No.' }
     const picked = {}
+    // a picture link is fetched when the row is imported; here it is only checked as a link
+    if (picture) {
+      const link = tidyPictureLink(cells[PICTURE_LINK])
+      if (link.error) return { error: link.error }
+      if (link.value) picked.pictureLink = link.value
+    }
     if (optional) {
       const tidied = optional.tidy(cells[optional.header] ?? '')
       if (tidied.error) return { error: tidied.error }
@@ -91,7 +101,10 @@ export default function SimpleListPage({
     return { record: { name, ...picked, is_active: isActive } }
   }
 
-  const saveImported = async (record) => {
+  // A row with a picture link gets its picture first: when the picture cannot be fetched the
+  // row is not added, so the link can be put right in the file and imported again.
+  const saveImported = async ({ pictureLink, ...record }) => {
+    if (pictureLink) record.image_path = await storePictureFromLink(picture.bucket, picture.folder, pictureLink)
     const { error: failure } = await supabase.from(table).insert(record)
     if (failure) throw failure
   }
@@ -157,13 +170,22 @@ export default function SimpleListPage({
     const nameField = {
       ...field,
       header: nameHeader,
-      hint: picture ? `${field.hint} The picture is added afterwards, by opening the ${singular}.` : field.hint,
+      hint: picture ? `${field.hint} Its picture comes from PICTURE LINK, or is added afterwards by opening the ${singular}.` : field.hint,
     }
     return [
       nameField,
       ...(extra ? [{ header: extra.header, required: true, hint: `${extra.hint ?? ''} Each one can be used once.`.trim() }] : []),
       ...(optional ? [{ header: optional.header, required: false, hint: optional.hint ?? '' }] : []),
       ...(choice ? [{ header: choice.header, required: true, hint: `${choice.options.map((item) => item.word).join(' or ')}.` }] : []),
+      ...(picture
+        ? [
+            {
+              header: PICTURE_LINK,
+              required: false,
+              hint: 'Optional. A Google link to the picture, like https://lh3.googleusercontent.com/d/… or a Drive link, shared as "Anyone with the link". The picture is copied into the app when the row is imported. If it cannot be fetched, the row is not imported.',
+            },
+          ]
+        : []),
     ]
   })
 
