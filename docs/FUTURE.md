@@ -3,7 +3,7 @@
 Ideas and later work that are not part of the current step. Nothing here is promised
 or scheduled. An item moves to `PROGRESS.md` when it is picked up.
 
-Last updated: 23 Nov 2026
+Last updated: 16 Dec 2026
 
 ## To settle before going live
 
@@ -23,6 +23,11 @@ Last updated: 23 Nov 2026
   from a sample later, stay in the file store. A clean-up job can remove them later
 - Supabase plan: the free plan allows only 2 active projects, and "NG OWN ERP" is paused
   to make room for this one
+
+- The copy of the trial data (`backup_20261216` in the database) can be removed once nobody needs it
+- The 17 trial pictures and voice notes are still in the file store (16 Dec 2026)
+- Not to be built until Nihal asks: the "working range" master (a date range or a sample / design
+  number range that declutters the live screens)
 
 ## Ideas
 

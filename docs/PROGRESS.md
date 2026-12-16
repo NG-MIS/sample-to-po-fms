@@ -2,9 +2,24 @@
 
 What is done, what is being worked on, and what comes next. Updated with every change.
 
-Last updated: 26 Nov 2026
+Last updated: 16 Dec 2026
 
 ## Now
+
+**The system is live from 16 Dec 2026.** The trial data was cleared; people and sign-ins were kept.
+
+Before the first live sample, authority All fills the masters again (all are empty): Components,
+Product types, Collections, Sizes and ratios (with single sizes and pcs of each size), Fabrics,
+Fabric vendors, Accessories, Primary accessories, Accessory vendors, Colours, References, Processes,
+Vendors, Wash types, and the lot series in Numbering. The sample series (LB from 3000, VM from
+100000), the design number start (4500) and the PO start (501) are in place and can still be changed.
+Sizes and ratios, or any other master, can be put back from the copy of the trial data if wanted.
+
+Still to do by Nihal: remove the 17 trial pictures and voice notes in the Supabase dashboard
+(Storage > samples), if they are not wanted; test one new sign-up through the new email sender
+(set up 15 Dec 2026, limit now 30 emails an hour, not yet tested with a real email).
+
+Notes from before go-live:
 
 Receiving, lot numbers and follow-ups are built (26 Nov 2026). Waiting for Nihal to try them.
 
@@ -40,6 +55,8 @@ Next to discuss: the CAD stage (CAD drawing and its approval).
 
 | Date | What |
 |---|---|
+| 16 Dec 2026 | Go live: trial data and trial masters cleared, people kept, numbering back to its starting numbers, a copy kept in the database (first database change after the move; people, sign-ins and roles checked equal before and after) |
+| 15 Dec 2026 | Own email sender connected for sign-up and password emails (by Nihal, in the dashboard); the hourly limit went from 2 to 30. Not yet tested with a real email |
 | 23 Nov 2026 | Decided the build: React screens, Supabase database, fresh project |
 | 23 Nov 2026 | Supabase project "SAMPLE TO PO FMS" created (Mumbai) |
 | 23 Nov 2026 | React starter set up in the project folder, with version history |

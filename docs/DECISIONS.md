@@ -5,6 +5,9 @@ Newest first. A changed decision is not deleted: a new entry is added that repla
 
 | Date | Decision | Reason |
 |---|---|---|
+| 16 Dec 2026 | The system is live from 16 Dec 2026; everything entered before was trial data and was cleared, masters included; only people, sign-ins, departments, roles and settings were kept | Nihal: "clear all the data except user... we are starting this from today as live system"; asked about the masters, he answered "clear" |
+| 16 Dec 2026 | Numbering starts again from the starting numbers (LB-3000, PO-501) instead of carrying on from the trial | A live system should not begin at LB-3010 and PO-509 with the earlier numbers missing; told to Nihal with the plan |
+| 16 Dec 2026 | A copy of the cleared data is kept inside the database, not as files on the computer | Clearing cannot be undone; a copy in the database is exact and can be put back list by list. Claude's working space could not download files to the computer |
 | 15 Dec 2026 | The Supabase project is hosted in an organisation Nihal does not own; it was moved by transfer, not by making a copy | It had to be hosted outside his own account. A transfer keeps the address, keys and data, so nothing in the app changes and development goes on as before |
 | 9 Dec 2026 | The file store is open to anyone who has a file's link, so pictures open from the Google Sheet with no sign-in | Nihal chose direct links (option 2) over links that open inside the app, and confirmed after being told it also covers voice notes and remark attachments and has no expiry |
 | 9 Dec 2026 | Every tab of the Google Sheet copy: Merriweather, size 10, centred both ways, wrapped, heading row bold italic size 12 | Nihal's instruction for the sheet |
