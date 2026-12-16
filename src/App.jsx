@@ -110,8 +110,8 @@ export default function App() {
               <SimpleListPage
                 key="references"
                 table="sample_reference_options"
-                title="References"
-                singular="reference"
+                title="Mumbai samples"
+                singular="Mumbai sample"
                 picture={REFERENCE_PICTURE}
                 choice={REFERENCE_PIECE}
               />

@@ -172,6 +172,8 @@ export async function loadSampleData(profile) {
     authorityDepartments,
     statusSymbols,
     washTypes,
+    sampleSampleReferences,
+    referenceSamples,
   ] = await Promise.all([
     fetchRows('samples'),
     fetchRows('sample_remarks', 'created_at'),
@@ -224,11 +226,19 @@ export async function loadSampleData(profile) {
     fetchRows('user_authority_departments', null),
     fetchRows('status_symbols', 'position'),
     fetchRows('wash_types'),
+    fetchRows('sample_sample_references', null),
+    // every sample that can be picked as a reference, also the ones this person cannot open:
+    // its number, design number and current picture only
+    supabase.rpc('sample_reference_choices').then(({ data, error }) => {
+      if (error) throw error
+      return data
+    }),
   ])
 
   const remarksBySample = groupBy(remarks, 'sample_id')
   const componentsBySample = groupBy(sampleComponents, 'sample_id')
   const referencesBySample = groupBy(sampleReferences, 'sample_id')
+  const referenceSamplesBySample = groupBy(sampleSampleReferences, 'sample_id')
   const tagsBySample = groupBy(sampleTags, 'sample_id')
   const fabricsBySample = groupBy(sampleFabrics, 'sample_id')
   const componentsByFabricLine = groupBy(sampleFabricComponents, 'sample_fabric_id')
@@ -320,6 +330,8 @@ export async function loadSampleData(profile) {
       remarks: remarksBySample.get(sample.id) ?? [],
       component_ids: (componentsBySample.get(sample.id) ?? []).map((link) => link.component_id),
       reference_ids: (referencesBySample.get(sample.id) ?? []).map((link) => link.reference_id),
+      // the earlier samples it takes as references
+      reference_sample_ids: (referenceSamplesBySample.get(sample.id) ?? []).map((link) => link.reference_sample_id),
       tag_ids: (tagsBySample.get(sample.id) ?? []).map((link) => link.tag_id),
       fabrics: (fabricsBySample.get(sample.id) ?? []).map((line) => ({
         ...line,
@@ -365,6 +377,7 @@ export async function loadSampleData(profile) {
     collections,
     series,
     references,
+    referenceSamples,
     tags,
     fabrics,
     fabricVendors,
@@ -403,12 +416,23 @@ export async function loadSampleData(profile) {
   }
 }
 
-// The references of a sample, by name: [{ id, name, image_path }].
+// A sample as a reference, in words: "LB-2466", or "LB-2466 · Design 4500" once it has a design number.
+export const referenceSampleName = (choice) => (choice.design_no ? `${choice.sample_no} · Design ${choice.design_no}` : choice.sample_no)
+
+// The references of a sample: its Mumbai samples (from Masters) by name, then the earlier
+// samples it refers to: [{ id, name, image_path, kind }], kind 'mumbai' or 'sample'.
 export function sampleReferences(sample, data) {
-  return sample.reference_ids
+  const mumbai = sample.reference_ids
     .map((id) => data.references.find((reference) => reference.id === id))
     .filter(Boolean)
+    .map((reference) => ({ ...reference, kind: 'mumbai' }))
     .sort((a, b) => a.name.localeCompare(b.name))
+  const earlier = (sample.reference_sample_ids ?? [])
+    .map((id) => (data.referenceSamples ?? []).find((choice) => choice.id === id))
+    .filter(Boolean)
+    .map((choice) => ({ id: choice.id, name: referenceSampleName(choice), image_path: choice.image_path, kind: 'sample' }))
+    .sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true }))
+  return [...mumbai, ...earlier]
 }
 
 // The tags of a sample as shown on screen: ["#Party wear", "#Summer"].

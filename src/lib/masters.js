@@ -13,7 +13,7 @@ export const MASTERS = [
   { path: '/processes', label: 'Processes' },
   { path: '/wash-types', label: 'Wash types' },
   { path: '/vendors', label: 'Vendors' },
-  { path: '/references', label: 'References' },
+  { path: '/references', label: 'Mumbai samples' },
   { path: '/tags', label: 'Tags' },
   { path: '/fabrics', label: 'Fabrics' },
   { path: '/fabric-vendors', label: 'Fabric vendors' },

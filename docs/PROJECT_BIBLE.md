@@ -43,9 +43,17 @@ Each stage is filled in here as it is discussed and agreed, one step at a time.
 | PRODUCT TYPE | Required. Picked from the Product types master |
 | COLLECTION | Required. Picked from the Collections master |
 | CONCEPT IMAGE | Required. Uploaded picture, clickable |
-| REFERENCE | Optional. One or more choices from the References list. Each reference carries its own picture, uploaded once in Masters, so the picture appears on the sample by itself. A reference cannot be added from the sample form |
+| REFERENCES | Optional. One or more, of two kinds, picked in one box that is typed into: **Mumbai samples** (the list in Masters, each with its own picture; none can be added from the sample form) and **earlier samples** made in this system, found by sample number or design number. Every choice is named with its kind and shows its picture. See "References of a sample" below |
 | TAGS | Optional. One or more #tags from the Tags list. A tag that is not in the list yet can be typed on the sample form and is added to the list when the sample is saved |
 | REMARKS | Optional. Any number of typed notes, voice notes and pictures |
+
+**References of a sample (from 16 Dec 2026).** The References box offers the Mumbai samples first (the least used first, with the
+number of samples each is used on), then every other sample, the newest first, written as `LB-2466 · Design 4500 · Sample`
+(the design number only once it has one). Typing a sample number, a design number or the name of a Mumbai sample narrows
+the list. **Any sample can be picked**, also a closed one and one the person cannot open (another designer's): of such a
+sample only the number, the design number and the current picture are given out. A sample cannot be its own reference.
+The picture shown for a sample reference is its highest stage image, and the picture of either kind can be taken as the
+concept image. On a sample both kinds show together under References, Mumbai samples first.
 
 **Sample number.** Prefix, a dash, then the number with no padding: `LB-2323`, `VM-511`,
 `ABC-100023`. Each prefix is its own series in the Numbering master, with its own starting
@@ -614,8 +622,9 @@ Created by `supabase/migrations/20261123113937_masters_and_sign_in.sql`.
 | `user_authority_departments` | Which departments a person works with when their authority is Department(s) |
 | `avatars` (picture store) | Avatar pictures. Private: only signed-in people can view them |
 | `sample_series` | Numbering master: series name, prefix, starting number, last number used, active or inactive |
-| `sample_reference_options` | References list: name, picture, active or inactive |
-| `sample_references` | Which references each sample has |
+| `sample_reference_options` | The Mumbai samples master (called References until 16 Dec 2026): name, picture, physical piece or concept, active or inactive |
+| `sample_references` | Which Mumbai samples each sample has as references |
+| `sample_sample_references` | Which earlier samples each sample has as references. Written only through `save_sample_with_materials` (its last input, `p_reference_sample_ids`; left out, they stay as they are). `sample_reference_choices()` gives every sample that can be picked: id, number, design number, current picture |
 | `tags` | Tags list: name (kept without the # sign), active or inactive |
 | `sample_tags` | Which tags each sample has |
 | `fabric_vendors` | Fabric vendors master: vendor name, vendor code, active or inactive |
@@ -703,7 +712,7 @@ Masters link.
 | Designations | List, add and edit | Built |
 | Roles | List, add and edit | Built |
 | Numbering | List, add and edit series (series name, prefix and starting number). Also shows the design number series, where authority All sets its starting number, Purchase orders (the starting PO number, the fabric tolerance % and the receiving allowance %), and the lot number series for fabric and accessories | Built |
-| References | List, add and edit, each with its picture (required when added by hand; an imported reference gets its picture afterwards) | Built |
+| Mumbai samples | Called References until 16 Dec 2026. List, add and edit, each with its picture (required when added by hand; an imported one gets its picture afterwards) and Physical piece or Concept only. Its address is still `/references` | Built |
 | Tags | List, add and edit. Shown with a # in front | Built |
 | Fabrics | List, add and edit the fabric names | Built |
 | Fabric vendors | List, add and edit: vendor name and vendor code (each code used once) | Built |
@@ -744,7 +753,7 @@ All in `src/components`. A screen never builds its own version of these.
 | `ClickableImage` | Thumbnail that opens the picture popup. Shows initials when there is no picture |
 | `ImageUpload` | Picture field for forms: choose, edit, preview, change, remove |
 | `ImageEditor` | Picture editor shown on upload: rotate, crop, compress |
-| `PickList` | Pick-list, single or multi-tick, with search |
+| `PickList` | Pick-list, single or multi-tick, with search. A choice can carry a small picture (`image: { bucket, path }`), shown once the list is short |
 | `ImportButton` | Import for a master: template download, file check with a preview of every row, then import |
 | `RemarksEditor`, `RemarksView` | Remarks in a form (text, voice, pictures, any number of each) and their read-only display |
 | `VoiceRecorder`, `VoiceNote` | Record a voice note from the microphone; play one back |
@@ -802,6 +811,7 @@ Newest first.
 
 | Date | Change |
 |---|---|
+| 16 Dec 2026 | **A reference can be an earlier sample; References in Masters is now Mumbai samples.** On the sample form the References box is one box to type in: it finds Mumbai samples by name and earlier samples by sample number or design number, each named with its kind and shown with its small picture (pictures show once the list is 40 choices or fewer). Several can be picked, of either kind. Any sample can be picked, also one the person cannot open; a sample cannot be its own reference. Both kinds show together on the sample, in search and in exports, and the picture of either can be taken as the concept image. The master **References is renamed Mumbai samples** (tab, heading, buttons, screen search); nothing else about it changed. Database: `sample_sample_references`, `sample_reference_choices()`, one more input on `save_sample_with_materials`, and signed-in people can view the pictures of every sample. **Google Sheet copy:** the REFERENCES column of the Samples tab names both kinds together, and the Masters tab says Mumbai samples; the headings did not change, so **the script does not need copying again**. Added by `supabase/migrations/20261216071242_samples_as_references_and_mumbai_samples.sql`. The pick-list block can now show a small picture beside a choice (`image` on an option) |
 | 16 Dec 2026 | **Go live: the trial data was cleared.** From today the system is live (Nihal: "clear all the data except user... we are starting this from today as live system"). Cleared: every sample with all that hangs on it, the wishlist, CAD drawings and primary accessory lists, material lists, purchase orders, and every master list filled during the trial (product types, components, collections, sizes and ratios, fabrics, fabric vendors, accessories, accessory vendors, colours, tags, references, CAD particulars). Kept: the 14 people and 3 sign-ins, departments, roles, column choices, the numbering series, the purchase settings (tolerance, receiving allowance, promise days), the signs and the Google Sheet key. Numbering starts again: the first sample is LB-3000 (VM-100000), the first PO is PO-501, the first design number 4500; because nothing has been given out, the starting numbers can be changed again in Masters > Numbering. Every SL NO starts from 1. **A copy of everything cleared is kept in the database** in `backup_20261216` (the app cannot reach it). **Not cleared: the 17 stored pictures and voice notes** of the trial; the file store refuses deletes made from the database, so they stay until removed from the Supabase dashboard (Storage > samples). The Google Sheet copy shows empty tabs after its next refresh; the script did not change. This was also the first change made to the database after the move to the other organisation, and it went through. Done by `supabase/migrations/20261216055703_go_live_clear_trial_data.sql`. **The masters must be filled again before the first sample** (see PROGRESS) |
 | 15 Dec 2026 | **The Supabase project was transferred to another organisation.** Nihal transferred "SAMPLE TO PO FMS" from his own organisation to one he does not own, where he is a member. The project itself is the same: same address, same keys, same data, so the app, Vercel, the picture links and the Google Sheet script needed no change. Checked before and after: 11 samples, 14 users, 3 logins, 17 stored files, 38 database changes on record, all equal. What changed: the owner of that organisation controls its plan, billing and members, and development depends on Nihal staying a member with a role that allows building. Claude's Supabase connection was reconnected and approved for the new organisation. |
 | 9 Dec 2026 | **Google Sheet copy: a Wishlist status tab that reads like the Wishlist screen.** One row per wishlist item, in the order of the screen: design / sample no, picture link, type, size, ratio, qty, CAD acc. list Yes/No, and the Order and Recd sign of each of the four lists, in the sign and colour of Masters > Symbols; wishlist id and sample no at the end. The signs follow the same rules as the screen (kept in the database function `list_state`; **a change to those rules on the screen must be made there too**). The Masters tab lists the Symbols with their meanings, as the key to the signs. A column of a sheet view whose heading ends in ORDER or RECD is sent as a sign with its colour. |

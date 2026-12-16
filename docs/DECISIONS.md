@@ -5,6 +5,11 @@ Newest first. A changed decision is not deleted: a new entry is added that repla
 
 | Date | Decision | Reason |
 |---|---|---|
+| 16 Dec 2026 | A sample can take earlier samples as references, searched by sample number or design number, in the same box as the Mumbai samples | Nihal: "the reference can be taken from previous samples too, so can search design number, sample number and mumbai sample all there" |
+| 16 Dec 2026 | The list called References in Masters is the Mumbai samples and is named so | Nihal: the Mumbai samples are "same" as the References list; "call mumbai samples not bombay sample" |
+| 16 Dec 2026 | Any sample can be picked as a reference, also a closed one and another designer's; the person picking sees only its number, design number and picture. A sample cannot be its own reference | Put to Nihal in the plan before building; he answered "yes sure" |
+| 16 Dec 2026 | Earlier samples means samples made in this system; old samples kept in other sheets are not brought in | Nihal asked for the other sheet not to be read; the plan built only on samples made here was confirmed |
+| 16 Dec 2026 | In the References box the small pictures show only once the list is down to 40 choices | Each picture is fetched on its own; a long list of samples would ask for hundreds at once. Claude's choice, not asked |
 | 16 Dec 2026 | The system is live from 16 Dec 2026; everything entered before was trial data and was cleared, masters included; only people, sign-ins, departments, roles and settings were kept | Nihal: "clear all the data except user... we are starting this from today as live system"; asked about the masters, he answered "clear" |
 | 16 Dec 2026 | Numbering starts again from the starting numbers (LB-3000, PO-501) instead of carrying on from the trial | A live system should not begin at LB-3010 and PO-509 with the earlier numbers missing; told to Nihal with the plan |
 | 16 Dec 2026 | A copy of the cleared data is kept inside the database, not as files on the computer | Clearing cannot be undone; a copy in the database is exact and can be put back list by list. Claude's working space could not download files to the computer |

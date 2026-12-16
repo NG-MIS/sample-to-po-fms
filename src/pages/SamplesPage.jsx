@@ -32,6 +32,7 @@ import {
   latestImage,
   loadSampleData,
   pieceStatus,
+  referenceSampleName,
   sampleReferences,
   sampleTags,
   ACCESSORY_STATUS_BADGE,
@@ -695,6 +696,7 @@ function SampleForm({ sample, lists, onClose, onSaved }) {
       collection_id: sample.collection_id ?? null,
       concept_image_path: sample.concept_image_path ?? null,
       reference_ids: sample.reference_ids ?? [],
+      reference_sample_ids: sample.reference_sample_ids ?? [],
       tag_ids: sample.tag_ids ?? [],
     }),
     [sample],
@@ -772,13 +774,27 @@ function SampleForm({ sample, lists, onClose, onSaved }) {
     )
   }
 
-  // References with the number of samples each is used on; the least used first, since
-  // new references are the ones mostly picked.
+  // References are picked in one box from two kinds, each named with its kind so that typing a
+  // sample number, a design number or the name of a Mumbai sample finds it.
+  // Mumbai samples (from Masters) come with the number of samples each is used on, the least
+  // used first, since new ones are mostly picked. Then every other sample, the newest first.
   const referenceUse = (id) => lists.samples.filter((item) => (item.reference_ids ?? []).includes(id)).length
-  const referenceOptions = manyOptions(lists.references, sample.reference_ids)
+  const mumbaiPicture = new Map(lists.references.map((reference) => [reference.id, reference.image_path]))
+  const mumbaiOptions = manyOptions(lists.references, sample.reference_ids)
     .map((option) => ({ ...option, used: referenceUse(option.value) }))
-    .map((option) => ({ ...option, label: `${option.label} (${option.used})` }))
     .sort((a, b) => a.used - b.used || a.label.localeCompare(b.label))
+    .map((option) => ({ ...option, label: `${option.label} · Mumbai sample (${option.used})`, image: { bucket: BUCKET, path: mumbaiPicture.get(option.value) } }))
+  const earlierSampleOptions = (lists.referenceSamples ?? [])
+    .filter((choice) => choice.id !== sample.id)
+    .map((choice) => ({ value: choice.id, label: `${referenceSampleName(choice)} · Sample`, image: { bucket: BUCKET, path: choice.image_path } }))
+  const referenceOptions = [...mumbaiOptions, ...earlierSampleOptions]
+  const mumbaiIds = new Set(lists.references.map((reference) => reference.id))
+  const setReferences = (ids) =>
+    setForm((previous) => ({
+      ...previous,
+      reference_ids: ids.filter((id) => mumbaiIds.has(id)),
+      reference_sample_ids: ids.filter((id) => !mumbaiIds.has(id)),
+    }))
   const chosenReferences = sampleReferences(form, lists)
   // The picture of a chosen reference can be taken as the concept image, with no upload.
   const referencePictures = chosenReferences.filter((reference) => reference.image_path)
@@ -863,6 +879,7 @@ function SampleForm({ sample, lists, onClose, onSaved }) {
         p_new_tags: newTags,
         p_fabrics: fabricsLocked ? null : fabricPayload(fabricLines),
         p_accessories: fabricsLocked ? null : accessoryPayload(accessoryLines),
+        p_reference_sample_ids: form.reference_sample_ids,
       })
       if (failure) throw failure
       await onSaved(sampleNo)
@@ -939,15 +956,15 @@ function SampleForm({ sample, lists, onClose, onSaved }) {
         <Field
           label="References (optional)"
           htmlFor="sample-reference"
-          hint="Pick one or more. Their pictures come from Masters."
-          note={referenceOptions.length ? null : 'No active reference yet. They are added in Masters, under References.'}
+          hint="Type a sample number, a design number or the name of a Mumbai sample. Pick one or more, of either kind. Mumbai samples are added in Masters."
+          note={referenceOptions.length ? null : 'Nothing to pick yet. Mumbai samples are added in Masters, under Mumbai samples.'}
         >
           <PickList
             id="sample-reference"
             multiple
             options={referenceOptions}
-            value={form.reference_ids}
-            onChange={set('reference_ids')}
+            value={[...form.reference_ids, ...form.reference_sample_ids]}
+            onChange={setReferences}
           />
         </Field>
 

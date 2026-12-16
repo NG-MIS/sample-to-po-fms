@@ -1,16 +1,26 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import Popover from './Popover.jsx'
+import { useImageUrl } from '../lib/images.js'
 
 // The one pick-list used everywhere. It is typed into directly: clicking the box, or
 // typing while it has the cursor, turns the box into a line to type in, with the
 // matching names under it. Enter or Tab takes the first match, or adds what was typed
 // where adding is allowed.
-//   options  - [{ value, label }]
+//   options  - [{ value, label }]. An option may carry `image: { bucket, path }`: its small picture
+//              is shown beside it once the list is short enough (typing narrows it).
 //   multiple - false: `value` is one value or null. true: `value` is a list (tick boxes).
 //   onCreate - optional. Lets a value that is not in the list be added on the spot:
 //              `createLabel(text)` gives the wording of the "add" row for what was
 //              typed in the search box (or null when it cannot be added), and
 //              `onCreate(text)` is called when that row is picked.
+// Pictures are fetched one by one, so they are shown only for a short list.
+const PICTURES_UP_TO = 40
+
+function OptionPicture({ image }) {
+  const url = useImageUrl(image.bucket, image.path)
+  return <i className="option-picture">{url && <img src={url} alt="" loading="lazy" />}</i>
+}
+
 // Moves the cursor to the field after this one, as Tab does.
 function focusAfter(element) {
   const fields = [...document.querySelectorAll('input, select, textarea, button, a[href], [tabindex]:not([tabindex="-1"])')].filter(
@@ -149,6 +159,7 @@ export default function PickList({
                     onClick={() => pick(option.value)}
                   >
                     {multiple && <input type="checkbox" checked={isOn} readOnly tabIndex={-1} />}
+                    {option.image?.path && shown.length <= PICTURES_UP_TO && <OptionPicture image={option.image} />}
                     <span>{option.label}</span>
                     {!multiple && isOn && <span aria-hidden="true">✓</span>}
                   </button>

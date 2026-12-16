@@ -55,6 +55,7 @@ Next to discuss: the CAD stage (CAD drawing and its approval).
 
 | Date | What |
 |---|---|
+| 16 Dec 2026 | References of a sample can be earlier samples (found by sample number or design number) as well as Mumbai samples, in one box; the master References renamed Mumbai samples (18 database rule checks; 50 screen checks with stand-in data, at computer and phone size) |
 | 16 Dec 2026 | Go live: trial data and trial masters cleared, people kept, numbering back to its starting numbers, a copy kept in the database (first database change after the move; people, sign-ins and roles checked equal before and after) |
 | 15 Dec 2026 | Own email sender connected for sign-up and password emails (by Nihal, in the dashboard); the hourly limit went from 2 to 30. Not yet tested with a real email |
 | 23 Nov 2026 | Decided the build: React screens, Supabase database, fresh project |

@@ -356,6 +356,21 @@ textarea {
 .option:hover {
   background: var(--surface-2);
 }
+/* the small picture of an option (a sample or a Mumbai sample in the References box) */
+.option-picture {
+  flex: none;
+  width: 34px;
+  height: 34px;
+  border-radius: 5px;
+  background: var(--surface-2);
+  overflow: hidden;
+}
+.option-picture img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+}
 .option--on {
   background: var(--primary-soft);
 }
