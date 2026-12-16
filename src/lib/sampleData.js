@@ -174,6 +174,7 @@ export async function loadSampleData(profile) {
     washTypes,
     sampleSampleReferences,
     referenceSamples,
+    mumbaiUse,
   ] = await Promise.all([
     fetchRows('samples'),
     fetchRows('sample_remarks', 'created_at'),
@@ -230,6 +231,11 @@ export async function loadSampleData(profile) {
     // every sample that can be picked as a reference, also the ones this person cannot open:
     // its number, design number and current picture only
     supabase.rpc('sample_reference_choices').then(({ data, error }) => {
+      if (error) throw error
+      return data
+    }),
+    // how many samples use each Mumbai sample, counted over every sample
+    supabase.rpc('mumbai_sample_use').then(({ data, error }) => {
       if (error) throw error
       return data
     }),
@@ -378,6 +384,7 @@ export async function loadSampleData(profile) {
     series,
     references,
     referenceSamples,
+    referenceUse: new Map(mumbaiUse.map((item) => [item.reference_id, Number(item.times_used)])),
     tags,
     fabrics,
     fabricVendors,

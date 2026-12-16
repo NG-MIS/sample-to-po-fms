@@ -776,9 +776,10 @@ function SampleForm({ sample, lists, onClose, onSaved }) {
 
   // References are picked in one box from two kinds, each named with its kind so that typing a
   // sample number, a design number or the name of a Mumbai sample finds it.
-  // Mumbai samples (from Masters) come with the number of samples each is used on, the least
+  // Mumbai samples (from Masters) come with the number of samples each is used on (counted over
+  // every sample, also the ones this person cannot open), the least
   // used first, since new ones are mostly picked. Then every other sample, the newest first.
-  const referenceUse = (id) => lists.samples.filter((item) => (item.reference_ids ?? []).includes(id)).length
+  const referenceUse = (id) => lists.referenceUse?.get(id) ?? 0
   const mumbaiPicture = new Map(lists.references.map((reference) => [reference.id, reference.image_path]))
   const mumbaiOptions = manyOptions(lists.references, sample.reference_ids)
     .map((option) => ({ ...option, used: referenceUse(option.value) }))

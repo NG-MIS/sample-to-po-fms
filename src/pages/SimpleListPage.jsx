@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react'
 import ClickableImage from '../components/ClickableImage.jsx'
 import ImageUpload from '../components/ImageUpload.jsx'
 import DataTable from '../components/DataTable.jsx'
+import HoverCard from '../components/HoverCard.jsx'
 import ImportButton from '../components/ImportButton.jsx'
 import Modal from '../components/Modal.jsx'
 import { Badge, Field, Tick } from '../components/Field.jsx'
@@ -35,6 +36,9 @@ const IMPORT_FIELDS = [
 //              empty. tidy(typed) gives { value } or { error }.
 //   choice   - optional { key, label, header, options: [{ value, label, word }] }: one
 //              required pick from a few fixed answers. `word` is how it is typed in an import.
+//   usage    - optional { rpc, header, label }: a column that counts how many times each item is
+//              used. `rpc` is a database routine giving rows of { reference_id, times_used,
+//              sample_nos }; the sample numbers show on hover, under `label`.
 //   nameLabel, nameHeader - optional other wording for the name
 export default function SimpleListPage({
   table,
@@ -45,18 +49,29 @@ export default function SimpleListPage({
   extra,
   optional,
   choice,
+  usage,
   nameLabel = 'Name',
   nameHeader = 'NAME',
 }) {
   const { isAdmin } = useAuth()
   const { data, loading, error, reload } = useLoad(async () => {
-    const [rows, people] = await Promise.all([fetchRows(table), fetchRows('app_users')])
-    return { rows, people: nameMap(people) }
+    const [rows, people, used] = await Promise.all([
+      fetchRows(table),
+      fetchRows('app_users'),
+      usage
+        ? supabase.rpc(usage.rpc).then(({ data: counts, error: failure }) => {
+            if (failure) throw failure
+            return counts
+          })
+        : [],
+    ])
+    return { rows, people: nameMap(people), used: new Map(used.map((item) => [item.reference_id, item])) }
   })
   const [editing, setEditing] = useState(null) // null = closed, {} = new, row = edit
 
   const rows = data?.rows ?? []
   const people = data?.people
+  const used = data?.used
 
   const prepareImport = (cells, memo) => {
     const name = hash ? cleanTagName(cells[nameHeader]) : cells[nameHeader]
@@ -133,6 +148,36 @@ export default function SimpleListPage({
             },
           ]
         : []),
+      ...(usage
+        ? [
+            {
+              key: 'times_used',
+              header: usage.header,
+              width: 110,
+              value: (row) => Number(used?.get(row.id)?.times_used ?? 0),
+              render: (row) => {
+                const item = used?.get(row.id)
+                if (!item) return 0
+                return (
+                  <HoverCard
+                    label={`${usage.label} ${row.name}`}
+                    content={
+                      <ul className="gist-list" data-used-tip>
+                        {item.sample_nos.map((sampleNo) => (
+                          <li key={sampleNo}>{sampleNo}</li>
+                        ))}
+                      </ul>
+                    }
+                  >
+                    <span className="tip-text" data-times-used>
+                      {item.times_used}
+                    </span>
+                  </HoverCard>
+                )
+              },
+            },
+          ]
+        : []),
       {
         key: 'status',
         header: 'STATUS',
@@ -161,7 +206,7 @@ export default function SimpleListPage({
       })
     }
     return list
-  }, [people, isAdmin, picture, hash, extra, optional, choice, nameHeader])
+  }, [people, used, usage, isAdmin, picture, hash, extra, optional, choice, nameHeader])
 
   // The import template follows the list: its own heading for the name, the
   // extra text when there is one, and a note about pictures.

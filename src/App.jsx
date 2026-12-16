@@ -45,6 +45,9 @@ const REFERENCE_PIECE = {
   ],
 }
 
+// How many samples use each Mumbai sample as a reference, counted over every sample.
+const REFERENCE_USE = { rpc: 'mumbai_sample_use', header: 'TIMES USED', label: 'Samples that use' }
+
 const MastersLayout = () => (
   <MastersPage>
     <Outlet />
@@ -114,6 +117,7 @@ export default function App() {
                 singular="Mumbai sample"
                 picture={REFERENCE_PICTURE}
                 choice={REFERENCE_PIECE}
+                usage={REFERENCE_USE}
               />
             }
           />

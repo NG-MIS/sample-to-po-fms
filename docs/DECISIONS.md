@@ -5,6 +5,7 @@ Newest first. A changed decision is not deleted: a new entry is added that repla
 
 | Date | Decision | Reason |
 |---|---|---|
+| 16 Dec 2026 | Times used of a Mumbai sample is counted over every sample, and everyone sees the same number with the sample numbers | Nihal: "add how many time used, so we can check". A count of only the samples a person can open would differ from person to person. Claude's reading of where and how; not asked |
 | 16 Dec 2026 | A picture link in an import is copied into the app's file store; the link itself is not kept | Nihal chose this (option 1) over showing the picture from Google each time: the picture keeps working if the Drive file is removed or un-shared, and works everywhere a picture works |
 | 16 Dec 2026 | A row whose picture cannot be fetched is not imported | Import only adds rows, so a row saved without its picture could not get it from a second import; left out, the link can be put right and the file imported again. Told to Nihal with the plan |
 | 16 Dec 2026 | The picture fetcher on Supabase answers only authority All and only Google picture and Drive links | It must not become a way to make Supabase fetch any address for anybody. Claude's choice |
