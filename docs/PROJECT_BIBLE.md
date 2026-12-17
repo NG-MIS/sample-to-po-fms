@@ -77,6 +77,25 @@ automatically and cannot be renamed or switched inactive, because they decide wh
 Pick-list pattern for the whole system: each people pick-list is defined as "department X plus role Y".
 Adding a person to the user master with that department and role makes them appear automatically.
 
+### 2.1x Old designs and samples brought in from the earlier system (built 17 Dec 2026)
+
+Samples screen > **Import old designs** (authority All): a file with one row per sample, a template, and a check of every
+row before anything is saved. Import only adds; a sample number already in the system is skipped.
+
+| Row | What it becomes |
+|---|---|
+| Has a DESIGN NO | An **old design**: final approved, both pieces completed, marked **Old**. Needs only SAMPLE NO and BRAND; everything else may be blank |
+| No DESIGN NO | A **sample still running**: it goes on with its work here, so it needs date, an active designer, components, denim type, product type, collection and a concept picture. It comes in at the stage the file gives: APPROVAL (Full = final approval Yes, Partial = initial approval Yes, blank = none) and 1ST / 2ND PIECE DONE |
+
+- **Numbers are kept as typed**, letters and dashes included (a design number is text since this change). A new design number given by the system is still a plain number.
+- **BRAND** is the name of a series in Masters > Numbering; the sample is tied to that series without using up a number of it.
+- **New names are added to their master first**: component, product type, collection (Nihal's rule); a designer who is not in the user master is added as an inactive person with no sign-in. The check lists what each row would add.
+- **Pictures**: four optional links (concept, 1st sample, 2nd sample, photoshoot), copied into the app like the Mumbai samples; the usual order decides which one shows. An old design may have only a photoshoot picture, or none. A row whose picture cannot be fetched is not imported.
+- **An old design stays off every waiting list** (Images, Fabrics, Accessories, Newly approved, Pending drawing). It is added to the wishlist from **Wishlist > Old designs**; from then on it is a design like any other.
+- **Changing an old design** (authority All) does not ask for what it never had; components can be picked when it is taken up.
+- **Taken numbers are skipped**: a new sample number or design number that is already used (by an imported one) is passed over for the next free one.
+- Not brought in: old fabric and accessory lists, process history, POs and lots.
+
 ### 2.1a Fabric list of a sample (built)
 
 Every sample has its own fabric list: any number of fabric lines, entered on the New sample
@@ -540,6 +559,7 @@ from the Supabase dashboard, but only if another project is paused first.
 3. **Every image is clickable.** It opens in a popup with full screen, copy link and close.
 4. **Esc closes any popup or form.** It asks "Discard changes?" only when there is unsaved
    work. With nothing to lose, it closes straight away.
+5a. **A long list is drawn 200 rows at a time** (from 17 Dec 2026), with Show 200 more and Show all under it. Everything else (search, sort, filter, group, export, the row count) works on all rows.
 5. **Every list has a column selector.** The person ticks which columns to show. The choice is
    remembered per table, in their own browser. Hiding a column also drops its filter and sort,
    and search only looks at the columns on screen.
@@ -812,6 +832,7 @@ Newest first.
 
 | Date | Change |
 |---|---|
+| 17 Dec 2026 | **Old designs can be brought in (see 2.1x), and long lists are drawn a part at a time.** Import old designs on the Samples screen; the Old mark and an OLD DESIGN column; Wishlist > Old designs; the design number is text; new numbers skip taken ones. Database: `samples.is_old`, `samples.imported_at`, date / designer / concept picture / series number may be empty on what was imported, `import_old_sample()`, `private.is_old_sample()`, `save_sample` and `assign_design_number` changed in place. **Google Sheet copy:** the Samples tab has BRAND and OLD DESIGN at the end, and DESIGN NO is text on every tab; the script adds the columns by itself, so **it does not need copying again**. **Every list (the shared table) now draws its first 200 rows** and offers Show 200 more / Show all underneath; search, sort, filter, grouping and export still work on every row. Measured with stand-in data, 5,000 old designs: the Samples screen took about 7 seconds to open before this and about half a second after. Added by `supabase/migrations/20261217121346_old_designs_import.sql`. Code: `pages/OldDesignImport.jsx`, `DataTable` (`DRAW_STEP`) |
 | 17 Dec 2026 | **PCS type is written with a space: 2 PCS, not 2PCS** (Nihal's wording). In the app: the PCS type box of the sample form, the PCS TYPE detail of a sample, and the list column with its search, filter and export. In the Google Sheet copy: SUB CATEGORY of the Sample Export tab shows "2 PCS" in place of 2. Nothing is stored, so no database change |
 | 16 Dec 2026 | **Sample Export tab in the Google Sheet copy (Nihal's own tab, filled by formulas).** Nihal added a tab "Sample Export" to the sheet copy (the first tab); the refresh script does not touch it. Row 2 holds one formula per column that fills the column from the Samples tab: date, sample no (the number only, without the prefix: LB-2466 shows as 2466; the brand is in its own column), design no, BRAND (from the start of the sample number: LB = LILLYBELL, VM = V MART), PHOTOS TO BE EXPORTED (the latest picture, in the usual order: photoshoot, else 2nd sample, else 1st sample, else concept; Nihal: "let that be as usual hierarchy"), first / final (2nd sample) / photoshoot / concept photo, denim, CATEGORY (product type), SUB CATEGORY (number of pieces, counted from the components, written as "2 PCS"), ACTIVE / NON ACTIVE (NON ACTIVE when the initial approval is No), designer. The photo columns hold the plain link, read out of the View cells of the Samples tab, so they can be used with IMAGE(). **Two things to keep in mind:** the formulas read the Samples tab **by column letter**, so a new column of the Samples tab must be added at the end, never in the middle; and **a new sample series needs its brand added** to the BRAND formula (cell D2 of that tab) |
 | 16 Dec 2026 | **Mumbai samples: TIMES USED.** The Mumbai samples list in Masters has a TIMES USED column: how many samples took that Mumbai sample as a reference (0 when none). Resting the mouse on the number lists those sample numbers. It sorts, filters, groups and exports like any column. The count is over **every** sample, also the ones the person looking cannot open, so everybody sees the same number; the count shown in the References box of the sample form now uses the same number (before, a designer saw only the count of the samples they could open). Database: `mumbai_sample_use()` gives the count and the sample numbers of each used Mumbai sample to signed-in people. The Google Sheet copy is unchanged (no new field or list). Added by `supabase/migrations/20261216075845_mumbai_sample_use_counts.sql`. `SimpleListPage` takes `usage` for such a column |

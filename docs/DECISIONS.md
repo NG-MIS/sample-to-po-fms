@@ -5,6 +5,14 @@ Newest first. A changed decision is not deleted: a new entry is added that repla
 
 | Date | Decision | Reason |
 |---|---|---|
+| 17 Dec 2026 | Old designs come in as real approved designs, not as a look-up list | Nihal: "i want 2, so that we can create wishlist" |
+| 17 Dec 2026 | Old sample and design numbers are kept as typed, letters allowed; Nihal sees to it that they do not clash; new numbers skip a taken one | Nihal: "would have alphanumeric because at that time it was not maintained properly", "sample creation would take care of that number" |
+| 17 Dec 2026 | Every row has a sample number; a row without a design number is a sample still under process and comes in as a running sample | Nihal: "i will fill the sample number then", "it is just under process whose design number is still not assigned" |
+| 17 Dec 2026 | The file carries the approval (Full = final Yes, Partial = initial Yes) and the two pieces done for running samples | Nihal: "i will share the approved status too, full or partial"; the reading and the piece columns confirmed with "yes" |
+| 17 Dec 2026 | Missing designers are added as inactive people with no sign-in; missing components, product types and collections are added to their masters before the row is imported | Nihal: "yes"; "if any of these is not in master then please first add those in master and then import" (components by the same rule, told to him in the plan) |
+| 17 Dec 2026 | All the pictures a design has are loaded, in the usual order; an old design may have only a photoshoot picture | Nihal: "please maintain the hierarchy, because some of older designs have only photoshoot images" |
+| 17 Dec 2026 | Brand is a BRAND column naming a series from Numbering | Confirmed by Nihal with "yes" |
+| 17 Dec 2026 | Lists draw 200 rows at a time instead of everything | With 5,000 old designs the Samples screen took about 7 seconds to open and to search. Claude's choice after measuring; it is not the "working range" master, which is still not built |
 | 16 Dec 2026 | In the Sample Export tab, SUB CATEGORY is the number of pieces and the photo columns hold plain links | Nihal: "sub category is no of pcs", "we see the images in our google sheet using image() so create the link only" |
 | 16 Dec 2026 | Times used of a Mumbai sample is counted over every sample, and everyone sees the same number with the sample numbers | Nihal: "add how many time used, so we can check". A count of only the samples a person can open would differ from person to person. Claude's reading of where and how; not asked |
 | 16 Dec 2026 | A picture link in an import is copied into the app's file store; the link itself is not kept | Nihal chose this (option 1) over showing the picture from Google each time: the picture keeps working if the Drive file is removed or un-shared, and works everywhere a picture works |

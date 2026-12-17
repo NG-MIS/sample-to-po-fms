@@ -99,7 +99,8 @@ export default function CadPage() {
       samples.flatMap((sample) => {
         // Approved, but not in the wishlist yet and with no CAD: the drawing is still to be made.
         if (sample.wishlist.length === 0) {
-          return isReadyForCad(sample) && sample.cads.length === 0
+          // (an old design waits for nothing until it is added to the wishlist)
+          return isReadyForCad(sample) && sample.cads.length === 0 && !sample.is_old
             ? [{ id: `sample-${sample.id}`, noWishlist: true, wishlist_no: '', size_ratio_id: null, qty: '', sample }]
             : []
         }

@@ -65,10 +65,13 @@ export function completeRows(data) {
     .filter((row) => row.pending.length > 0)
 }
 
+// An old design (brought in with its design number) is finished: it is not waiting for
+// pictures, fabrics or accessories, so it stays off those tabs.
+
 // Images: samples still missing a 1st sample, 2nd sample or photoshoot image.
 export function imageRows(data, profile) {
   return data.samples
-    .filter((sample) => canWorkOn(sample, data, profile) && !isClosed(sample))
+    .filter((sample) => canWorkOn(sample, data, profile) && !isClosed(sample) && !sample.is_old)
     .filter((sample) => LATER_STAGES.some((stage) => !stageImagePath(sample, stage.key)))
 }
 
@@ -76,7 +79,7 @@ export function imageRows(data, profile) {
 // its fabric status (pending, incomplete or completed).
 export function fabricRows(data, profile) {
   return data.samples
-    .filter((sample) => canWorkOn(sample, data, profile) && !isClosed(sample))
+    .filter((sample) => canWorkOn(sample, data, profile) && !isClosed(sample) && !sample.is_old)
     .map((sample) => ({
       id: sample.id,
       sample,
@@ -88,7 +91,7 @@ export function fabricRows(data, profile) {
 // Accessories: every open sample the person may work on, one row per sample.
 export function accessoryRows(data, profile) {
   return data.samples
-    .filter((sample) => canWorkOn(sample, data, profile) && !isClosed(sample))
+    .filter((sample) => canWorkOn(sample, data, profile) && !isClosed(sample) && !sample.is_old)
     .map((sample) => ({ id: sample.id, sample, status: accessoryStatus(sample) }))
 }
 

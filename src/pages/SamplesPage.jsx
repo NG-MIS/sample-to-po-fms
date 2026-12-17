@@ -1,4 +1,5 @@
 import InfoTip from '../components/InfoTip.jsx'
+import OldDesignImport from './OldDesignImport.jsx'
 import { useCallback, useMemo, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import ClickableImage from '../components/ClickableImage.jsx'
@@ -104,7 +105,7 @@ const DENIM_OPTIONS = [
 const DENIM_LABEL = { denim: 'Denim', non_denim: 'Non denim' }
 // The All samples tab shows each sample as a bar that opens. These details are
 // left off the bar to keep it short; the person can add them back with Columns.
-const BAR_HIDDEN = ['sl_no', 'creation_date', 'components', 'pcs_type', 'denim_type', 'changes_requested', 'reference', 'tags', 'fabrics', 'accessories', 'remarks', 'entered_by', 'timestamp']
+const BAR_HIDDEN = ['old', 'sl_no', 'creation_date', 'components', 'pcs_type', 'denim_type', 'changes_requested', 'reference', 'tags', 'fabrics', 'accessories', 'remarks', 'entered_by', 'timestamp']
 // PCS type is worked out from the number of components: 2 components = 2PCS.
 const pcsType = (componentIds) => (componentIds.length ? `${componentIds.length} PCS` : '')
 
@@ -274,8 +275,18 @@ export default function SamplesPage() {
         key: 'sample_no',
         header: 'SAMPLE NO',
         value: (row) => row.sample_no,
-        render: (row) => <strong>{row.sample_no}</strong>,
+        render: (row) => (
+          <>
+            <strong>{row.sample_no}</strong>
+            {row.is_old && (
+              <span className="badge badge--old" title="An old design, brought in with its design number" data-old-mark>
+                Old
+              </span>
+            )}
+          </>
+        ),
       },
+      { key: 'old', header: 'OLD DESIGN', value: (row) => (row.is_old ? 'Old design' : 'Made here') },
       {
         key: 'creation_date',
         header: 'CREATION DATE',
@@ -572,10 +583,15 @@ export default function SamplesPage() {
         emptyText={tab === 'all' ? 'No sample has been created yet.' : tab === 'completed' ? 'No sample has both its pieces completed yet.' : 'No sample is running.'}
         searchPlaceholder="Search samples…"
         toolbar={
-          canCreate && (
-            <button type="button" className="btn btn--primary" onClick={() => setEditing({})}>
-              New sample
-            </button>
+          (canCreate || isAdmin) && (
+            <div className="toolbar-actions">
+              {isAdmin && data && <OldDesignImport data={data} onDone={reload} />}
+              {canCreate && (
+                <button type="button" className="btn btn--primary" onClick={() => setEditing({})}>
+                  New sample
+                </button>
+              )}
+            </div>
           )
         }
       />
@@ -688,7 +704,7 @@ function SampleForm({ sample, lists, onClose, onSaved }) {
   const initial = useMemo(
     () => ({
       series_id: null,
-      creation_date: sample.creation_date ?? todayLocal(),
+      creation_date: sample.creation_date ?? (sample.id ? '' : todayLocal()),
       designer_id: sample.designer_id ?? null,
       component_ids: sample.component_ids ?? [],
       denim_type: sample.denim_type ?? null,
@@ -837,14 +853,16 @@ function SampleForm({ sample, lists, onClose, onSaved }) {
   const save = async (event) => {
     event.preventDefault()
     if (isNew && !form.series_id) return setError('Choose a series.')
-    if (!form.creation_date) return setError('Creation date is required.')
+    // An old design may be saved without what it never had.
+    const old = Boolean(sample.is_old)
+    if (!old && !form.creation_date) return setError('Creation date is required.')
     if (form.creation_date > todayLocal()) return setError('Creation date cannot be in the future.')
-    if (!form.designer_id) return setError('Choose a designer.')
-    if (form.component_ids.length === 0) return setError('Choose at least one component.')
-    if (!form.denim_type) return setError('Choose the denim type.')
-    if (!form.product_type_id) return setError('Choose the product type.')
-    if (!form.collection_id) return setError('Choose the collection.')
-    if (!conceptFile && !form.concept_image_path) return setError('Add the concept image.')
+    if (!old && !form.designer_id) return setError('Choose a designer.')
+    if (!old && form.component_ids.length === 0) return setError('Choose at least one component.')
+    if (!old && !form.denim_type) return setError('Choose the denim type.')
+    if (!old && !form.product_type_id) return setError('Choose the product type.')
+    if (!old && !form.collection_id) return setError('Choose the collection.')
+    if (!old && !conceptFile && !form.concept_image_path) return setError('Add the concept image.')
     const fabricProblem = fabricsLocked ? '' : checkFabricLines(fabricLines)
     if (fabricProblem) return setError(fabricProblem)
     const accessoryProblem = fabricsLocked ? '' : checkAccessoryLines(accessoryLines)
@@ -867,7 +885,7 @@ function SampleForm({ sample, lists, onClose, onSaved }) {
       const { data: sampleNo, error: failure } = await supabase.rpc('save_sample_with_materials', {
         p_id: sample.id ?? null,
         p_series_id: form.series_id,
-        p_creation_date: form.creation_date,
+        p_creation_date: form.creation_date || null,
         p_designer_id: form.designer_id,
         p_concept_image_path: conceptPath,
         p_reference_ids: form.reference_ids,

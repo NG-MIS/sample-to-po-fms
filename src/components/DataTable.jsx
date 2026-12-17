@@ -423,6 +423,9 @@ function PhoneSortFilter({ columns, rows, sort, filters, onSort, onFilter, ancho
   )
 }
 
+// How many rows a list draws at first, and how many more each time "Show more" is pressed.
+const DRAW_STEP = 200
+
 export default function DataTable({
   tableId,
   title = 'List',
@@ -559,6 +562,11 @@ export default function DataTable({
   }
   // eslint-disable-next-line react-hooks/exhaustive-deps
   const display = useMemo(() => arrange(true), [visible, groupColumns, foldedGroups])
+  // A long list is drawn a part at a time: drawing thousands of rows at once makes the screen
+  // slow. Search, sort, filter, grouping and export still work on every row.
+  const [drawLimit, setDrawLimit] = useState(DRAW_STEP)
+  const drawn = display.length > drawLimit ? display.slice(0, drawLimit) : display
+  const undrawn = display.length - drawn.length
   // Alternate row colours: every second row, counted afresh under each group heading.
   const stripes = useMemo(() => {
     let count = 0
@@ -762,7 +770,7 @@ export default function DataTable({
 
       {bars ? (
         <ul className={`bars ${barActions.length ? 'bars--actions' : ''}`} data-bars={tableId} style={{ '--bar-columns': barFields.length }}>
-          {display.map((item) => {
+          {drawn.map((item) => {
             if (item.type === 'group') {
               return (
                 <li key={`group${item.id}`} className={`group-head group-head--${item.level + 1}`}>
@@ -808,7 +816,7 @@ export default function DataTable({
         </ul>
       ) : isPhone ? (
         <ul className="cards">
-          {display.map((item) =>
+          {drawn.map((item) =>
             item.type === 'group' ? (
               <li key={`group${item.id}`} className={`group-head group-head--${item.level + 1}`}>
                 <GroupHead item={item} onToggle={toggleGroup} />
@@ -857,7 +865,7 @@ export default function DataTable({
               </tr>
             </thead>
             <tbody>
-              {display.map((item, at) =>
+              {drawn.map((item, at) =>
                 item.type === 'group' ? (
                   <tr key={`group${item.id}`} className={`group-row group-row--${item.level + 1}`}>
                     <td colSpan={shownColumns.length}>
@@ -887,6 +895,19 @@ export default function DataTable({
               )}
             </tbody>
           </table>
+        </div>
+      )}
+      {undrawn > 0 && (
+        <div className="table-more" data-table-more>
+          <span>
+            Showing the first {drawn.length} of {display.length}. Search or filter to narrow the list, or
+          </span>
+          <button type="button" className="btn btn--small" onClick={() => setDrawLimit((value) => value + DRAW_STEP)}>
+            Show {Math.min(DRAW_STEP, undrawn)} more
+          </button>
+          <button type="button" className="btn btn--small" onClick={() => setDrawLimit(Infinity)}>
+            Show all
+          </button>
         </div>
       )}
     </div>

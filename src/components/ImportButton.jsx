@@ -15,7 +15,9 @@ import { friendlyError } from '../lib/format.js'
 //   prepare(cells, memo) - checks one row. `cells` is { HEADER: 'text' }. `memo` is an
 //                  empty object shared by all rows of one file (for spotting repeats).
 //                  Gives back { record } when the row is good, { skip: 'why' } when it
-//                  already exists, or { error: 'what is wrong' }.
+//                  already exists, or { error: 'what is wrong' }. A good row may also carry
+//                  { note: 'something to know about it' }, shown in the check.
+//   label        - optional other wording for the button (default "Import")
 //   saveRecord(record) - saves one good row
 //   onDone()     - called after importing, to refresh the list
 
@@ -32,7 +34,7 @@ export default function ImportButton(props) {
   return (
     <>
       <button type="button" className="btn" onClick={() => setOpen(true)}>
-        Import
+        {props.label ?? 'Import'}
       </button>
       {open && <ImportDialog {...props} onClose={() => setOpen(false)} />}
     </>
@@ -75,7 +77,7 @@ function ImportDialog({ title, templateTitle, fields, prepare, saveRecord, onDon
             cells: row.cells,
             record: result.record,
             status: result.error ? 'problem' : result.skip ? 'skip' : 'ready',
-            note: result.error || result.skip || '',
+            note: result.error || result.skip || result.note || '',
           }
         }),
       )

@@ -68,6 +68,8 @@ const contextColumns = (lookups, getSample) => [
 // The wishlist: what approved samples are to be produced in.
 //   Wishlist       - every entry
 //   Newly approved - samples with final approval Yes that are not in the wishlist yet
+//   Old designs    - old designs (brought in with their design number) not in the wishlist yet;
+//                    they are kept apart so that thousands of them do not bury the new ones
 //   Add repeat     - samples already in the wishlist, to add another entry
 // Entries are added by the people who approve samples.
 export default function WishlistPage() {
@@ -99,7 +101,11 @@ export default function WishlistPage() {
     [samples],
   )
   const newlyApproved = useMemo(
-    () => samples.filter((sample) => isApproved(sample) && sample.wishlist.length === 0),
+    () => samples.filter((sample) => isApproved(sample) && sample.wishlist.length === 0 && !sample.is_old),
+    [samples],
+  )
+  const oldDesigns = useMemo(
+    () => samples.filter((sample) => sample.is_old && isApproved(sample) && sample.wishlist.length === 0),
     [samples],
   )
   const inWishlist = useMemo(() => samples.filter((sample) => sample.wishlist.length > 0), [samples])
@@ -108,6 +114,7 @@ export default function WishlistPage() {
     { key: 'entries', label: 'Wishlist', count: entries.length },
     (canAdd || newlyApproved.length > 0) && { key: 'new', label: 'Newly approved', count: newlyApproved.length },
     canAdd && { key: 'repeat', label: 'Add repeat' },
+    canAdd && oldDesigns.length > 0 && { key: 'old', label: 'Old designs', count: oldDesigns.length },
   ].filter(Boolean)
   const wanted = params.get('tab') ?? 'entries'
   const tab = tabs.some((item) => item.key === wanted) ? wanted : 'entries'
@@ -377,6 +384,23 @@ export default function WishlistPage() {
             loading={loading}
             emptyText="No approved sample is waiting to be added to the wishlist."
             searchPlaceholder="Search samples…"
+          />
+        </>
+      )}
+      {tab === 'old' && (
+        <>
+          <TabNote>
+            Old designs that are not in the wishlist yet. Search one by its sample number or design number and add it;
+            from then on it is in the wishlist like any other design, and further entries are made under Add repeat.
+          </TabNote>
+          <DataTable
+            tableId="wishlist-old-designs"
+            title="Old designs"
+            columns={newColumns}
+            rows={oldDesigns}
+            loading={loading}
+            emptyText="No old design is waiting to be added to the wishlist."
+            searchPlaceholder="Search by sample number or design number…"
           />
         </>
       )}
