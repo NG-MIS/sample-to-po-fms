@@ -247,7 +247,7 @@ export function SampleBody({ sample, data, onChanged }) {
         <Detail label="Creation date">{formatDate(sample.creation_date)}</Detail>
         <Detail label="Designer">{names.person.get(sample.designer_id)}</Detail>
         <Detail label="Components">{componentNames.join(', ')}</Detail>
-        <Detail label="PCS type">{componentNames.length ? `${componentNames.length}PCS` : ''}</Detail>
+        <Detail label="PCS type">{componentNames.length ? `${componentNames.length} PCS` : ''}</Detail>
         <Detail label="Denim type">{DENIM_LABEL[sample.denim_type]}</Detail>
         <Detail label="Product type">{names.productType.get(sample.product_type_id)}</Detail>
         <Detail label="Collection">{names.collection.get(sample.collection_id)}</Detail>

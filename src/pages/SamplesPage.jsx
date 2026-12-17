@@ -106,7 +106,7 @@ const DENIM_LABEL = { denim: 'Denim', non_denim: 'Non denim' }
 // left off the bar to keep it short; the person can add them back with Columns.
 const BAR_HIDDEN = ['sl_no', 'creation_date', 'components', 'pcs_type', 'denim_type', 'changes_requested', 'reference', 'tags', 'fabrics', 'accessories', 'remarks', 'entered_by', 'timestamp']
 // PCS type is worked out from the number of components: 2 components = 2PCS.
-const pcsType = (componentIds) => (componentIds.length ? `${componentIds.length}PCS` : '')
+const pcsType = (componentIds) => (componentIds.length ? `${componentIds.length} PCS` : '')
 
 export default function SamplesPage() {
   const { isAdmin, profile } = useAuth()
