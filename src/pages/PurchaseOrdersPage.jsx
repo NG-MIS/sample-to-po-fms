@@ -236,7 +236,7 @@ export default function PurchaseOrdersPage({ family }) {
           {notice}
         </p>
       )}
-      <Tabs tabs={tabs} value={tab} label="Purchase order views" onChange={(key) => setParams(key === 'primary' ? {} : { tab: key }, { replace: true })} />
+      <Tabs settled={!loading} tabs={tabs} value={tab} label="Purchase order views" onChange={(key) => setParams(key === 'primary' ? {} : { tab: key }, { replace: true })} />
       {tab !== 'lines' && (
         <DataTable
           key={tab}

@@ -190,7 +190,7 @@ export default function ReceivingPage({ kind }) {
           {notice}
         </p>
       )}
-      <Tabs tabs={tabs} value={tab} label={`${info.label} receiving views`} onChange={(key) => setParams(key === 'pending' ? {} : { tab: key }, { replace: true })} />
+      <Tabs settled={!loading} tabs={tabs} value={tab} label={`${info.label} receiving views`} onChange={(key) => setParams(key === 'pending' ? {} : { tab: key }, { replace: true })} />
       <TabNote>{NOTES[tab]}</TabNote>
       {tab === 'lots' ? (
         <DataTable

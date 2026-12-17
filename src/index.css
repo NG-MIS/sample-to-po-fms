@@ -3920,3 +3920,20 @@ span.tab-note {
   color: var(--text-muted, #6b7280);
   font-size: 13px;
 }
+
+/* a plain line saying that the person's access is why something is not shown */
+.access-note {
+  display: block;
+  margin: 8px auto 0;
+  max-width: 560px;
+  color: var(--text-muted, #6b7280);
+  font-size: 13px;
+}
+p.access-note {
+  margin: 6px 0 10px;
+  max-width: none;
+  padding: 8px 12px;
+  border-radius: 8px;
+  background: #fff7ed;
+  color: #9a3412;
+}

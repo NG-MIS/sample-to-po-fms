@@ -55,6 +55,7 @@ Next to discuss: the CAD stage (CAD drawing and its approval).
 
 | Date | What |
 |---|---|
+| 17 Dec 2026 | Plain messages about access: a tab from a link that is not the person's, and an empty list that may be empty because of access (16 new screen checks with stand-in data, 142 pass since go-live). Not seen on the real app with a real limited person |
 | 17 Dec 2026 | Import of old designs and of samples still running; Old mark; Wishlist > Old designs; design numbers with letters; taken numbers skipped; long lists drawn 200 rows at a time (40 new screen checks with stand-in data, 126 pass for the changes since go-live; speed measured with 1,000 and 5,000 old designs). 20 database rule checks passed on throw-away entries that were removed again (run after Nihal approved the test). Not yet tried with a real file |
 | 17 Dec 2026 | PCS type written with a space (2 PCS) in the app and in the Sample Export tab |
 | 16 Dec 2026 | TIMES USED on the Mumbai samples list, with the samples on hover; the same count in the References box (16 new screen checks with stand-in data, 86 pass for the changes of the day). The database rule checks for the count were written but not run: the database asked Nihal to approve them and got no answer |

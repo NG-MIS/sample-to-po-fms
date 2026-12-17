@@ -237,7 +237,7 @@ export default function MaterialsPage() {
           {notice}
         </p>
       )}
-      <Tabs
+      <Tabs settled={!loading}
         tabs={tabs}
         value={tab}
         label="Material list views"

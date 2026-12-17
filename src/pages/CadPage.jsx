@@ -330,7 +330,7 @@ export default function CadPage() {
           {notice}
         </p>
       )}
-      <Tabs tabs={tabs} value={tab} label="CAD views" onChange={(key) => setParams(key === 'cads' ? {} : { tab: key }, { replace: true })} />
+      <Tabs settled={!loading} tabs={tabs} value={tab} label="CAD views" onChange={(key) => setParams(key === 'cads' ? {} : { tab: key }, { replace: true })} />
 
       {tab === 'cads' && (
         <>

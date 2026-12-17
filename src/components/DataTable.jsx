@@ -1,4 +1,7 @@
 import { useMemo, useRef, useState } from 'react'
+import { useLocation } from 'react-router-dom'
+import { useAuth } from '../lib/auth.jsx'
+import { isMasterPath } from '../lib/masters.js'
 import Popover from './Popover.jsx'
 import { exportCsv, exportExcel, exportPdf } from '../lib/exportFiles.js'
 import { friendlyError } from '../lib/format.js'
@@ -650,11 +653,25 @@ export default function DataTable({
       return next
     })
 
-  const emptyMessage = loading
-    ? 'Loading…'
-    : rows.length === 0
-      ? emptyText
-      : 'No rows match the search and filters.'
+  // An empty list says plainly when the reason may be the person's access: outside the masters,
+  // someone who does not see everything is shown only what is theirs.
+  const { seesAll } = useAuth() ?? {}
+  const { pathname } = useLocation()
+  const emptyMessage = loading ? (
+    'Loading…'
+  ) : rows.length === 0 ? (
+    <>
+      {emptyText}
+      {seesAll === false && !isMasterPath(pathname) && (
+        <span className="access-note" data-access-note>
+          You see only what is yours here: the samples you entered or designed, or those of your departments, and what
+          follows from them. If you expected something else, it belongs to someone else and is hidden from you.
+        </span>
+      )}
+    </>
+  ) : (
+    'No rows match the search and filters.'
+  )
 
   return (
     <div className="table-block">

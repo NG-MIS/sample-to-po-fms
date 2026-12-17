@@ -5,6 +5,7 @@ Newest first. A changed decision is not deleted: a new entry is added that repla
 
 | Date | Decision | Reason |
 |---|---|---|
+| 17 Dec 2026 | A person opening a link they have no access for gets a plain line saying so; the screen still opens and shows only what is theirs | Nihal asked what happens, then: "yeah give a plain message". Where and how it is worded is Claude's choice |
 | 17 Dec 2026 | Old designs come in as real approved designs, not as a look-up list | Nihal: "i want 2, so that we can create wishlist" |
 | 17 Dec 2026 | Old sample and design numbers are kept as typed, letters allowed; Nihal sees to it that they do not clash; new numbers skip a taken one | Nihal: "would have alphanumeric because at that time it was not maintained properly", "sample creation would take care of that number" |
 | 17 Dec 2026 | Every row has a sample number; a row without a design number is a sample still under process and comes in as a running sample | Nihal: "i will fill the sample number then", "it is just under process whose design number is still not assigned" |

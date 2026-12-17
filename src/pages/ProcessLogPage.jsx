@@ -116,7 +116,7 @@ export default function ProcessLogPage() {
           {notice}
         </p>
       )}
-      <Tabs tabs={tabs} value={tab} label="Process log views" onChange={(key) => setParams(key === 'all' ? {} : { tab: key }, { replace: true })} />
+      <Tabs settled={!loading} tabs={tabs} value={tab} label="Process log views" onChange={(key) => setParams(key === 'all' ? {} : { tab: key }, { replace: true })} />
       <TabNote>
         {tab === 'all' ? 'Every process entry.' : tab === 'completed' ? 'Processes that have been received back.' : 'Processes still at the vendor, not received back yet.'}
       </TabNote>

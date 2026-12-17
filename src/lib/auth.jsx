@@ -4,6 +4,8 @@ import { supabase } from './supabase.js'
 
 const AuthContext = createContext(null)
 
+const SEES_ALL_DEPARTMENTS = ['management', 'cad', 'fabric store', 'accessory store']
+
 // Holds who is signed in (session) and their row in the user master (profile).
 // `undefined` means "still finding out"; `null` means "no".
 export function AuthProvider({ children }) {
@@ -23,11 +25,17 @@ export function AuthProvider({ children }) {
   const userId = session === undefined ? undefined : (session?.user?.id ?? null)
 
   const loadProfile = useCallback(async (id) => {
-    const { data, error } = await supabase
+    // The person, with the name of their department (it decides whether they see everything).
+    // A person is tied to departments in two ways (their own, and the ones their authority
+    // covers), so the tie meant here is named.
+    const withDepartment = await supabase
       .from('app_users')
-      .select('*')
+      .select('*, department:departments!app_users_department_id_fkey(name)')
       .eq('auth_user_id', id)
       .maybeSingle()
+    if (!withDepartment.error) return withDepartment.data
+    // Signing in must never depend on that extra: without it the person is read as before.
+    const { data, error } = await supabase.from('app_users').select('*').eq('auth_user_id', id).maybeSingle()
     return error ? null : data
   }, [])
 
@@ -51,6 +59,9 @@ export function AuthProvider({ children }) {
       profile,
       loading: session === undefined || profile === undefined,
       isAdmin: profile?.authority === 'all',
+      // sees every sample and what follows from it: authority All, and the departments that do
+      // (Management, CAD and the two stores); everyone else sees only what is theirs
+      seesAll: profile?.authority === 'all' || SEES_ALL_DEPARTMENTS.includes((profile?.department?.name ?? '').trim().toLowerCase()),
       recovery,
       finishRecovery: () => setRecovery(false),
       signOut: () => supabase.auth.signOut(),

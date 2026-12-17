@@ -532,7 +532,7 @@ export default function SamplesPage() {
           {workError}
         </p>
       )}
-      <Tabs
+      <Tabs settled={!loading}
         tabs={tabs}
         value={tab}
         label="Sample views"
