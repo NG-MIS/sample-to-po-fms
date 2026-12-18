@@ -55,6 +55,7 @@ Next to discuss: the CAD stage (CAD drawing and its approval).
 
 | Date | What |
 |---|---|
+| 18 Dec 2026 | Take photo: wider check for a touch screen, after it did not show on Nihal's phone. Seen on a phone-size stand-in screen in the Images tab and in an opened sample; his own phone still to confirm |
 | 18 Dec 2026 | Edit shown as a gear sign on every screen, through one shared button (7 new screen checks, 172 pass since go-live). Seen on screen: a master and Samples; the other screens use the same button but were not each opened |
 | 18 Dec 2026 | Phone: tabs as one button that lists them on a tap; Take photo beside every picture button (23 new screen checks with stand-in data, 165 pass since go-live). The camera itself can only be tried on a real phone |
 | 17 Dec 2026 | Plain messages about access: a tab from a link that is not the person's, and an empty list that may be empty because of access (16 new screen checks with stand-in data, 142 pass since go-live). Not seen on the real app with a real limited person |
