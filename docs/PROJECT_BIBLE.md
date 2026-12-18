@@ -3,7 +3,7 @@
 The single source of truth for this project. If this file and anything else disagree,
 this file is fixed first. It is updated with every change, in the same save as the change.
 
-Last updated: 17 Dec 2026
+Last updated: 18 Dec 2026
 
 ---
 
@@ -785,7 +785,8 @@ All in `src/components`. A screen never builds its own version of these.
 | `PoMessageBox` | The WhatsApp message of a PO: read, copy, send to the vendor; also the confirmation after a PO is raised. The wording is in `lib/poMessage.js` |
 | `Popover` | Floating panel under a button, used by pick-lists and column filters |
 | `Field`, `Tick`, `Badge` | Labelled form row, tick box, coloured yes/no label |
-| `Tabs` | A row of tabs, each with a count of what is waiting |
+| `Tabs` | A row of tabs, each with a count of what is waiting. On a phone, more than three tabs become one button that lists them on a tap |
+| `CameraButton` | "Take photo" beside a picture button, on a phone or tablet only; hands the photo to the same handler as the file box |
 | `ScreenSearch` | Search box on top of the side menu that finds any screen, and each master, by name. Ctrl+K (Cmd+K on a Mac) jumps to it; arrow keys and Enter open a result |
 | `Fold` | A section that opens and closes; its bar always shows the title, a short summary and an optional button |
 | `Layout`, `PageHead` | Menu on the left with folding groups (a drawer on a phone), signed-in person on top, screen heading |
@@ -833,6 +834,7 @@ Newest first.
 
 | Date | Change |
 |---|---|
+| 18 Dec 2026 | **Phone: the row of tabs is one button, and pictures can be taken with the camera.** (1) On a phone, a screen's tabs (when there are more than three) no longer wrap over several lines: one full-width button names the open tab with its count, and a tap lists every tab with its count; picking one opens it. This covers every screen with tabs and the Masters. Smaller rows of tabs inside a tab, and a computer, are unchanged. (2) **Take photo** beside every Choose / Add picture button on a phone or tablet: concept image, pictures in remarks, the stage images of a sample, bill photo, the picture of a master and the profile picture. It opens the back camera; the photo goes through the picture editor and compression like a chosen picture. Before, the picture box asked only for JPG, PNG or WEBP files, and on many phones that hides the camera. Not shown on a computer. Code: `Tabs`, new `CameraButton`, `isTouchDevice` in `lib/screen.js`. No database change |
 | 17 Dec 2026 | **A plain message when a person's access is why something is not shown** (Nihal: "give a plain message"). (1) A link that opens a tab the person does not have: under the tabs it says "The tab this link opens is not available with your access, so “All samples” is shown instead." It goes when the person picks a tab. (2) An empty list, outside the masters, for a person who does not see everything: under the usual "nothing here" text it says they see only what is theirs and that anything else is hidden from them. Not shown to authority All or to the departments that see every sample (Management, CAD, Fabric store, Accessory store), not on the masters, and not when a search simply finds nothing. Screens were never locked by address and still are not; the database decides what a person gets. Code: `Tabs` (`settled`), `DataTable`, `useAuth().seesAll`; the person is now read together with the name of their department, and signing in falls back to the earlier way if that part is refused. No database change |
 | 17 Dec 2026 | **Old designs can be brought in (see 2.1x), and long lists are drawn a part at a time.** Import old designs on the Samples screen; the Old mark and an OLD DESIGN column; Wishlist > Old designs; the design number is text; new numbers skip taken ones. Database: `samples.is_old`, `samples.imported_at`, date / designer / concept picture / series number may be empty on what was imported, `import_old_sample()`, `private.is_old_sample()`, `save_sample` and `assign_design_number` changed in place. **Google Sheet copy:** the Samples tab has BRAND and OLD DESIGN at the end, and DESIGN NO is text on every tab; the script adds the columns by itself, so **it does not need copying again**. **Every list (the shared table) now draws its first 200 rows** and offers Show 200 more / Show all underneath; search, sort, filter, grouping and export still work on every row. Measured with stand-in data, 5,000 old designs: the Samples screen took about 7 seconds to open before this and about half a second after. Added by `supabase/migrations/20261217121346_old_designs_import.sql`. Code: `pages/OldDesignImport.jsx`, `DataTable` (`DRAW_STEP`) |
 | 17 Dec 2026 | **PCS type is written with a space: 2 PCS, not 2PCS** (Nihal's wording). In the app: the PCS type box of the sample form, the PCS TYPE detail of a sample, and the list column with its search, filter and export. In the Google Sheet copy: SUB CATEGORY of the Sample Export tab shows "2 PCS" in place of 2. Nothing is stored, so no database change |

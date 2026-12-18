@@ -3937,3 +3937,26 @@ p.access-note {
   background: #fff7ed;
   color: #9a3412;
 }
+
+/* phone: the row of tabs as one button that names the open tab and lists the rest on a tap */
+.tabs--picker {
+  display: block;
+}
+.tab-picker {
+  display: flex;
+  width: 100%;
+  justify-content: flex-start;
+}
+.tab-picker-name {
+  flex: 1;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+.tab-picker-arrow {
+  flex: none;
+}
+.tab-count--list {
+  flex: none;
+  background: var(--primary-soft);
+  color: var(--text);
+}

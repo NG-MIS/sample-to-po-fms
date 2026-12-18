@@ -1,4 +1,5 @@
 import { isWashName } from '../lib/wash.js'
+import CameraButton from '../components/CameraButton.jsx'
 import InfoTip from '../components/InfoTip.jsx'
 import { useMemo, useRef, useState } from 'react'
 import ClickableImage from '../components/ClickableImage.jsx'
@@ -741,6 +742,7 @@ export function StageImageButton({ sample, stage, onSaved, onError, label }) {
       <button type="button" className="btn btn--small" disabled={busy} onClick={() => fileRef.current?.click()}>
         {busy ? 'Uploading…' : (label ?? (path ? 'Replace picture' : 'Add picture'))}
       </button>
+      <CameraButton onChange={choose} disabled={busy} className="btn btn--small" />
       {editing && <ImageEditor file={editing} onCancel={() => setEditing(null)} onDone={upload} />}
     </>
   )

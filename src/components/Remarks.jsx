@@ -1,4 +1,5 @@
 import { useRef, useState } from 'react'
+import CameraButton from './CameraButton.jsx'
 import ClickableImage from './ClickableImage.jsx'
 import ImageEditor from './ImageEditor.jsx'
 import VoiceRecorder from './VoiceRecorder.jsx'
@@ -160,7 +161,8 @@ export function RemarksEditor({ bucket, items, onChange, draft, onDraftChange })
         <input ref={fileRef} type="file" accept="image/jpeg,image/png,image/webp" multiple hidden onChange={addPictures} />
         <button type="button" className="btn" disabled={preparing} onClick={() => fileRef.current?.click()}>
           {preparing ? 'Preparing pictures…' : 'Add pictures'}
-        </button>
+        </button>{' '}
+        <CameraButton onChange={addPictures} disabled={preparing} />
         {error && <span className="hint error-text"> {error}</span>}
         {editing && (
           <ImageEditor

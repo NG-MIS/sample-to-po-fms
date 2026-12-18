@@ -10,6 +10,9 @@ function subscribe(onChange) {
   return () => query.removeEventListener('change', onChange)
 }
 
+// True on a phone or tablet (a device worked by touch), which has a camera to take a photo with.
+export const isTouchDevice = window.matchMedia('(pointer: coarse)').matches
+
 export function useIsPhone() {
   return useSyncExternalStore(subscribe, () => query.matches)
 }

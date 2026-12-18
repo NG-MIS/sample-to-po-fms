@@ -1,5 +1,6 @@
 import InfoTip from './InfoTip.jsx'
 import { useRef, useState } from 'react'
+import CameraButton from './CameraButton.jsx'
 import ClickableImage from './ClickableImage.jsx'
 import ImageEditor from './ImageEditor.jsx'
 import { checkImageFile, useObjectUrl } from '../lib/images.js'
@@ -41,6 +42,7 @@ export default function ImageUpload({ bucket, path, file, onFileChange, onRemove
         <button type="button" className="btn" onClick={() => inputRef.current?.click()}>
           {hasPicture ? 'Change picture' : 'Choose picture'}
         </button>
+        <CameraButton onChange={choose} />
         {file && (
           <button type="button" className="btn" onClick={() => setEditing(file)}>
             Edit
