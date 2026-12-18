@@ -5,6 +5,7 @@ Newest first. A changed decision is not deleted: a new entry is added that repla
 
 | Date | Decision | Reason |
 |---|---|---|
+| 18 Dec 2026 | Edit is a gear sign on every screen, not the word | Nihal: "make the gear button in the app too, in place of edit". One sign for one action everywhere; the picture editor's Edit stays a word since it is a different action |
 | 18 Dec 2026 | On a phone the tabs of a screen are one button that opens the list of tabs, not a row that slides sideways | Nihal: "the screen name chips are taking too much space in mobile view". One line whatever the number of tabs (Masters has over twenty), with every count still one tap away. The way of doing it is Claude's choice |
 | 18 Dec 2026 | Take photo is its own button beside Choose picture, on touch devices only | Nihal: "camera option is not there while uploading image". A separate button opens the camera for certain on every phone, and the file button keeps working as before |
 | 17 Dec 2026 | A person opening a link they have no access for gets a plain line saying so; the screen still opens and shows only what is theirs | Nihal asked what happens, then: "yeah give a plain message". Where and how it is worded is Claude's choice |

@@ -1,3 +1,4 @@
+import EditButton from '../components/EditButton.jsx'
 import { useCallback, useMemo, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import ClickableImage from '../components/ClickableImage.jsx'
@@ -251,9 +252,7 @@ export default function WishlistPage() {
               header: '',
               align: 'right',
               render: (row) => (
-                <button type="button" className="btn btn--small" onClick={() => setCorrecting(row)}>
-                  Edit
-                </button>
+                <EditButton onClick={() => setCorrecting(row)} />
               ),
             },
           ]

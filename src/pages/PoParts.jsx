@@ -1,3 +1,4 @@
+import EditButton from '../components/EditButton.jsx'
 import InfoTip from '../components/InfoTip.jsx'
 import { defaultPromiseDays } from '../lib/wash.js'
 import { useMemo, useState } from 'react'
@@ -531,9 +532,7 @@ export function PoForm({ entry, family, vendorId, listKind, ofKind, carry, onEdi
                           View
                         </button>
                         {onEditList && item && (
-                          <button type="button" className="btn btn--small" aria-label={`Edit ${name}`} onClick={() => onEditList(item.kind, typedSoFar())}>
-                            Edit
-                          </button>
+                          <EditButton label={`Edit ${name}`} onClick={() => onEditList(item.kind, typedSoFar())} />
                         )}
                         {onListChanged && item && firstOfItem && (
                           <button type="button" className="btn btn--small" aria-label={`Mark ${name} not required`} onClick={() => setSkipping({ item, name })}>

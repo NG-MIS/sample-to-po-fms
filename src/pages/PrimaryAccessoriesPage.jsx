@@ -1,3 +1,4 @@
+import EditButton from '../components/EditButton.jsx'
 import { useMemo, useState } from 'react'
 import DataTable from '../components/DataTable.jsx'
 import ImportButton from '../components/ImportButton.jsx'
@@ -63,9 +64,7 @@ export default function PrimaryAccessoriesPage() {
         header: '',
         width: 80,
         render: (row) => (
-          <button type="button" className="btn btn--small" onClick={() => setEditing(row)}>
-            Edit
-          </button>
+          <EditButton onClick={() => setEditing(row)} />
         ),
       })
     }

@@ -1,3 +1,4 @@
+import EditButton from '../components/EditButton.jsx'
 import { useMemo, useState } from 'react'
 import { digitsTyped } from '../lib/calc.js'
 import DataTable from '../components/DataTable.jsx'
@@ -117,9 +118,7 @@ export default function SizeRatiosPage() {
         header: '',
         align: 'right',
         render: (row) => (
-          <button type="button" className="btn btn--small" onClick={() => setEditing(row)}>
-            Edit
-          </button>
+          <EditButton onClick={() => setEditing(row)} />
         ),
       })
     }

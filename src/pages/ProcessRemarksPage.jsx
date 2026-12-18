@@ -1,3 +1,4 @@
+import EditButton from '../components/EditButton.jsx'
 import { useMemo, useState } from 'react'
 import ClickableImage from '../components/ClickableImage.jsx'
 import DataTable from '../components/DataTable.jsx'
@@ -87,9 +88,7 @@ export default function ProcessRemarksPage() {
         render: (row) =>
           canWorkOn(row.sample, data, profile) && (
             <span className="row-actions">
-              <button type="button" className="btn btn--small" onClick={() => setForm({ remark: row, sample: row.sample })}>
-                Edit
-              </button>
+              <EditButton onClick={() => setForm({ remark: row, sample: row.sample })} />
               <button type="button" className="btn btn--small" onClick={() => setDeleting(row)}>
                 Delete
               </button>

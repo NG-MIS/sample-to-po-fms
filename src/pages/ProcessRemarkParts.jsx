@@ -1,3 +1,4 @@
+import EditButton from '../components/EditButton.jsx'
 import InfoTip from '../components/InfoTip.jsx'
 import { useMemo, useState } from 'react'
 import Modal from '../components/Modal.jsx'
@@ -38,9 +39,7 @@ export function ProcessRemarkCard({ remark, data, canEdit, onEdit, onDelete }) {
         </span>
         {canEdit && (
           <span className="row-actions">
-            <button type="button" className="btn btn--small" onClick={() => onEdit(remark)}>
-              Edit
-            </button>
+            <EditButton onClick={() => onEdit(remark)} />
             <button type="button" className="btn btn--small" onClick={() => onDelete(remark)}>
               Delete
             </button>

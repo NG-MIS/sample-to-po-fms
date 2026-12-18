@@ -1,3 +1,4 @@
+import EditButton from '../components/EditButton.jsx'
 import InfoTip from '../components/InfoTip.jsx'
 import { Fragment, useMemo, useState } from 'react'
 import { digitsTyped, numberTyped } from '../lib/calc.js'
@@ -120,9 +121,7 @@ export function CadCard({ alt, cad, sample, data, lookups, canCad, canFabric, on
               <button type="button" className="btn btn--small" onClick={() => onCopy(cad, sample)}>
                 Copy as new CAD
               </button>
-              <button type="button" className="btn btn--small" onClick={() => onEdit(cad, sample)}>
-                Edit
-              </button>
+              <EditButton onClick={() => onEdit(cad, sample)} />
             </>
           )}
         </span>
@@ -174,9 +173,7 @@ export function CadCard({ alt, cad, sample, data, lookups, canCad, canFabric, on
                         </button>
                       </HoverCard>
                       {canCad && (
-                        <button type="button" className="btn btn--small" data-primary-edit onClick={() => onPrimary(sample, cad.size_ratio_id)}>
-                          Edit
-                        </button>
+                        <EditButton data-primary-edit onClick={() => onPrimary(sample, cad.size_ratio_id)} />
                       )}
                     </span>
                   ) : (

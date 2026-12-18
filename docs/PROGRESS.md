@@ -55,6 +55,7 @@ Next to discuss: the CAD stage (CAD drawing and its approval).
 
 | Date | What |
 |---|---|
+| 18 Dec 2026 | Edit shown as a gear sign on every screen, through one shared button (7 new screen checks, 172 pass since go-live). Seen on screen: a master and Samples; the other screens use the same button but were not each opened |
 | 18 Dec 2026 | Phone: tabs as one button that lists them on a tap; Take photo beside every picture button (23 new screen checks with stand-in data, 165 pass since go-live). The camera itself can only be tried on a real phone |
 | 17 Dec 2026 | Plain messages about access: a tab from a link that is not the person's, and an empty list that may be empty because of access (16 new screen checks with stand-in data, 142 pass since go-live). Not seen on the real app with a real limited person |
 | 17 Dec 2026 | Import of old designs and of samples still running; Old mark; Wishlist > Old designs; design numbers with letters; taken numbers skipped; long lists drawn 200 rows at a time (40 new screen checks with stand-in data, 126 pass for the changes since go-live; speed measured with 1,000 and 5,000 old designs). 20 database rule checks passed on throw-away entries that were removed again (run after Nihal approved the test). Not yet tried with a real file |

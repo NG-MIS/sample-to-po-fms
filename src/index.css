@@ -3642,6 +3642,20 @@ td.material-actions .btn + .btn {
   color: var(--primary-hover);
   cursor: pointer;
 }
+.icon-gear:hover:not(:disabled) {
+  background: var(--primary-soft, #e6f4ee);
+}
+.icon-gear:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+/* The same gear at the end of a table row or beside other buttons. */
+.icon-gear--row {
+  width: 30px;
+  height: 30px;
+  margin-left: 0;
+  vertical-align: middle;
+}
 .sp-banner--status {
   justify-content: space-between;
   align-items: flex-start;

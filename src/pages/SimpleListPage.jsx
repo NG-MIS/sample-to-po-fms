@@ -1,3 +1,4 @@
+import EditButton from '../components/EditButton.jsx'
 import { useMemo, useState } from 'react'
 import ClickableImage from '../components/ClickableImage.jsx'
 import ImageUpload from '../components/ImageUpload.jsx'
@@ -199,9 +200,7 @@ export default function SimpleListPage({
         width: 80,
         align: 'right',
         render: (row) => (
-          <button type="button" className="btn btn--small" onClick={() => setEditing(row)}>
-            Edit
-          </button>
+          <EditButton onClick={() => setEditing(row)} />
         ),
       })
     }

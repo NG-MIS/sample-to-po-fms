@@ -1,3 +1,4 @@
+import EditButton from '../components/EditButton.jsx'
 import { PROMISE_TYPES } from '../lib/wash.js'
 import InfoTip from '../components/InfoTip.jsx'
 import { useMemo, useState } from 'react'
@@ -97,9 +98,7 @@ export default function NumberingPage() {
         width: 80,
         align: 'right',
         render: (row) => (
-          <button type="button" className="btn btn--small" onClick={() => setEditing(row)}>
-            Edit
-          </button>
+          <EditButton onClick={() => setEditing(row)} />
         ),
       })
     }
@@ -432,9 +431,7 @@ function LotSeries({ rows, isAdmin, onSaved }) {
         width: 80,
         align: 'right',
         render: (row) => (
-          <button type="button" className="btn btn--small" onClick={() => setEditing(row)}>
-            Edit
-          </button>
+          <EditButton onClick={() => setEditing(row)} />
         ),
       })
     }
