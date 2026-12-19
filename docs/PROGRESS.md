@@ -55,6 +55,7 @@ Next to discuss: the CAD stage (CAD drawing and its approval).
 
 | Date | What |
 |---|---|
+| 19 Dec 2026 | Fixed the sample number written downwards beside a Pre-approved mark (seen by Nihal on LB-2480). Checked at two computer widths with stand-in data |
 | 19 Dec 2026 | Pre-approved samples and a design number that can be typed. Database rules: 16 of 16 passed on the live database and were rolled back (nothing left behind). Screens: 25 new checks with stand-in data, 197 pass since go-live. Not yet done on the live app by a person: creating one real pre-approved sample |
 | 18 Dec 2026 | Take photo: wider check for a touch screen, after it did not show on Nihal's phone. Seen on a phone-size stand-in screen in the Images tab and in an opened sample; his own phone still to confirm |
 | 18 Dec 2026 | Edit shown as a gear sign on every screen, through one shared button (7 new screen checks, 172 pass since go-live). Seen on screen: a master and Samples; the other screens use the same button but were not each opened |

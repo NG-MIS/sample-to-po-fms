@@ -267,7 +267,7 @@ export default function SamplesPage() {
         header: 'SAMPLE NO',
         value: (row) => row.sample_no,
         render: (row) => (
-          <>
+          <span className="sample-no-cell">
             <strong>{row.sample_no}</strong>
             {row.is_old && (
               <span className="badge badge--old" title="An old design, brought in with its design number" data-old-mark>
@@ -279,7 +279,7 @@ export default function SamplesPage() {
                 Pre-approved
               </span>
             )}
-          </>
+          </span>
         ),
       },
       { key: 'old', header: 'OLD DESIGN', value: (row) => (row.is_old ? 'Old design' : 'Made here') },

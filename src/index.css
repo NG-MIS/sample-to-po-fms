@@ -1584,6 +1584,21 @@ button.side-group-title:hover {
   background: #ede9fe;
   color: #5b21b6;
 }
+/* The sample number with its Old / Pre-approved mark under it: the number never breaks. */
+.sample-no-cell {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  max-width: 100%;
+}
+.sample-no-cell strong {
+  white-space: nowrap;
+}
+.sample-no-cell .badge {
+  margin-left: 0;
+  white-space: nowrap;
+}
 .badge--pre {
   margin-left: 6px;
   background: #fef3c7;
