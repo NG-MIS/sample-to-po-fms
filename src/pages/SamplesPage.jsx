@@ -1,6 +1,7 @@
 import EditButton from '../components/EditButton.jsx'
 import InfoTip from '../components/InfoTip.jsx'
 import OldDesignImport from './OldDesignImport.jsx'
+import DesignNumberDialog from './DesignNumberDialog.jsx'
 import { useCallback, useMemo, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import ClickableImage from '../components/ClickableImage.jsx'
@@ -12,7 +13,7 @@ import Modal, { ConfirmDialog } from '../components/Modal.jsx'
 import PickList from '../components/PickList.jsx'
 import { RemarksEditor } from '../components/Remarks.jsx'
 import Tabs from '../components/Tabs.jsx'
-import { Field } from '../components/Field.jsx'
+import { Field, Tick } from '../components/Field.jsx'
 import { PageHead } from '../components/Layout.jsx'
 import { useAuth } from '../lib/auth.jsx'
 import { nameMap, useLoad } from '../lib/data.js'
@@ -28,6 +29,8 @@ import {
   FABRIC_STATUS_LABEL,
   PIECE_STATUS_LABEL,
   fabricStatus,
+  DESIGN_NUMBER_HINT,
+  fetchNextDesignNumber,
   nextDesignNumber,
   callSampleAction,
   isClosed,
@@ -106,7 +109,7 @@ const DENIM_OPTIONS = [
 const DENIM_LABEL = { denim: 'Denim', non_denim: 'Non denim' }
 // The All samples tab shows each sample as a bar that opens. These details are
 // left off the bar to keep it short; the person can add them back with Columns.
-const BAR_HIDDEN = ['old', 'sl_no', 'creation_date', 'components', 'pcs_type', 'denim_type', 'changes_requested', 'reference', 'tags', 'fabrics', 'accessories', 'remarks', 'entered_by', 'timestamp']
+const BAR_HIDDEN = ['old', 'pre_approved', 'sl_no', 'creation_date', 'components', 'pcs_type', 'denim_type', 'changes_requested', 'reference', 'tags', 'fabrics', 'accessories', 'remarks', 'entered_by', 'timestamp']
 // PCS type is worked out from the number of components: 2 components = 2PCS.
 const pcsType = (componentIds) => (componentIds.length ? `${componentIds.length} PCS` : '')
 
@@ -238,19 +241,6 @@ export default function SamplesPage() {
     }
   }
 
-  const confirmDesign = async () => {
-    const { sample } = work
-    setWork(null)
-    try {
-      const number = await callSampleAction('assign_design_number', { p_sample_id: sample.id })
-      setWorkError('')
-      setNotice(`Design number ${number} given to ${sample.sample_no}.`)
-      await reload()
-    } catch (failure) {
-      setWorkError(friendlyError(failure))
-    }
-  }
-
   const columns = useMemo(() => {
     const { person, component, productType, collection } = lookups
     const componentNames = (row) => row.component_ids.map((id) => component.get(id)).filter(Boolean).sort()
@@ -284,10 +274,16 @@ export default function SamplesPage() {
                 Old
               </span>
             )}
+            {row.is_pre_approved && (
+              <span className="badge badge--pre" title="Created as already approved: it skipped the process, piece and approval steps" data-pre-approved-mark>
+                Pre-approved
+              </span>
+            )}
           </>
         ),
       },
       { key: 'old', header: 'OLD DESIGN', value: (row) => (row.is_old ? 'Old design' : 'Made here') },
+      { key: 'pre_approved', header: 'PRE-APPROVED', value: (row) => (row.is_pre_approved ? 'Pre-approved' : 'Usual steps') },
       {
         key: 'creation_date',
         header: 'CREATION DATE',
@@ -628,17 +624,16 @@ export default function SamplesPage() {
         />
       )}
       {work?.type === 'design' && (
-        <ConfirmDialog
-          title={`Give ${work.sample.sample_no} the next design number?`}
-          message={
-            nextDesignNumber(data?.designSeries)
-              ? `It will get design number ${nextDesignNumber(data.designSeries)}. A design number cannot be changed or taken back afterwards.`
-              : 'The starting design number has not been set yet. A person with authority All sets it in Masters, under Numbering.'
-          }
-          confirmLabel="Assign design number"
-          cancelLabel="Not now"
-          onCancel={() => setWork(null)}
-          onConfirm={confirmDesign}
+        <DesignNumberDialog
+          sample={work.sample}
+          onClose={() => setWork(null)}
+          onDone={async (number) => {
+            const { sample } = work
+            setWork(null)
+            setWorkError('')
+            setNotice(`Design number ${number} given to ${sample.sample_no}.`)
+            await reload()
+          }}
         />
       )}
       {work?.type === 'approval' && (
@@ -673,18 +668,19 @@ export default function SamplesPage() {
         />
       )}
       {created && (
-        <DoneBox title="Sample created" text="The sample was created. Its sample number is" number={created} onClose={() => setCreated(null)} />
+        <DoneBox title="Sample created" text="The sample was created. Its sample number is" number={created.number} note={created.note} onClose={() => setCreated(null)} />
       )}
       {editing && (
         <SampleForm
           sample={editing}
           lists={data}
+          isAdmin={isAdmin}
           onClose={() => setEditing(null)}
-          onSaved={async (sampleNo) => {
+          onSaved={async (sampleNo, designNo) => {
             const wasNew = !editing.id
             setEditing(null)
             setNotice(wasNew ? `Sample ${sampleNo} created.` : `Sample ${sampleNo} updated.`)
-            if (wasNew) setCreated(sampleNo)
+            if (wasNew) setCreated({ number: sampleNo, note: designNo ? `Pre-approved. Design number ${designNo}.` : undefined })
             await reload()
           }}
         />
@@ -693,8 +689,23 @@ export default function SamplesPage() {
   )
 }
 
-function SampleForm({ sample, lists, onClose, onSaved }) {
+function SampleForm({ sample, lists, isAdmin = false, onClose, onSaved }) {
   const isNew = !sample.id
+  // Pre-approved (authority All, new samples only): saved as final approved with its design
+  // number, skipping the process, piece and approval steps.
+  const [preApproved, setPreApproved] = useState(false)
+  const [designNo, setDesignNo] = useState('')
+  const [nextDesign, setNextDesign] = useState(null) // null until asked for
+  const tickPreApproved = (on) => {
+    setPreApproved(on)
+    if (!on || nextDesign !== null) return
+    fetchNextDesignNumber()
+      .then((next) => {
+        setNextDesign(next)
+        setDesignNo((typed) => typed || next)
+      })
+      .catch(() => setNextDesign(''))
+  }
   const initial = useMemo(
     () => ({
       series_id: null,
@@ -733,6 +744,7 @@ function SampleForm({ sample, lists, onClose, onSaved }) {
   const set = (key) => (value) => setForm((previous) => ({ ...previous, [key]: value }))
 
   const dirty =
+    preApproved ||
     conceptFile !== null ||
     newTags.length > 0 ||
     JSON.stringify(fabricPayload(fabricLines)) !== JSON.stringify(fabricPayload(initialFabrics)) ||
@@ -857,6 +869,7 @@ function SampleForm({ sample, lists, onClose, onSaved }) {
     if (!old && !form.product_type_id) return setError('Choose the product type.')
     if (!old && !form.collection_id) return setError('Choose the collection.')
     if (!old && !conceptFile && !form.concept_image_path) return setError('Add the concept image.')
+    if (preApproved && !designNo.trim()) return setError('Type the design number of this pre-approved sample.')
     const fabricProblem = fabricsLocked ? '' : checkFabricLines(fabricLines)
     if (fabricProblem) return setError(fabricProblem)
     const accessoryProblem = fabricsLocked ? '' : checkAccessoryLines(accessoryLines)
@@ -876,8 +889,8 @@ function SampleForm({ sample, lists, onClose, onSaved }) {
         else payload.push({ kind: remark.kind, file_path: await uploadFile(BUCKET, remark.file, 'remarks') })
       }
 
-      const { data: sampleNo, error: failure } = await supabase.rpc('save_sample_with_materials', {
-        p_id: sample.id ?? null,
+      const { data: saved, error: failure } = await supabase.rpc(preApproved ? 'save_pre_approved_sample' : 'save_sample_with_materials', {
+        ...(preApproved ? { p_design_no: designNo.trim() } : { p_id: sample.id ?? null }),
         p_series_id: form.series_id,
         p_creation_date: form.creation_date || null,
         p_designer_id: form.designer_id,
@@ -895,7 +908,8 @@ function SampleForm({ sample, lists, onClose, onSaved }) {
         p_reference_sample_ids: form.reference_sample_ids,
       })
       if (failure) throw failure
-      await onSaved(sampleNo)
+      if (preApproved) await onSaved(saved.sample_no, saved.design_no)
+      else await onSaved(saved)
     } catch (failure) {
       setError(friendlyError(failure))
       setBusy(false)
@@ -914,13 +928,35 @@ function SampleForm({ sample, lists, onClose, onSaved }) {
             Cancel
           </button>
           <button type="submit" form="sample-form" className="btn btn--primary" disabled={busy}>
-            {busy ? 'Saving…' : isNew ? 'Create sample' : 'Save'}
+            {busy ? 'Saving…' : preApproved ? 'Create pre-approved sample' : isNew ? 'Create sample' : 'Save'}
           </button>
         </>
       )}
     >
       <form id="sample-form" className="form-grid" onSubmit={save}>
         <h3 className="section-title form-wide">Sample details</h3>
+        {isNew && isAdmin && (
+          <div className="form-wide pre-approved-box" data-pre-approved-box>
+            <Tick
+              id="sample-pre-approved"
+              label="Pre-approved sample"
+              checked={preApproved}
+              onChange={tickPreApproved}
+              hint="For a design that is already approved. It is saved as final approved in your name with its design number, and skips sending to processes, completing the pieces and the approvals. Fabrics, accessories, remarks, wishlist, CAD and PO work as for any approved sample. Only a person with authority All sees this."
+            />
+            {preApproved && (
+              <Field
+                label="Design number"
+                htmlFor="sample-design-no"
+                required
+                hint={DESIGN_NUMBER_HINT}
+                note={nextDesign === null ? 'Finding the next number…' : nextDesign ? `Next in line: ${nextDesign}` : 'No starting design number is set in Masters, under Numbering, so there is nothing to suggest.'}
+              >
+                <input id="sample-design-no" className="input" maxLength={40} value={designNo} onChange={(event) => setDesignNo(event.target.value)} autoComplete="off" />
+              </Field>
+            )}
+          </div>
+        )}
         {isNew ? (
           <Field
             label="Series"

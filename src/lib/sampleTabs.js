@@ -68,10 +68,11 @@ export function completeRows(data) {
 // An old design (brought in with its design number) is finished: it is not waiting for
 // pictures, fabrics or accessories, so it stays off those tabs.
 
-// Images: samples still missing a 1st sample, 2nd sample or photoshoot image.
+// Images: samples still missing a 1st sample, 2nd sample or photoshoot image. A pre-approved
+// sample skipped those steps, so it does not wait here (its pictures can still be added inside it).
 export function imageRows(data, profile) {
   return data.samples
-    .filter((sample) => canWorkOn(sample, data, profile) && !isClosed(sample) && !sample.is_old)
+    .filter((sample) => canWorkOn(sample, data, profile) && !isClosed(sample) && !sample.is_old && !sample.is_pre_approved)
     .filter((sample) => LATER_STAGES.some((stage) => !stageImagePath(sample, stage.key)))
 }
 

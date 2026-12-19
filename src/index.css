@@ -1584,6 +1584,19 @@ button.side-group-title:hover {
   background: #ede9fe;
   color: #5b21b6;
 }
+.badge--pre {
+  margin-left: 6px;
+  background: #fef3c7;
+  color: #92400e;
+}
+.pre-approved-box {
+  display: grid;
+  gap: 10px;
+  padding: 10px 12px;
+  border: 1px dashed var(--border-strong);
+  border-radius: 10px;
+  background: var(--surface);
+}
 .badge--pending {
   background: var(--off-soft);
   color: var(--off);

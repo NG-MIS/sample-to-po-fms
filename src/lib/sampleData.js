@@ -462,3 +462,12 @@ export async function callSampleAction(name, args) {
   if (error) throw error
   return data
 }
+
+// The next free design number, as text ('' while the starting number is not set in Masters).
+// It only suggests: the number is taken when the sample is saved with it.
+export async function fetchNextDesignNumber() {
+  return (await callSampleAction('next_design_number', {})) ?? ''
+}
+
+export const DESIGN_NUMBER_HINT =
+  'The next number in line is filled in for you. Leave it, or type your own (letters, numbers, dashes, dots and slashes). A number already used by another design is refused. A design number cannot be changed or taken back afterwards.'

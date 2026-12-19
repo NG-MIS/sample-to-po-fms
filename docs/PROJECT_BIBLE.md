@@ -3,7 +3,7 @@
 The single source of truth for this project. If this file and anything else disagree,
 this file is fixed first. It is updated with every change, in the same save as the change.
 
-Last updated: 18 Dec 2026
+Last updated: 19 Dec 2026
 
 ---
 
@@ -96,6 +96,29 @@ row before anything is saved. Import only adds; a sample number already in the s
 - **Taken numbers are skipped**: a new sample number or design number that is already used (by an imported one) is passed over for the next free one.
 - Not brought in: old fabric and accessory lists, process history, POs and lots.
 
+### 2.1y Pre-approved samples (built 19 Dec 2026)
+
+For a design that is already approved and does not need the making and approving steps
+(the same idea as "Pre-approved sample" in the earlier app).
+
+- **Where:** a "Pre-approved sample" tick at the top of the New sample form. Only a person with
+  authority All sees it, and only on a new sample (not when editing).
+- **What it asks for:** everything a new sample needs (series, date, designer, components, denim
+  type, product type, collection, concept image), plus the **design number**, filled in with the
+  next free number and changeable (same rules as 2.1c).
+- **What is saved, in one step:** the sample with its usual next sample number; both pieces
+  completed; final approval Yes in the name of the person creating it, with the remark
+  "Pre-approved at creation" (also in the approval history); the design number; a Pre-approved mark.
+- **What it skips:** sending to processes, completing pieces, initial and final approval, and the
+  Design no step. It is not listed in the Images tab as waiting for pictures (pictures can still
+  be added inside the sample).
+- **What works as for any approved sample:** fabric and accessory lists (it is listed in those
+  tabs), remarks, wishlist, CAD, material lists, PO, receiving.
+- **Seen as:** a Pre-approved badge beside the sample number, and a PRE-APPROVED column
+  (Pre-approved / Usual steps) in the list and in the Google Sheet copy (Yes / No).
+- Different from an old design (2.1x): an old design comes in from a file with its own old
+  numbers and stays off the fabric and accessory tabs; a pre-approved sample is a new sample here.
+
 ### 2.1a Fabric list of a sample (built)
 
 Every sample has its own fabric list: any number of fabric lines, entered on the New sample
@@ -151,8 +174,12 @@ production refers to the design number (and lot number), and the sample number m
   Masters, under Numbering, by a person with authority All, and is locked after the first
   design number is given.
 - The Design no tab of the Samples screen lists the samples with final approval Yes and no
-  design number yet. Clicking Assign design number (after a confirmation) gives the sample the
-  next number. Nothing is typed.
+  design number yet. Clicking Assign design number opens a small box with the **next free number
+  filled in as a suggestion**. It can be left, or another number typed (19 Dec 2026).
+- A typed number: letters, numbers, spaces, dashes, dots and slashes, at most 40 characters, and
+  not in use by any other design (capital and small letters count as the same). A typed number
+  does not move the running series; when the series later reaches a number that is taken, it
+  passes over it.
 - A sample gets one design number, and it cannot be changed or taken back.
 - Who: the same people who update the sample's images.
 - Once a sample has a design number, its final approval can no longer be changed from Yes.
@@ -835,6 +862,7 @@ Newest first.
 
 | Date | Change |
 |---|---|
+| 19 Dec 2026 | **Pre-approved samples (see 2.1y), and the design number can be typed (see 2.1c).** A tick on the New sample form (authority All) saves the sample as final approved with both pieces completed and its design number, skipping the process, piece and approval steps. Assign design number, for every sample, now suggests the next free number and accepts a typed one that is not in use. Database: `samples.is_pre_approved`; `save_pre_approved_sample()`; `next_design_number()`; `private.give_design_number()`; `assign_design_number()` takes an optional typed number and answers with text. **Google Sheet copy:** the Samples tab has PRE-APPROVED at the end; the script adds the column by itself, so **it does not need copying again**. Added by `supabase/migrations/20261219073808_pre_approved_samples_and_typed_design_number.sql`. Code: `pages/DesignNumberDialog.jsx`, the sample form in `pages/SamplesPage.jsx`, `lib/sampleTabs.js` |
 | 18 Dec 2026 | **Take photo shows on more phones.** Nihal did not see Take photo on his phone at the 1st sample image. The button was already in every picture place; the app decided "this is a phone" in one way only, which some phones (with a pen, or opened as "Desktop site") answer wrongly. It now asks three ways, so any touch screen gets the button (a touch-screen laptop too, where it simply opens the file window). Code: `isTouchDevice` in `lib/screen.js`. No database change |
 | 18 Dec 2026 | **Edit is a gear sign everywhere.** Every button that said "Edit" on a row or beside an entry is now the same small gear the sample bars already had: Samples (table view), Wishlist, CAD drawings (two places), process remarks (both places), the accessory list inside a PO, and every master (the simple masters, Numbering, Sizes and ratios, Primary accessories, User master). Hovering shows "Edit". Who may edit is unchanged. The "Edit" button under a chosen picture stays as a word, because it edits the picture (crop, rotate), not the entry. Code: new `EditButton`. No database change |
 | 18 Dec 2026 | **Phone: the row of tabs is one button, and pictures can be taken with the camera.** (1) On a phone, a screen's tabs (when there are more than three) no longer wrap over several lines: one full-width button names the open tab with its count, and a tap lists every tab with its count; picking one opens it. This covers every screen with tabs and the Masters. Smaller rows of tabs inside a tab, and a computer, are unchanged. (2) **Take photo** beside every Choose / Add picture button on a phone or tablet: concept image, pictures in remarks, the stage images of a sample, bill photo, the picture of a master and the profile picture. It opens the back camera; the photo goes through the picture editor and compression like a chosen picture. Before, the picture box asked only for JPG, PNG or WEBP files, and on many phones that hides the camera. Not shown on a computer. Code: `Tabs`, new `CameraButton`, `isTouchDevice` in `lib/screen.js`. No database change |
