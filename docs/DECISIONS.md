@@ -5,6 +5,7 @@ Newest first. A changed decision is not deleted: a new entry is added that repla
 
 | Date | Decision | Reason |
 |---|---|---|
+| 22 Dec 2026 | SL NO is always a continuous count: highest plus one on a new entry, and later entries move up when one is deleted | Nihal: "why the sl is 18 aftrer 8, please fix everywhere these are happening". So SL NO is a position in the list, not a permanent identity of an entry; nothing in the system refers to an entry by its SL NO |
 | 19 Dec 2026 | Pre-approved samples: a tick on the New sample form, authority All only | Nihal: wants the same as the pre-approved option of his earlier app, "dont need any sample steps upto apporval" but design number, fabric, accessory and remarks are needed. Who may tick: "full" |
 | 19 Dec 2026 | The design number is suggested (next free number) and can be typed, for pre-approved and for normal samples | Nihal: "make deisngn number default suggestion the next but can assign manually"; same for normal samples: "yes" |
 | 19 Dec 2026 | A pre-approved sample is saved with both pieces completed, and is not listed as waiting for pictures | Claude's choice, told to Nihal: otherwise it would sit in the Process, Mark completed and Images lists for steps it is meant to skip |
