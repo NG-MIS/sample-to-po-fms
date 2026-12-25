@@ -55,6 +55,7 @@ Next to discuss: the CAD stage (CAD drawing and its approval).
 
 | Date | What |
 |---|---|
+| 25 Dec 2026 | Import button: fixed the growing total (1 new screen check; old designs, masters import and Mumbai samples checks pass, 79 of 79) |
 | 25 Dec 2026 | Import: a running sample may have a designer who is not a current designer. Database rules 5 of 5 passed on the live database and were undone; import screen checks 62 of 62 with stand-in data |
 | 25 Dec 2026 | Import: a running sample may have no collection. Database rules 4 of 4 passed on the live database and were undone; import screen checks 62 of 62 with stand-in data |
 | 25 Dec 2026 | Import old designs reads N/A in DESIGNER as blank (1 new screen check; the import checks pass, 61 of 61) |

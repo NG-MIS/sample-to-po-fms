@@ -48,6 +48,7 @@ function ImportDialog({ title, templateTitle, fields, prepare, saveRecord, onDon
   const [items, setItems] = useState([])
   const [error, setError] = useState('')
   const [savedCount, setSavedCount] = useState(0)
+  const [savingTotal, setSavingTotal] = useState(0) // rows this import set out to save, fixed while it runs
 
   const count = (status) => items.filter((item) => item.status === status).length
   const readyCount = count('ready')
@@ -91,6 +92,7 @@ function ImportDialog({ title, templateTitle, fields, prepare, saveRecord, onDon
   const runImport = async () => {
     setStage('saving')
     setSavedCount(0)
+    setSavingTotal(items.filter((item) => item.status === 'ready').length)
     const next = [...items]
     for (let index = 0; index < next.length; index += 1) {
       if (next[index].status !== 'ready') continue
@@ -161,7 +163,7 @@ function ImportDialog({ title, templateTitle, fields, prepare, saveRecord, onDon
               onClick={runImport}
             >
               {stage === 'saving'
-                ? `Importing ${savedCount} of ${savedCount + readyCount}…`
+                ? `Importing ${savedCount} of ${savingTotal}…`
                 : `Import ${readyCount} ${readyCount === 1 ? 'row' : 'rows'}`}
             </button>
           )}
