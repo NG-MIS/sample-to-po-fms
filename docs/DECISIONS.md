@@ -5,6 +5,7 @@ Newest first. A changed decision is not deleted: a new entry is added that repla
 
 | Date | Decision | Reason |
 |---|---|---|
+| 25 Dec 2026 | A running sample may be imported with any designer name; unknown names are added as inactive people | Nihal: "yes" to accepting the names of designers who have left for the 109 rows without a design number |
 | 25 Dec 2026 | A running sample may be imported with a blank collection | Nihal: "where collection is blank let it be blank, can be changed manually later" |
 | 25 Dec 2026 | N/A in DESIGNER of the old designs file means blank | Nihal: "n/a in designer treat as blank" |
 | 22 Dec 2026 | SL NO is always a continuous count: highest plus one on a new entry, and later entries move up when one is deleted | Nihal: "why the sl is 18 aftrer 8, please fix everywhere these are happening". So SL NO is a position in the list, not a permanent identity of an entry; nothing in the system refers to an entry by its SL NO |

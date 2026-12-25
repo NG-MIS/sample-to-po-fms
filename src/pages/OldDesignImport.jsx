@@ -27,7 +27,7 @@ const FIELDS = [
   { header: 'DESIGN NO', required: false, hint: 'Filled: an old design, which comes in final approved and marked Old. Blank: a sample that is still running. Letters are allowed.' },
   { header: 'BRAND', required: true, hint: 'Required. The name of a series in Masters, under Numbering (for example LILLYBELL).' },
   { header: 'DATE OF CREATION', required: false, hint: 'A date, or text like 2-2-26 (day-month-year). Required for a sample that is still running.' },
-  { header: 'DESIGNER', required: false, hint: 'A name that is not in the user master is added as an inactive person with no sign-in. N/A is read as blank. For a sample that is still running: required, and an active designer.' },
+  { header: 'DESIGNER', required: false, hint: 'A name that is not in the user master is added as an inactive person with no sign-in. N/A is read as blank. For a sample that is still running: required, but the person need not be a current designer.' },
   { header: 'COMPONENTS', required: false, hint: 'Names separated by commas, like TOP, PANT. A new name is added to Components. Required for a sample that is still running.' },
   { header: 'DENIM / NON DENIM', required: false, hint: 'Denim or Non denim. Required for a sample that is still running.' },
   { header: 'PRODUCT TYPE', required: false, hint: 'A new name is added to Product types. Required for a sample that is still running.' },
@@ -137,9 +137,6 @@ export default function OldDesignImport({ data, onDone }) {
         !links.concept_path && 'CONCEPT PICTURE LINK',
       ].filter(Boolean)
       if (missing.length) return { error: `No design number, so this sample is still running and also needs: ${missing.join(', ')}.` }
-      if (!data.designers.some((person) => same(person.name, designer))) {
-        return { error: 'For a sample that is still running, DESIGNER must be an active person in department Sample with the role Designer.' }
-      }
       if (piece2 && !piece1) return { error: 'The 2nd piece cannot be done before the 1st.' }
     }
 
