@@ -2,7 +2,7 @@
 
 What is done, what is being worked on, and what comes next. Updated with every change.
 
-Last updated: 22 Dec 2026
+Last updated: 25 Dec 2026
 
 ## Now
 
@@ -55,6 +55,7 @@ Next to discuss: the CAD stage (CAD drawing and its approval).
 
 | Date | What |
 |---|---|
+| 25 Dec 2026 | Import old designs reads N/A in DESIGNER as blank (1 new screen check; the import checks pass, 61 of 61) |
 | 22 Dec 2026 | SL NO without gaps on all 31 lists. The change checked every list as it ran; 12 of 12 rule tests passed on the live database and were undone (nothing left behind) |
 | 19 Dec 2026 | Fixed the sample number written downwards beside a Pre-approved mark (seen by Nihal on LB-2480). Checked at two computer widths with stand-in data |
 | 19 Dec 2026 | Pre-approved samples and a design number that can be typed. Database rules: 16 of 16 passed on the live database and were rolled back (nothing left behind). Screens: 25 new checks with stand-in data, 197 pass since go-live. Not yet done on the live app by a person: creating one real pre-approved sample |

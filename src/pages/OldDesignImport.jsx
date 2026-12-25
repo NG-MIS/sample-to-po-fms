@@ -27,7 +27,7 @@ const FIELDS = [
   { header: 'DESIGN NO', required: false, hint: 'Filled: an old design, which comes in final approved and marked Old. Blank: a sample that is still running. Letters are allowed.' },
   { header: 'BRAND', required: true, hint: 'Required. The name of a series in Masters, under Numbering (for example LILLYBELL).' },
   { header: 'DATE OF CREATION', required: false, hint: 'A date, or text like 2-2-26 (day-month-year). Required for a sample that is still running.' },
-  { header: 'DESIGNER', required: false, hint: 'A name that is not in the user master is added as an inactive person with no sign-in. For a sample that is still running: required, and an active designer.' },
+  { header: 'DESIGNER', required: false, hint: 'A name that is not in the user master is added as an inactive person with no sign-in. N/A is read as blank. For a sample that is still running: required, and an active designer.' },
   { header: 'COMPONENTS', required: false, hint: 'Names separated by commas, like TOP, PANT. A new name is added to Components. Required for a sample that is still running.' },
   { header: 'DENIM / NON DENIM', required: false, hint: 'Denim or Non denim. Required for a sample that is still running.' },
   { header: 'PRODUCT TYPE', required: false, hint: 'A new name is added to Product types. Required for a sample that is still running.' },
@@ -68,6 +68,9 @@ function readDate(typed) {
   if (value > todayLocal()) return { error: 'DATE OF CREATION cannot be in the future.' }
   return { value }
 }
+
+// what people type in DESIGNER when the designer is not known
+const NO_DESIGNER = /^\s*(n\s*[/.\\]?\s*a\.?|-+)?\s*$/i
 
 export default function OldDesignImport({ data, onDone }) {
   // every sample in the system, also the ones this person cannot open
@@ -118,7 +121,8 @@ export default function OldDesignImport({ data, onDone }) {
     }
 
     const components = [...new Map(splitList(cells.COMPONENTS).map((name) => [name.toLowerCase(), name])).values()]
-    const designer = cells.DESIGNER || null
+    // "N/A" (also NA, N.A., a dash) in DESIGNER means the designer is not known: the same as blank
+    const designer = NO_DESIGNER.test(cells.DESIGNER ?? '') ? null : cells.DESIGNER
     const productType = cells['PRODUCT TYPE'] || null
     const collection = cells.COLLECTION || null
 

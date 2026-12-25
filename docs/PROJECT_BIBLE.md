@@ -3,7 +3,7 @@
 The single source of truth for this project. If this file and anything else disagree,
 this file is fixed first. It is updated with every change, in the same save as the change.
 
-Last updated: 22 Dec 2026
+Last updated: 25 Dec 2026
 
 ---
 
@@ -862,6 +862,7 @@ Newest first.
 
 | Date | Change |
 |---|---|
+| 25 Dec 2026 | **Old designs import: "N/A" in DESIGNER is read as blank.** Nihal's sheet has N/A on 631 old designs whose designer is not known; before this the import would have added a person named "N/A" to the user master. N/A, NA, N.A. and a dash now mean no designer. A sample that is still running (no design number) still needs a real designer. Code: `NO_DESIGNER` in `pages/OldDesignImport.jsx`. No database change |
 | 22 Dec 2026 | **SL NO is a running count with no gaps, on every list.** Nihal saw 8 and then 18 in Components. SL NO came from a counter that only moves forward, so a number was used up by every save that failed, was undone or was skipped because the entry already existed (the old-designs import, and the rule tests run on the live database), and by every delete. Now a new entry takes the highest SL NO of its list plus one at the moment it is saved, and when an entry is deleted the ones after it move up. All 31 lists with an SL NO were renumbered once, keeping their order (Samples 4 to 37 became 1 to 17, Components 18 became 9, Mumbai samples and the user master likewise). **Rule for new tables:** a table with an `sl_no` column gets the two triggers `running_sl_no` (before insert) and `close_sl_no_gaps` (after delete), not an automatic counter. Database: `private.set_running_sl_no()`, `private.close_sl_no_gaps()`, the counter removed from every `sl_no`. **Google Sheet copy:** no new columns; the script does not need copying again, and the sheet shows the new numbers at its next refresh. No change in the app's code, nothing to push for it to work. Added by `supabase/migrations/20261222094138_running_sl_no_without_gaps.sql` |
 | 19 Dec 2026 | **The sample number no longer breaks letter by letter beside a mark.** On the Samples list, a sample with a Pre-approved (or Old) mark showed its number written downwards, because the number and the mark shared one narrow box side by side. The number now always stays on one line with the mark under it. Code: `.sample-no-cell` in `index.css`, the SAMPLE NO column in `pages/SamplesPage.jsx`. No database change |
 | 19 Dec 2026 | **Pre-approved samples (see 2.1y), and the design number can be typed (see 2.1c).** A tick on the New sample form (authority All) saves the sample as final approved with both pieces completed and its design number, skipping the process, piece and approval steps. Assign design number, for every sample, now suggests the next free number and accepts a typed one that is not in use. Database: `samples.is_pre_approved`; `save_pre_approved_sample()`; `next_design_number()`; `private.give_design_number()`; `assign_design_number()` takes an optional typed number and answers with text. **Google Sheet copy:** the Samples tab has PRE-APPROVED at the end; the script adds the column by itself, so **it does not need copying again**. Added by `supabase/migrations/20261219073808_pre_approved_samples_and_typed_design_number.sql`. Code: `pages/DesignNumberDialog.jsx`, the sample form in `pages/SamplesPage.jsx`, `lib/sampleTabs.js` |
