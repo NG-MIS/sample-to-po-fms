@@ -31,7 +31,7 @@ const FIELDS = [
   { header: 'COMPONENTS', required: false, hint: 'Names separated by commas, like TOP, PANT. A new name is added to Components. Required for a sample that is still running.' },
   { header: 'DENIM / NON DENIM', required: false, hint: 'Denim or Non denim. Required for a sample that is still running.' },
   { header: 'PRODUCT TYPE', required: false, hint: 'A new name is added to Product types. Required for a sample that is still running.' },
-  { header: 'COLLECTION', required: false, hint: 'A new name is added to Collections. Required for a sample that is still running.' },
+  { header: 'COLLECTION', required: false, hint: 'A name that is not in the Collections master is added to it. May be left blank, also for a sample that is still running; it can be set later by editing the sample.' },
   { header: 'APPROVAL', required: false, hint: 'Full, Partial or blank. Full = final approval Yes. Partial = initial approval Yes, final still to be given. A row with a design number is always Full.' },
   { header: '1ST PIECE DONE', required: false, hint: 'Yes or blank. Only read for a sample that is still running; an old design has both pieces completed.' },
   { header: '2ND PIECE DONE', required: false, hint: 'Yes or blank. Only read for a sample that is still running. The 2nd piece cannot be done before the 1st.' },
@@ -134,7 +134,6 @@ export default function OldDesignImport({ data, onDone }) {
         components.length === 0 && 'COMPONENTS',
         !denim && 'DENIM / NON DENIM',
         !productType && 'PRODUCT TYPE',
-        !collection && 'COLLECTION',
         !links.concept_path && 'CONCEPT PICTURE LINK',
       ].filter(Boolean)
       if (missing.length) return { error: `No design number, so this sample is still running and also needs: ${missing.join(', ')}.` }
