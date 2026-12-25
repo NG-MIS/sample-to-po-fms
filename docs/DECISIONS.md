@@ -5,6 +5,7 @@ Newest first. A changed decision is not deleted: a new entry is added that repla
 
 | Date | Decision | Reason |
 |---|---|---|
+| 25 Dec 2026 | Long lists are read in full by the app, a part at a time, instead of raising the 1,000-row limit in the Supabase dashboard | The limit can be reset by anyone in the dashboard and the app would silently lose rows again; reading in parts works whatever the limit is |
 | 25 Dec 2026 | A running sample may be imported with any designer name; unknown names are added as inactive people | Nihal: "yes" to accepting the names of designers who have left for the 109 rows without a design number |
 | 25 Dec 2026 | A running sample may be imported with a blank collection | Nihal: "where collection is blank let it be blank, can be changed manually later" |
 | 25 Dec 2026 | N/A in DESIGNER of the old designs file means blank | Nihal: "n/a in designer treat as blank" |

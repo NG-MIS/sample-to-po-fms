@@ -1,13 +1,48 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { supabase } from './supabase.js'
 
+// The database hands over at most this many rows in one answer, however many there are.
+const PAGE = 1000
+
+// Columns that put the rows of a list in an order that is the same on every request, so that
+// reading it a part at a time neither skips a row nor reads one twice.
+function steadyOrder(row, orderBy) {
+  const columns = Object.keys(row ?? {})
+  const keys = columns.includes('id') ? ['id'] : [...columns.filter((name) => name.endsWith('_id')), ...['piece', 'stage', 'kind', 'key'].filter((name) => columns.includes(name))]
+  return [...new Set([orderBy, ...keys].filter(Boolean))]
+}
+
+// Reads every row that `ask(from, to, order)` can give, a part at a time. Most lists fit in one
+// answer; a long one (samples, their components, pictures, approvals) is read to its end.
+async function readAll(ask, orderBy) {
+  const first = await ask(0, PAGE - 1, orderBy ? [orderBy] : [])
+  if (first.error) throw first.error
+  const rows = first.data ?? []
+  const total = first.count ?? null
+  if (rows.length === 0 || (total !== null ? rows.length >= total : rows.length < PAGE)) return rows
+
+  const order = steadyOrder(rows[0], orderBy)
+  const all = []
+  for (;;) {
+    const part = await ask(all.length, all.length + PAGE - 1, order)
+    if (part.error) throw part.error
+    const got = part.data ?? []
+    all.push(...got)
+    const size = part.count ?? total
+    if (got.length === 0 || (size !== null ? all.length >= size : got.length < PAGE)) return all
+  }
+}
+
+const inOrder = (query, order) => order.reduce((ordered, column) => ordered.order(column), query)
+
 // Reads every row of one table, oldest first.
-export async function fetchRows(table, orderBy = 'sl_no') {
-  let query = supabase.from(table).select('*')
-  if (orderBy) query = query.order(orderBy)
-  const { data, error } = await query
-  if (error) throw error
-  return data
+export function fetchRows(table, orderBy = 'sl_no') {
+  return readAll((from, to, order) => inOrder(supabase.from(table).select('*', { count: 'exact' }), order).range(from, to), orderBy)
+}
+
+// Reads every row a database routine gives back as a list.
+export function fetchRoutineRows(name, orderBy) {
+  return readAll((from, to, order) => inOrder(supabase.rpc(name, {}, { count: 'exact' }), order).range(from, to), orderBy)
 }
 
 // Runs a loader when the screen opens and gives back { data, loading, error, reload }.

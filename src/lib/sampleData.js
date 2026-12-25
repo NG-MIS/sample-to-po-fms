@@ -1,4 +1,4 @@
-import { fetchRows } from './data.js'
+import { fetchRoutineRows, fetchRows } from './data.js'
 import { todayLocal } from './format.js'
 import { lineDone } from './receiving.js'
 import { supabase } from './supabase.js'
@@ -230,15 +230,9 @@ export async function loadSampleData(profile) {
     fetchRows('sample_sample_references', null),
     // every sample that can be picked as a reference, also the ones this person cannot open:
     // its number, design number and current picture only
-    supabase.rpc('sample_reference_choices').then(({ data, error }) => {
-      if (error) throw error
-      return data
-    }),
+    fetchRoutineRows('sample_reference_choices', 'id'),
     // how many samples use each Mumbai sample, counted over every sample
-    supabase.rpc('mumbai_sample_use').then(({ data, error }) => {
-      if (error) throw error
-      return data
-    }),
+    fetchRoutineRows('mumbai_sample_use', 'reference_id'),
   ])
 
   const remarksBySample = groupBy(remarks, 'sample_id')

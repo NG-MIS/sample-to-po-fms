@@ -9,7 +9,7 @@ import Modal from '../components/Modal.jsx'
 import { Badge, Field, Tick } from '../components/Field.jsx'
 import { PageHead } from '../components/Layout.jsx'
 import { useAuth } from '../lib/auth.jsx'
-import { fetchRows, nameMap, useLoad } from '../lib/data.js'
+import { fetchRoutineRows, fetchRows, nameMap, useLoad } from '../lib/data.js'
 import { readYesNo } from '../lib/exportFiles.js'
 import { cleanTagName, formatDateTime, friendlyError } from '../lib/format.js'
 import { uploadFile } from '../lib/images.js'
@@ -59,12 +59,7 @@ export default function SimpleListPage({
     const [rows, people, used] = await Promise.all([
       fetchRows(table),
       fetchRows('app_users'),
-      usage
-        ? supabase.rpc(usage.rpc).then(({ data: counts, error: failure }) => {
-            if (failure) throw failure
-            return counts
-          })
-        : [],
+      usage ? fetchRoutineRows(usage.rpc, 'reference_id') : [],
     ])
     return { rows, people: nameMap(people), used: new Map(used.map((item) => [item.reference_id, item])) }
   })
