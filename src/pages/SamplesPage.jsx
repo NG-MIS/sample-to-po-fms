@@ -164,15 +164,22 @@ export default function SamplesPage() {
   )
   const worksOnSamples = Boolean(data?.access.manages || data?.designerIds.has(profile.id))
   // Completed: both pieces are marked completed. Running: at least one is not.
+  // Maybe: the latest initial approval is Maybe (changes asked for) and there is no final approval yet.
   const byPieces = useMemo(() => {
-    const completed = samples.filter((sample) => sample.completions[1] && sample.completions[2])
-    return { all: samples, completed, running: samples.filter((sample) => !completed.includes(sample)) }
+    const isCompleted = (sample) => Boolean(sample.completions[1] && sample.completions[2])
+    return {
+      all: samples,
+      completed: samples.filter(isCompleted),
+      running: samples.filter((sample) => !isCompleted(sample)),
+      maybe: samples.filter((sample) => sample.approvals.initial?.decision === 'maybe' && !sample.approvals.final),
+    }
   }, [samples])
 
   const tabs = [
     { key: 'all', label: 'All samples', count: samples.length },
     { key: 'completed', label: 'Completed', count: byPieces.completed.length },
     { key: 'running', label: 'Running', count: byPieces.running.length },
+    { key: 'maybe', label: 'Maybe', count: byPieces.maybe.length },
     (worksOnSamples || waiting.process.length > 0) && { key: 'process', label: 'Process', count: waiting.process.length },
     data?.access.manages && { key: 'complete', label: 'Mark completed', count: waiting.complete.length },
     (worksOnSamples || waiting.images.length > 0) && { key: 'images', label: 'Images', count: waiting.images.length },
@@ -562,7 +569,7 @@ export default function SamplesPage() {
       <DataTable
         key={tab}
         tableId="samples-bars"
-        title={tab === 'all' ? 'Samples' : tab === 'completed' ? 'Completed samples' : 'Running samples'}
+        title={{ all: 'Samples', completed: 'Completed samples', running: 'Running samples', maybe: 'Samples with initial approval Maybe' }[tab]}
         columns={columns}
         rows={byPieces[tab]}
         rowLabel={(row) => row.sample_no}
@@ -570,7 +577,7 @@ export default function SamplesPage() {
         renderPhoneBar={phoneBar}
         renderExpanded={(row) => <SampleBody sample={row} data={data} onChanged={reload} />}
         loading={loading}
-        emptyText={tab === 'all' ? 'No sample has been created yet.' : tab === 'completed' ? 'No sample has both its pieces completed yet.' : 'No sample is running.'}
+        emptyText={{ all: 'No sample has been created yet.', completed: 'No sample has both its pieces completed yet.', running: 'No sample is running.', maybe: 'No sample is waiting on a Maybe. A sample is listed here while its latest initial approval is Maybe and it has no final approval.' }[tab]}
         searchPlaceholder="Search samples…"
         toolbar={
           (canCreate || isAdmin) && (

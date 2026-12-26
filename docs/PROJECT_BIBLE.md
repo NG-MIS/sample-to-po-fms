@@ -3,7 +3,7 @@
 The single source of truth for this project. If this file and anything else disagree,
 this file is fixed first. It is updated with every change, in the same save as the change.
 
-Last updated: 25 Dec 2026
+Last updated: 26 Dec 2026
 
 ---
 
@@ -862,6 +862,7 @@ Newest first.
 
 | Date | Change |
 |---|---|
+| 26 Dec 2026 | **Samples screen: a Maybe tab.** Beside All samples, Completed and Running there is now Maybe: the samples whose latest initial approval is Maybe (changes asked for) and that have no final approval yet. A sample leaves the tab when its initial approval is given again as Yes or No. Everyone who sees the Samples screen sees the tab, with the samples they are allowed to see. Same list as the other three tabs (search, sort and filter, columns, group, export, open a sample). Code: `byPieces.maybe` in `pages/SamplesPage.jsx`. No database change |
 | 25 Dec 2026 | **Lists longer than 1,000 rows are now read in full.** After Nihal's upload of 1,222 old designs and samples the Samples screen showed 1,000. The database hands over at most 1,000 rows in one answer, and every screen asked once. So with 1,243 samples, 243 were missing from every screen, and the lists that hang off a sample (components 2,801, stage pictures 2,108, pieces 2,394, approvals 1,113) were cut too, which would have shown samples without components, pictures or approval. Nothing was missing in the database. The shared reader now asks for the total and reads a long list a part at a time, in an order that stays the same between parts; this covers every table the app reads and the two lists that come from database routines (reference choices, times used). The Google Sheet copy was not affected (it gets each tab as one answer). **Rule:** read lists only through `fetchRows` / `fetchRoutineRows` in `lib/data.js`, never with a bare select. The stand-in database of the screen checks now cuts at 1,000 like the real one. No database change |
 | 25 Dec 2026 | **Import: the count on the button no longer grows while importing.** During Nihal's upload of 1,222 rows the button read "Importing 938 of 2160": the total was worked out as rows done plus rows ready, and the ready count is only refreshed at the end, so the total grew by one with every row. Only the wording was wrong; each row was imported once. The total is now fixed when the import starts. This is the shared import box, so it covers every master's import too. Code: `savingTotal` in `components/ImportButton.jsx`. No database change |
 | 25 Dec 2026 | **Old designs import: a sample still running may have a designer who is not a current designer.** 109 of Nihal's running samples are by people who have left or are not designers. The name is now accepted as typed: a person already in the user master is used as is (active or not), and a new name is added as an inactive person with no sign-in, as for old designs. A designer name is still needed on these rows. Such a sample can be worked on by people with authority All or authority over department Sample, since its designer cannot sign in. Database: `import_old_sample()` changed in place (one check). Google Sheet copy: no change. Added by `supabase/migrations/20261225094729_import_running_sample_any_designer.sql`. Code: `pages/OldDesignImport.jsx` |
