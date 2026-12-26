@@ -3684,6 +3684,24 @@ td.material-actions .btn + .btn {
   margin-left: 0;
   vertical-align: middle;
 }
+/* Foot of the phone bar of a sample that waits on a Maybe: what was asked for. */
+.sp-banner--maybe {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 2px;
+  border-top: 1px solid var(--border);
+  border-bottom: 0;
+  background: #fdf1d3;
+  color: #7a5200;
+}
+.sp-banner--maybe .bar-label {
+  color: #7a5200;
+}
+.sp-maybe-text {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  text-align: left;
+}
 .sp-banner--status {
   justify-content: space-between;
   align-items: flex-start;

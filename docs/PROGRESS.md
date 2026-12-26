@@ -55,6 +55,7 @@ Next to discuss: the CAD stage (CAD drawing and its approval).
 
 | Date | What |
 |---|---|
+| 26 Dec 2026 | Maybe remark banner on the phone bar of a sample (5 new screen checks with stand-in data, 219 pass in all). Not seen on a real phone by Claude |
 | 26 Dec 2026 | Maybe tab on the Samples screen (10 new screen checks with stand-in data, 214 pass in all) |
 | 25 Dec 2026 | **Upload of the history done by Nihal: 1,222 rows in (989 old designs, 233 samples without a design number), 2,707 pictures, none refused.** Then fixed the 1,000-row cut on every list. Screen checks 204 of 204 with stand-in data cut at 1,000 like the real database; the fault was reproduced first (4 checks failed on the old build) |
 | 25 Dec 2026 | Import button: fixed the growing total (1 new screen check; old designs, masters import and Mumbai samples checks pass, 79 of 79) |
