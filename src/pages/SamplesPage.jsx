@@ -109,7 +109,7 @@ const DENIM_OPTIONS = [
 const DENIM_LABEL = { denim: 'Denim', non_denim: 'Non denim' }
 // The All samples tab shows each sample as a bar that opens. These details are
 // left off the bar to keep it short; the person can add them back with Columns.
-const BAR_HIDDEN = ['old', 'pre_approved', 'sl_no', 'creation_date', 'components', 'pcs_type', 'denim_type', 'changes_requested', 'reference', 'tags', 'fabrics', 'accessories', 'remarks', 'entered_by', 'timestamp']
+const BAR_HIDDEN = ['series', 'old', 'pre_approved', 'sl_no', 'creation_date', 'components', 'pcs_type', 'denim_type', 'changes_requested', 'reference', 'tags', 'fabrics', 'accessories', 'remarks', 'entered_by', 'timestamp']
 // PCS type is worked out from the number of components: 2 components = 2PCS.
 const pcsType = (componentIds) => (componentIds.length ? `${componentIds.length} PCS` : '')
 
@@ -272,10 +272,12 @@ export default function SamplesPage() {
       {
         key: 'sample_no',
         header: 'SAMPLE NO',
-        value: (row) => row.sample_no,
+        value: (row) => row.short_no,
+        // typing the full number (LB-2466) still finds it
+        searchValue: (row) => `${row.short_no} ${row.sample_no}`,
         render: (row) => (
           <span className="sample-no-cell">
-            <strong>{row.sample_no}</strong>
+            <strong title={row.sample_no}>{row.short_no}</strong>
             {row.is_old && (
               <span className="badge badge--old" title="An old design, brought in with its design number" data-old-mark>
                 Old
@@ -289,6 +291,7 @@ export default function SamplesPage() {
           </span>
         ),
       },
+      { key: 'series', header: 'SERIES', value: (row) => row.series_name, newlyHidden: true },
       { key: 'old', header: 'OLD DESIGN', value: (row) => (row.is_old ? 'Old design' : 'Made here') },
       { key: 'pre_approved', header: 'PRE-APPROVED', value: (row) => (row.is_pre_approved ? 'Pre-approved' : 'Usual steps') },
       {
@@ -472,8 +475,8 @@ export default function SamplesPage() {
     return (
       <div className="sample-phone" data-sample-phone={row.sample_no}>
         <div className="sp-banner sp-banner--main">
-          <strong className="sp-no" data-field="sample_no">
-            {row.sample_no}
+          <strong className="sp-no" data-field="sample_no" title={row.sample_no}>
+            {row.short_no}
           </strong>
           {row.design_no && (
             <span className="sp-design" data-field="design_no">

@@ -5,6 +5,8 @@ Newest first. A changed decision is not deleted: a new entry is added that repla
 
 | Date | Decision | Reason |
 |---|---|---|
+| 28 Dec 2026 | The Samples screen shows the sample number without its series prefix, and has a SERIES column hidden to start with | Nihal: "add a col for series which should be initially hidden, and show sample number as numbers" |
+| 28 Dec 2026 | Only the prefix of the sample's own series is taken off; SW-511 keeps its SW- | Claude's choice: taking every prefix off would show SW-511 and old sample 511 as the same number in the app, where people act on it. Only the Samples screen is changed; other screens keep the full number |
 | 26 Dec 2026 | The Maybe remark is shown at the foot of the phone bar of a sample, only while the sample waits on that Maybe | Nihal: "add a banner below in mobile view to show the maybe remarks". Showing only the latest Maybe, and saying so when no remark was written, are Claude's choices |
 | 26 Dec 2026 | The Maybe tab lists a sample only while its latest initial approval is Maybe and it has no final approval | Nihal: "make a view in the sample to view the maybe ones only". Reading "maybe ones" as the ones waiting on changes right now, not every sample that ever had a Maybe (that count is the CHANGES REQUESTED column) is Claude's choice |
 | 25 Dec 2026 | Long lists are read in full by the app, a part at a time, instead of raising the 1,000-row limit in the Supabase dashboard | The limit can be reset by anyone in the dashboard and the app would silently lose rows again; reading in parts works whatever the limit is |

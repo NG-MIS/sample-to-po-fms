@@ -32,10 +32,11 @@ function sampleColumns(lookups, onOpen, getSample) {
     {
       key: 'sample_no',
       header: 'SAMPLE NO',
-      value: (row) => getSample(row).sample_no,
+      value: (row) => getSample(row).short_no,
+      searchValue: (row) => `${getSample(row).short_no} ${getSample(row).sample_no}`,
       render: (row) => (
-        <button type="button" className="link link--strong" onClick={() => onOpen(getSample(row))}>
-          {getSample(row).sample_no}
+        <button type="button" className="link link--strong" title={getSample(row).sample_no} onClick={() => onOpen(getSample(row))}>
+          {getSample(row).short_no}
         </button>
       ),
     },
@@ -258,10 +259,11 @@ export function ImagesTab({ data, onChanged, rows, lookups, loading, onOpen, onS
       {
         key: 'sample_no',
         header: 'SAMPLE NO',
-        value: (row) => row.sample_no,
+        value: (row) => row.short_no,
+        searchValue: (row) => `${row.short_no} ${row.sample_no}`,
         render: (row) => (
-          <button type="button" className="link link--strong" onClick={() => onOpen(row)}>
-            {row.sample_no}
+          <button type="button" className="link link--strong" title={row.sample_no} onClick={() => onOpen(row)}>
+            {row.short_no}
           </button>
         ),
       },

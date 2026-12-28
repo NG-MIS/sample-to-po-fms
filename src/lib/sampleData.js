@@ -57,6 +57,15 @@ export const STAGES = [
   { key: 'photoshoot', label: 'Photoshoot' },
 ]
 
+// A sample number as shown in lists: "LB-2466" of series LB is 2466. The number itself is not
+// changed; a number that does not start with the prefix of its series (an imported "SW-511", or
+// a plain "1") is shown as it is, so two samples never look the same.
+export function shortSampleNo(sampleNo, prefix) {
+  const lead = prefix ? `${prefix}-`.toLowerCase() : null
+  const rest = lead && String(sampleNo).toLowerCase().startsWith(lead) ? String(sampleNo).slice(lead.length) : ''
+  return rest || sampleNo
+}
+
 export const DECISION_LABEL = { yes: 'Yes', no: 'No', maybe: 'Maybe' }
 // A given approval in words: "Yes", "No" or "Maybe".
 export const decisionLabel = (approval) => DECISION_LABEL[approval.decision]
@@ -235,6 +244,7 @@ export async function loadSampleData(profile) {
     fetchRoutineRows('mumbai_sample_use', 'reference_id'),
   ])
 
+  const seriesById = new Map(series.map((item) => [item.id, item]))
   const remarksBySample = groupBy(remarks, 'sample_id')
   const componentsBySample = groupBy(sampleComponents, 'sample_id')
   const referencesBySample = groupBy(sampleReferences, 'sample_id')
@@ -327,6 +337,9 @@ export async function loadSampleData(profile) {
   return {
     samples: samples.map((sample) => ({
       ...sample,
+      // its series by name, and its number as shown in lists: without the prefix of its series
+      series_name: seriesById.get(sample.series_id)?.name ?? '',
+      short_no: shortSampleNo(sample.sample_no, seriesById.get(sample.series_id)?.prefix),
       remarks: remarksBySample.get(sample.id) ?? [],
       component_ids: (componentsBySample.get(sample.id) ?? []).map((link) => link.component_id),
       reference_ids: (referencesBySample.get(sample.id) ?? []).map((link) => link.reference_id),

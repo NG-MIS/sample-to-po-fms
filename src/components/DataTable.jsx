@@ -33,6 +33,9 @@ import { useIsPhone } from '../lib/screen.js'
 //                     Leave it out for columns such as pictures and buttons.
 //   render(row)     - optional, what to draw in the cell (defaults to the value)
 //   sortValue(row)  - optional, what to sort by when it differs from the value (e.g. a date)
+//   searchValue(row) - optional, extra text the search box should also find the row by
+//   newlyHidden     - optional, a column added later that starts hidden also for people whose
+//                     saved choice of columns is older than the column
 //   width           - optional (every cell is centred and wraps its text)
 // }]
 // A column with no header (such as the row buttons) is always shown.
@@ -456,7 +459,16 @@ export default function DataTable({
   const [search, setSearch] = useState('')
   const [sort, setSort] = useState(null)
   const [filters, setFilters] = useState({})
-  const [hidden, setHidden] = useState(() => new Set(memoryKey ? recall(memoryKey, defaultHidden) : defaultHidden))
+  // The saved choice of columns is the hidden ones plus every column there was when it was saved,
+  // so a column added later that starts hidden stays hidden until the person shows it.
+  const [hidden, setHidden] = useState(() => {
+    if (!memoryKey) return new Set(defaultHidden)
+    const saved = recall(memoryKey, null)
+    if (!saved) return new Set(defaultHidden)
+    const known = recall(`${memoryKey}:known`, null)
+    const added = columns.filter((column) => (known ? defaultHidden.includes(column.key) && !known.includes(column.key) : column.newlyHidden)).map((column) => column.key)
+    return new Set([...saved, ...added])
+  })
   const [group, setGroup] = useState(() => (memoryKey ? recall(`${memoryKey}:group`, []) : []))
   const [foldedGroups, setFoldedGroups] = useState(() => new Set())
   const [openRows, setOpenRows] = useState(() => new Set()) // the bars that are open
@@ -485,7 +497,10 @@ export default function DataTable({
 
   const changeHidden = (next) => {
     setHidden(next)
-    if (memoryKey) remember(memoryKey, [...next])
+    if (memoryKey) {
+      remember(memoryKey, [...next])
+      remember(`${memoryKey}:known`, columns.map((column) => column.key))
+    }
     if (bars) return
     // A hidden column must not keep filtering or sorting rows out of sight.
     setFilters((previous) => Object.fromEntries(Object.entries(previous).filter(([key]) => !next.has(key))))
@@ -503,7 +518,7 @@ export default function DataTable({
     const q = search.trim().toLowerCase()
     if (q) {
       const searchable = workColumns.filter((column) => column.value)
-      out = out.filter((row) => searchable.some((column) => asText(column.value(row)).toLowerCase().includes(q)))
+      out = out.filter((row) => searchable.some((column) => asText((column.searchValue ?? column.value)(row)).toLowerCase().includes(q)))
     }
 
     const sortColumn = sort && workColumns.find((column) => column.key === sort.key)
