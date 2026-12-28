@@ -2,7 +2,7 @@
 
 What is done, what is being worked on, and what comes next. Updated with every change.
 
-Last updated: 26 Dec 2026
+Last updated: 28 Dec 2026
 
 ## Now
 
@@ -55,6 +55,7 @@ Next to discuss: the CAD stage (CAD drawing and its approval).
 
 | Date | What |
 |---|---|
+| 28 Dec 2026 | Demo entries of 26 Dec removed from the live database at Nihal's request: on old design 2903 (sample 1) the 2 wishlist items (1-NEW, 1-REPEAT-1), CAD drawing 1-CAD-1, its primary accessory line, 3 material lists with 4 items and PO-501; PO numbering set back so the first real PO is PO-501. The old design itself and the masters added that day were kept. No code or structure change |
 | 26 Dec 2026 | Maybe remark banner on the phone bar of a sample (5 new screen checks with stand-in data, 219 pass in all). Not seen on a real phone by Claude |
 | 26 Dec 2026 | Maybe tab on the Samples screen (10 new screen checks with stand-in data, 214 pass in all) |
 | 25 Dec 2026 | **Upload of the history done by Nihal: 1,222 rows in (989 old designs, 233 samples without a design number), 2,707 pictures, none refused.** Then fixed the 1,000-row cut on every list. Screen checks 204 of 204 with stand-in data cut at 1,000 like the real database; the fault was reproduced first (4 checks failed on the old build) |
