@@ -6,6 +6,7 @@ import Modal from '../components/Modal.jsx'
 import PickList from '../components/PickList.jsx'
 import { friendlyError } from '../lib/format.js'
 import { callSampleAction } from '../lib/sampleData.js'
+import { LEVELS } from '../lib/sampleFabrics.js'
 import {
   checkFabricLines,
   cleanFabricName,
@@ -96,6 +97,12 @@ export function FabricLinesEditor({ lines, onChange, lists, componentOptions, sa
               disabled={componentOptions.length === 0}
               placeholder={componentOptions.length ? 'Select…' : 'Pick the sample’s components first'}
             />
+          </div>
+          <div className="fabric-cell" data-line-level>
+            <label className="field-label" htmlFor={`${idPrefix}-${line.key}-level`}>
+              Primary or secondary
+            </label>
+            <PickList id={`${idPrefix}-${line.key}-level`} options={LEVELS} value={line.level} onChange={(value) => setLine(line.key, { level: value })} placeholder="Not said" />
           </div>
           <div className="fabric-cell">
             <label className="field-label" htmlFor={`${idPrefix}-${line.key}-vendor`}>

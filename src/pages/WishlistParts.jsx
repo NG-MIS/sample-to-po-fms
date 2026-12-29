@@ -5,6 +5,7 @@ import PickList from '../components/PickList.jsx'
 import { friendlyError } from '../lib/format.js'
 import { callSampleAction } from '../lib/sampleData.js'
 import {
+  cadMasterOptions,
   checkWishlistLines,
   defaultCombination,
   fullSetsNote,
@@ -32,7 +33,8 @@ function inFullSets(typed, combination) {
 //   sizeRatios - the Sizes and ratios master
 //   sample     - the sample, to show the wishlist number each line will get
 //   minLines   - lines that cannot be removed (1 when at least one is needed)
-export function WishlistLinesEditor({ lines, onChange, sizeRatios, sample, minLines = 0, idPrefix = 'wish' }) {
+//   cadMasters - the choices of the CAD master box (cadMasterOptions); the box is left out when there are none
+export function WishlistLinesEditor({ lines, onChange, sizeRatios, sample, minLines = 0, idPrefix = 'wish', cadMasters = [] }) {
   const setLine = (key, changes) => onChange(lines.map((line) => (line.key === key ? { ...line, ...changes } : line)))
   // The lines as they are now, for a change made a moment after the box is left.
   const latest = useRef({ lines, onChange })
@@ -104,6 +106,20 @@ export function WishlistLinesEditor({ lines, onChange, sizeRatios, sample, minLi
                 }}
               />
             </div>
+            {cadMasters.length > 0 && (
+              <div className="fabric-cell" data-cad-master>
+                <label className="field-label" htmlFor={id('cad-master')}>
+                  CAD master<span className="field-required"> *</span>
+                </label>
+                <PickList
+                  id={id('cad-master')}
+                  options={cadMasters}
+                  value={line.cad_master_id}
+                  clearable={false}
+                  onChange={(value) => setLine(line.key, { cad_master_id: value })}
+                />
+              </div>
+            )}
             {lines.length > minLines && (
               <button
                 type="button"
@@ -137,11 +153,12 @@ export function WishlistDialog({ sample, data, onClose, onSaved }) {
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   const isRepeat = sample.wishlist.length > 0
+  const cadMasters = cadMasterOptions(data)
   const dirty = wishlistPayload(lines).length > 0 || lines.some((line) => line.size)
 
   const save = async (event) => {
     event.preventDefault()
-    const problem = checkWishlistLines(lines)
+    const problem = checkWishlistLines(lines, cadMasters.length > 0)
     if (problem) return setError(problem)
     const entries = wishlistPayload(lines)
     if (entries.length === 0) return setError('Add at least one wishlist entry.')
@@ -187,6 +204,7 @@ export function WishlistDialog({ sample, data, onClose, onSaved }) {
           sample={sample}
           minLines={1}
           idPrefix="wishlist-dialog"
+          cadMasters={cadMasters}
         />
         {error && (
           <p className="alert alert--error" role="alert">
@@ -204,6 +222,8 @@ export function WishlistCorrectDialog({ entry, data, onClose, onSaved }) {
   const [size, setSize] = useState(saved?.size ?? null)
   const [combinationId, setCombinationId] = useState(entry.size_ratio_id)
   const [qty, setQty] = useState(String(entry.qty))
+  const [cadMaster, setCadMaster] = useState(entry.cad_master_id ?? null)
+  const cadMasters = cadMasterOptions(data, entry.cad_master_id)
   const [raisedFrom, setRaisedFrom] = useState(null)
   const applyFullSets = (typed, forCombination) => {
     const change = inFullSets(typed, forCombination)
@@ -213,7 +233,7 @@ export function WishlistCorrectDialog({ entry, data, onClose, onSaved }) {
   }
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
-  const dirty = combinationId !== entry.size_ratio_id || qty !== String(entry.qty)
+  const dirty = combinationId !== entry.size_ratio_id || qty !== String(entry.qty) || cadMaster !== (entry.cad_master_id ?? null)
   const ratios = size ? ratioOptions(data.sizeRatios, size, entry.size_ratio_id) : []
   const combination = data.sizeRatios.find((row) => row.id === combinationId)
 
@@ -228,6 +248,7 @@ export function WishlistCorrectDialog({ entry, data, onClose, onSaved }) {
         p_id: entry.id,
         p_size_ratio_id: combinationId,
         p_qty: Number(qty),
+        p_cad_master_id: cadMaster,
       })
       await onSaved()
     } catch (failure) {
@@ -288,6 +309,14 @@ export function WishlistCorrectDialog({ entry, data, onClose, onSaved }) {
             placeholder="Not applicable"
           />
         </div>
+        {cadMasters.length > 0 && (
+          <div className="field form-wide" data-cad-master>
+            <label className="field-label" htmlFor="wishlist-correct-cad-master">
+              CAD master
+            </label>
+            <PickList id="wishlist-correct-cad-master" options={cadMasters} value={cadMaster} clearable={false} onChange={setCadMaster} />
+          </div>
+        )}
         <div className="field form-wide">
           <label className="field-label" htmlFor="wishlist-correct-qty">
             Quantity (pcs)<span className="field-required"> *</span>

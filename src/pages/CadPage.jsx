@@ -190,6 +190,7 @@ export default function CadPage() {
       { key: 'size', header: 'SIZE', value: (row) => lookups.combination.get(row.size_ratio_id)?.size ?? '' },
       { key: 'ratio', header: 'RATIO', value: (row) => lookups.combination.get(row.size_ratio_id)?.ratio ?? '' },
       { key: 'qty', header: 'QTY (PCS)', align: 'right', value: (row) => row.qty },
+      { key: 'cad_master', header: 'CAD MASTER', value: (row) => lookups.person.get(row.cad_master_id) ?? '' },
       ...(canCad
         ? [
             {

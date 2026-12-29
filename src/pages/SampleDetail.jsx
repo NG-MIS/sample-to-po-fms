@@ -11,7 +11,7 @@ import ImageUpload from '../components/ImageUpload.jsx'
 import Modal, { ConfirmDialog } from '../components/Modal.jsx'
 import PickList from '../components/PickList.jsx'
 import { RemarksView } from '../components/Remarks.jsx'
-import { checkWishlistLines, wishlistPayload } from '../lib/wishlist.js'
+import { cadMasterOptions, checkWishlistLines, wishlistPayload } from '../lib/wishlist.js'
 import { AccessoryDialog, AccessoryTable } from './SampleAccessories.jsx'
 import { WishlistLinesEditor } from './WishlistParts.jsx'
 import { FabricDialog, FabricTable } from './SampleFabrics.jsx'
@@ -618,7 +618,7 @@ export function SampleBody({ sample, data, onChanged }) {
         <FabricDialog sample={sample} data={data} onClose={() => setDialog(null)} onSaved={saved} />
       )}
       {dialog?.type === 'approval' && (
-        <ApprovalDialog sample={sample} stage={dialog.stage} correct={Boolean(dialog.correct)} sizeRatios={data.sizeRatios} onClose={() => setDialog(null)} onSaved={saved} />
+        <ApprovalDialog sample={sample} stage={dialog.stage} correct={Boolean(dialog.correct)} sizeRatios={data.sizeRatios} cadMasters={cadMasterOptions(data)} onClose={() => setDialog(null)} onSaved={saved} />
       )}
       {dialog?.type === 'take-back' && <TakeBackDialog sample={sample} onClose={() => setDialog(null)} onSaved={saved} />}
       {dialog?.type === 'complete' && <CompletePieceDialog sample={sample} piece={dialog.piece} onClose={() => setDialog(null)} onSaved={saved} />}
@@ -1107,7 +1107,8 @@ export function TakeBackDialog({ sample, onClose, onSaved }) {
 // Give an approval, or (correct = true, authority All) change the latest one.
 // sizeRatios: the Sizes and ratios master. When given, a final approval of Yes
 // can add the sample to the wishlist in the same step.
-export function ApprovalDialog({ sample, stage, correct = false, sizeRatios, onClose, onSaved }) {
+//   cadMasters - the choices of the CAD master box of a wishlist entry (cadMasterOptions)
+export function ApprovalDialog({ sample, stage, correct = false, sizeRatios, cadMasters = [], onClose, onSaved }) {
   const info = APPROVAL_STAGES[stage]
   const latest = sample.approvals[stage]
   const current = correct ? latest : null
@@ -1123,7 +1124,7 @@ export function ApprovalDialog({ sample, stage, correct = false, sizeRatios, onC
   const save = async (event) => {
     event.preventDefault()
     if (!decision) return setError(`Choose ${info.decisions.map((key) => DECISION_LABEL[key]).join(', ').replace(/, ([^,]*)$/, ' or $1')}.`)
-    const wishProblem = offersWishlist ? checkWishlistLines(wishLines) : ''
+    const wishProblem = offersWishlist ? checkWishlistLines(wishLines, cadMasters.length > 0) : ''
     if (wishProblem) return setError(wishProblem)
     const wishEntries = offersWishlist ? wishlistPayload(wishLines) : []
     setBusy(true)
@@ -1214,6 +1215,7 @@ export function ApprovalDialog({ sample, stage, correct = false, sizeRatios, onC
               sizeRatios={sizeRatios}
               sample={sample}
               idPrefix="approval-wish"
+              cadMasters={cadMasters}
             />
           </div>
         )}

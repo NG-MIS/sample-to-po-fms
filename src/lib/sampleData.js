@@ -184,6 +184,7 @@ export async function loadSampleData(profile) {
     sampleSampleReferences,
     referenceSamples,
     mumbaiUse,
+    designations,
   ] = await Promise.all([
     fetchRows('samples'),
     fetchRows('sample_remarks', 'created_at'),
@@ -242,6 +243,7 @@ export async function loadSampleData(profile) {
     fetchRoutineRows('sample_reference_choices', 'id'),
     // how many samples use each Mumbai sample, counted over every sample
     fetchRoutineRows('mumbai_sample_use', 'reference_id'),
+    fetchRows('designations'),
   ])
 
   const seriesById = new Map(series.map((item) => [item.id, item]))
@@ -411,6 +413,25 @@ export async function loadSampleData(profile) {
     vendors,
     people,
     designerIds,
+    // The CAD masters a wishlist entry can be given to: active people of department CAD with
+    // the designation "CAD master". pending = the wishlist items given to the person that still
+    // have no drawing of their size and ratio.
+    cadMasters: people
+      .filter(
+        (person) =>
+          person.is_active &&
+          Boolean(cadDepartment) &&
+          person.department_id === cadDepartment &&
+          designations.some((designation) => designation.id === person.designation_id && sameName(designation.name, 'cad master')),
+      )
+      .map((person) => ({
+        id: person.id,
+        name: person.name,
+        pending: wishlistEntries.filter(
+          (entry) => entry.cad_master_id === person.id && !cads.some((cad) => cad.sample_id === entry.sample_id && cad.size_ratio_id === entry.size_ratio_id),
+        ).length,
+      }))
+      .sort((a, b) => a.name.localeCompare(b.name)),
     designers: people.filter(
       (person) => person.is_active && person.department_id === sampleDepartment && designerIds.has(person.id),
     ),

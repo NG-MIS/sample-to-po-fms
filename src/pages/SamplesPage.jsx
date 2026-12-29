@@ -21,6 +21,7 @@ import { nameMap, useLoad } from '../lib/data.js'
 import { cleanTagName, formatDate, formatDateTime, friendlyError, todayLocal } from '../lib/format.js'
 import { copyStoredImage, uploadFile } from '../lib/images.js'
 import { nextSampleNo } from '../lib/numbering.js'
+import { cadMasterOptions } from '../lib/wishlist.js'
 import { remarksSummary } from '../lib/remarks.js'
 import {
   BUCKET,
@@ -678,6 +679,7 @@ export default function SamplesPage() {
           sample={work.sample}
           stage={work.stage}
           sizeRatios={data.sizeRatios}
+          cadMasters={cadMasterOptions(data)}
           onClose={() => setWork(null)}
           onSaved={workSaved}
         />

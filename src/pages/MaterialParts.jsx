@@ -442,6 +442,27 @@ export function MaterialListDialog({ entry, sample, kind, data, canEdit, isAdmin
     setError('')
   }
 
+  // What the designer marked Primary (or Secondary) on the sample's own fabric or accessory
+  // list is offered here as chips, like the chips of the CAD accessory list: a click adds it
+  // as a new line with the designer's vendor and rate, to change before saving; a second
+  // click takes that unsaved line off again.
+  const itemIdOf = (line) => (fabric ? line.fabric_id : line.accessory_id)
+  const suggested = (fabric ? (sample.fabrics ?? []) : (sample.accessories ?? []))
+    .filter((line) => line.level === levelOf(kind) && itemIdOf(line))
+    .filter((line, index, all) => all.findIndex((other) => itemIdOf(other) === itemIdOf(line)) === index)
+  const numberText = (value) => (value === null || value === undefined || value === '' ? '' : String(Number(value)))
+  const suggestionOn = (line) => lines.some((other) => itemIdOf(other) === itemIdOf(line))
+  const toggleSuggestion = (line) => {
+    if (suggestionOn(line)) return setLines((previous) => previous.filter((other) => !(other.suggestedFrom === line.id && !other.id)))
+    const shared = { vendor_id: line.vendor_id ?? null, rate: numberText(line.rate), suggestedFrom: line.id, startOpen: true }
+    if (fabric) return setLines((previous) => [...previous, newFabricItem({ ...shared, fabric_id: line.fabric_id })])
+    const group = { ...newAccessoryItem(sizes).groups[0] }
+    if (line.qty_type === 'quantity') group.pcs = numberText(line.qty)
+    else group.qty = numberText(line.qty)
+    if (line.qty_type === 'dimension') group.breadth = numberText(line.breadth)
+    return setLines((previous) => [...previous, newAccessoryItem(sizes, { ...shared, accessory_id: line.accessory_id, qty_type: line.qty_type ?? null, groups: [group], ticked: true })])
+  }
+
   // A list the item does not need shows "Not required". Only the secondary accessory
   // list is marked here by hand; the other two follow the drawing and the CAD team.
   const skipped = Boolean(entry.notRequired?.[kind]) && lines.length === 0
@@ -753,6 +774,34 @@ export function MaterialListDialog({ entry, sample, kind, data, canEdit, isAdmin
           </div>
         )}
 
+        {canEdit && suggested.length > 0 && (
+          <div className="primary-chips" data-suggested-chips>
+            <span className="field-label">
+              Suggested by the designer{' '}
+              <InfoTip>
+                What the designer marked {levelOf(kind) === 'primary' ? 'Primary' : 'Secondary'} on the sample, with the vendor code. Click one to add it to this list with the
+                designer's vendor and rate; change what you need before saving. Click it again to take it off, while it is not saved.
+              </InfoTip>
+            </span>
+            <div className="primary-chip-list">
+              {suggested.map((line, at) => {
+                const on = suggestionOn(line)
+                const code = vendorCode(line.vendor_id)
+                return (
+                  <button
+                    key={line.id}
+                    type="button"
+                    className={`chip-button chip-button--${at % 2 ? 'pista' : 'amber'} ${on ? 'chip-button--on' : ''}`}
+                    aria-pressed={on}
+                    onClick={() => toggleSuggestion(line)}
+                  >
+                    {(fabric ? fabricName(line.fabric_id) : accessoryName(line.accessory_id)) + (code ? ` (${code})` : '')}
+                  </button>
+                )
+              })}
+            </div>
+          </div>
+        )}
         {lines.length === 0 && <p className="hint">Nothing is on this list yet.</p>}
         {earlier && lines.length === 0 && !skipped && (
           <div className="material-bring" data-copy-earlier>

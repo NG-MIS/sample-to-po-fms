@@ -35,11 +35,23 @@ export function defaultCombination(sizeRatios, size) {
   return (withRatio.find((row) => row.ratio === '1:1') ?? withRatio[0] ?? rows[0])?.id ?? null
 }
 
-export const newWishlistLine = () => ({ key: `wish-${++counter}`, size: null, size_ratio_id: null, qty: '' })
+export const newWishlistLine = () => ({ key: `wish-${++counter}`, size: null, size_ratio_id: null, qty: '', cad_master_id: null })
+
+// The CAD masters as choices of a pick-list, each with its pending tasks: "Asha (3 pending)".
+// keep - a person to offer although no longer a CAD master (the one an entry already has)
+export function cadMasterOptions(data, keep = null) {
+  const options = (data?.cadMasters ?? []).map((person) => ({ value: person.id, label: `${person.name} (${person.pending} pending)` }))
+  if (keep && !options.some((option) => option.value === keep)) {
+    const person = (data?.people ?? []).find((row) => row.id === keep)
+    if (person) options.push({ value: person.id, label: `${person.name} (no longer a CAD master)` })
+  }
+  return options
+}
 export const isBlankWishlistLine = (line) => !line.size && line.qty.trim() === ''
 
 // Says what is wrong with the lines, or '' when they can be saved.
-export function checkWishlistLines(lines) {
+// needsCadMaster - true when there is at least one CAD master to choose: every entry then needs one.
+export function checkWishlistLines(lines, needsCadMaster = false) {
   for (const line of lines) {
     if (isBlankWishlistLine(line)) continue
     if (!line.size) return 'Choose the size of every wishlist entry.'
@@ -47,6 +59,7 @@ export function checkWishlistLines(lines) {
     if (!/^\d{1,9}$/.test(line.qty.trim()) || Number(line.qty) < 1) {
       return 'Quantity must be a whole number of pieces, 1 or more.'
     }
+    if (needsCadMaster && !line.cad_master_id) return 'Choose the CAD master of every wishlist entry.'
   }
   return ''
 }
@@ -55,7 +68,7 @@ export function checkWishlistLines(lines) {
 export const wishlistPayload = (lines) =>
   lines
     .filter((line) => !isBlankWishlistLine(line))
-    .map((line) => ({ size_ratio_id: line.size_ratio_id, qty: Number(line.qty) }))
+    .map((line) => ({ size_ratio_id: line.size_ratio_id, qty: Number(line.qty), cad_master_id: line.cad_master_id ?? null }))
 
 // A wishlist quantity is always full sets: one that is not goes up to the next full set.
 // 1000 with 9 pcs in a set is 1008. Anything that is not a quantity is left as it is.

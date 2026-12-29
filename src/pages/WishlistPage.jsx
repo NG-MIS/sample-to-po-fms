@@ -20,7 +20,7 @@ import { WishlistCorrectDialog, WishlistDialog } from './WishlistParts.jsx'
 import TabNote from '../components/TabNote.jsx'
 
 // What an opened bar of the wishlist shows; the bar itself shows the rest.
-const ENTRY_INSIDE = ['wishlist_no', 'sample_no', 'design_no', 'sets', 'cad', ...KINDS.map((kind) => `list_${kind.key}`), 'designer', 'product_type', 'collection', 'added_by', 'added_on']
+const ENTRY_INSIDE = ['wishlist_no', 'sample_no', 'design_no', 'sets', 'cad', 'cad_master', ...KINDS.map((kind) => `list_${kind.key}`), 'designer', 'product_type', 'collection', 'added_by', 'added_on']
 
 // Short headings for the sign columns, so fifteen fields fit on one bar.
 const SIGN_HEAD = { primary_fabric: 'PRI. FABRIC', primary_accessory: 'PRI. ACC.', secondary_fabric: 'SEC. FABRIC', secondary_accessory: 'SEC. ACC.' }
@@ -243,6 +243,7 @@ export default function WishlistPage() {
         render: (row) => <ListStatusTip entry={row} kind={kind.key} data={data} />,
       })),
       ...contextColumns(lookups, (row) => row.sample),
+      { key: 'cad_master', header: 'CAD MASTER', value: (row) => lookups.person.get(row.cad_master_id) ?? '' },
       { key: 'added_by', header: 'ADDED BY', value: (row) => lookups.person.get(row.created_by) ?? '' },
       { key: 'added_on', header: 'ADDED ON', value: (row) => formatDateTime(row.created_at), sortValue: (row) => row.created_at },
       ...(isAdmin

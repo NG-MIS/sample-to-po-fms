@@ -19,6 +19,7 @@ import {
   toAccessoryLines,
 } from '../lib/sampleAccessories.js'
 import { callSampleAction } from '../lib/sampleData.js'
+import { LEVELS } from '../lib/sampleFabrics.js'
 
 const sameText = (a, b) => a.toLowerCase() === b.toLowerCase()
 const numberOnly = numberTyped
@@ -151,6 +152,12 @@ export function AccessoryLinesEditor({ lines, onChange, lists, saved = [], idPre
                 onChange={(value) => setLine(line.key, { vendor_id: value })}
                 placeholder={vendorOptions.length ? 'Select…' : 'No accessory vendor in Masters'}
               />
+            </div>
+            <div className="fabric-cell" data-line-level>
+              <label className="field-label" htmlFor={id('level')}>
+                Primary or secondary
+              </label>
+              <PickList id={id('level')} options={LEVELS} value={line.level} onChange={(value) => setLine(line.key, { level: value })} placeholder="Not said" />
             </div>
             <div className="fabric-cell">
               <label className="field-label" htmlFor={id('rate')}>

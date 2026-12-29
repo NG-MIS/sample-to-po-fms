@@ -4,6 +4,14 @@
 let counter = 0
 const NEW = 'new:'
 
+// Whether the designer sees a fabric or an accessory of the sample as primary or secondary.
+// Optional; the lines marked are offered as suggestions on the material lists of that kind.
+export const LEVELS = [
+  { value: 'primary', label: 'Primary' },
+  { value: 'secondary', label: 'Secondary' },
+]
+export const LEVEL_LABEL = { primary: 'Primary', secondary: 'Secondary' }
+
 export const cleanFabricName = (text) => (text || '').trim().replace(/\s+/g, ' ')
 
 // An empty line for the editor.
@@ -15,6 +23,7 @@ export const newFabricLine = () => ({
   component_ids: [],
   vendor_id: null,
   rate: '',
+  level: null,
 })
 
 // The saved fabric lines of a sample, ready for the editor.
@@ -27,6 +36,7 @@ export const toFabricLines = (sample) =>
     component_ids: line.component_ids,
     vendor_id: line.vendor_id,
     rate: line.rate === null || line.rate === undefined ? '' : String(line.rate),
+    level: line.level ?? null,
   }))
 
 export const isBlankLine = (line) =>
@@ -55,6 +65,7 @@ export const fabricPayload = (lines) =>
       component_ids: line.component_ids,
       vendor_id: line.vendor_id,
       rate: line.rate.trim() === '' ? null : line.rate.trim(),
+      level: line.level ?? null,
     }))
 
 // The value the fabric pick-list holds for a line: a fabric from the list,
@@ -75,6 +86,7 @@ export function fabricLineColumns(lookups) {
       header: 'FOR COMPONENTS',
       value: (line) => line.component_ids.map((id) => lookups.component.get(id)).filter(Boolean).sort(),
     },
+    { key: 'level', header: 'TYPE', value: (line) => LEVEL_LABEL[line.level] ?? '' },
     { key: 'vendor_code', header: 'VENDOR CODE', value: (line) => lookups.fabricVendor.get(line.vendor_id) ?? '' },
     {
       key: 'rate',

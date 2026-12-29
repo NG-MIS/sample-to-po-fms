@@ -28,6 +28,7 @@ export const newAccessoryLine = () => ({
   vendor_id: null,
   rate: '',
   remarks: '',
+  level: null,
 })
 
 // The saved accessory lines of a sample, ready for the editor.
@@ -41,6 +42,7 @@ export const toAccessoryLines = (sample) =>
     qty: text(line.qty),
     breadth: text(line.breadth),
     vendor_id: line.vendor_id,
+    level: line.level ?? null,
     rate: text(line.rate),
     remarks: line.remarks ?? '',
   }))
@@ -98,6 +100,7 @@ export const accessoryPayload = (lines) =>
       vendor_id: line.vendor_id,
       rate: orNull(line.rate),
       remarks: orNull(line.remarks),
+      level: line.level ?? null,
     }))
 
 // The value the accessory pick-list holds for a line: one from the list, or
@@ -125,6 +128,7 @@ export function accessoryLineColumns(lookups) {
     { key: 'accessory', header: 'ACCESSORY', value: (line) => lookups.accessory.get(line.accessory_id) ?? '' },
     { key: 'qty_type', header: 'QTY TYPE', value: (line) => QTY_TYPE_LABEL[line.qty_type] ?? '' },
     { key: 'qty', header: 'QTY', value: (line) => formatAccessoryQty(line) },
+    { key: 'level', header: 'TYPE', value: (line) => ({ primary: 'Primary', secondary: 'Secondary' })[line.level] ?? '' },
     { key: 'vendor_code', header: 'VENDOR CODE', value: (line) => lookups.accessoryVendor.get(line.vendor_id) ?? '' },
     {
       key: 'rate',
