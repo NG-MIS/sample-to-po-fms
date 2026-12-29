@@ -3,7 +3,7 @@
 The single source of truth for this project. If this file and anything else disagree,
 this file is fixed first. It is updated with every change, in the same save as the change.
 
-Last updated: 28 Dec 2026
+Last updated: 29 Dec 2026
 
 ---
 
@@ -21,9 +21,9 @@ It is a fresh build, not the next version of the earlier sample system.
 |---|---|---|
 | 0. Masters and sign-in | People, departments, designations and roles are kept; people sign in | Built (step 1) |
 | 1. Sample | A sample is created and moves through its steps, each step tracked | Sample creation built (step 2, see 2.1). Process log, completion, stage images and approval built (step 3, see 2.2) |
-| 2. CAD | The CAD drawing is made for the sample and sent for approval | Not yet defined |
-| 3. Purchase order | Once approved, a purchase order is raised for the materials | Not yet defined |
-| 4. Receiving | Materials arrive against the purchase order, fully or in parts | Not yet defined |
+| 2. Wishlist and CAD | An approved sample goes to the wishlist and gets its design number; the CAD drawings and the primary accessory list are made | Built (see 2.1c, 2.3, 2.4, 2.5) |
+| 3. Material lists and purchase orders | The four lists of every wishlist item are filled and confirmed, and POs are raised from them | Built (see 2.6, 2.6a, 2.7) |
+| 4. Receiving | Materials arrive against the purchase order, fully or in parts | Built (see 2.8) |
 
 Each stage is filled in here as it is discussed and agreed, one step at a time.
 
@@ -221,6 +221,7 @@ exists. Uploading a stage image again replaces the earlier one.
 - **The final approval can be given directly** without an initial approval, at any time before
   the sample is closed. After a final approval, no initial approval can be added.
 - Every approval given or changed is kept in a history.
+- **A final approval can be changed back to initial (from 29 Dec 2026).** "Change to initial" beside the final approval, for the people who approve (department Management, authority All), at any time: also after the sample has a design number, wishlist items, CADs, material lists or POs. The final approval (Yes or No) is taken off; the sample shows as initial approval Yes with the final approval still to give, and is back on the Approval tab. A sample that was final approved directly gets its initial approval Yes in the name of the person changing it back. **Everything the sample has stays and work carries on:** it stays with the CAD team (it is marked sent to CAD when it has a design number, a wishlist item or a CAD), its lists and POs go on, and a sample already in the wishlist can still get repeats; a first wishlist entry and a new design number wait for the final approval again. An optional remark is kept with it in the history (action "taken back"). Not offered on an old design or a pre-approved sample.
 
 **A closed sample.** A sample is closed when its latest initial approval is No. Then
 everything stops: no further approval, nothing more can be sent to a process, no piece can be
@@ -245,6 +246,7 @@ person with authority All changing that No.
 | Mark a piece completed | Department(s) authority that includes Sample, and only when the piece is not At vendor |
 | Give initial or final approval | Anyone in department Management |
 | Change an approval, correct a process entry, reopen a completed piece | Authority All only |
+| Change a final approval back to initial | Anyone in department Management, and authority All |
 | See every sample | Authority All, and everyone in department Management |
 
 "Department(s) authority that includes Sample" means authority Department(s) with Sample among
@@ -430,10 +432,38 @@ Every wishlist item has four lists of what must be bought for it. Screen: Materi
 Ordered when every material on it has a PO or is marked Not required. A list with nothing on
 it can be confirmed (nothing to order), and then counts as Ordered.
 
-**Order of work.** Primary fabric first. Once it is Ordered, the item appears on the other
-three pending tabs: primary accessory, secondary fabric, secondary accessory. (The secondary
-accessory pending screen is to be changed later.) The tab "All wishlist items" shows all
-four statuses; a status opens its list.
+**Order of work (changed 29 Dec 2026).** Every list can be filled and confirmed at any time, so the
+four pending tabs each list an item until that list is dealt with (ordered, received or not
+required). Only the PO waits: a PO of the other three lists can be raised once at least one primary
+fabric of the item is ordered (kept by the screens). The tab "All wishlist items" shows all four
+statuses.
+
+### 2.6a The Material lists screen is bars (from 29 Dec 2026)
+
+Every wishlist item is a bar: image, design number (the sample number until there is one), type, size,
+ratio, qty, number of drawings and one sign for each of the four lists. Clicking a sign still opens
+that one list in a box, as before. Opening the bar shows, all closed at first (on a pending tab the
+list of that tab starts open):
+
+- **Fabric, from the drawings:** one fold per CAD of the item's sample, size and ratio. The drawing
+  the fabric lists were made from is marked "In use for this item" and holds the **primary and the
+  secondary fabric list**, to fill, change, save and confirm right there (add and remove rows, vendor,
+  rate, Not required, raise POs). A list that was never saved starts as a draft of the rows of the
+  drawing; nothing is saved until Save draft or Confirm list. Another drawing shows its table and
+  "Use this drawing instead", until a row of the drawing in use is ordered or marked not required.
+  With no drawing yet, or only rows added by hand, the two fabric lists show as folds of their own.
+- **Accessories, one list each:** the primary and the secondary accessory list, the same way.
+- **Copy from earlier:** an empty list offers "Copy from <wishlist id>": the same list of the latest
+  earlier item of the design (one of the same size and ratio first; for another size the size groups
+  are fitted). It comes in as a draft and can be changed before it is saved.
+- **CAD accessory list from here:** on the primary accessory list the CAD team has "Set up the CAD
+  accessory list" (or "Change"), which opens the list of 2.5 without going to the CAD screen.
+- **Not required stays visible:** a material marked not required stays on its list in its place,
+  greyed out and struck through, with its reason; it cannot be changed (authority All can undo it).
+  It is kept in view for the day stock is added, to pick from. Stock itself is not built.
+
+Code: `pages/MaterialPanel.jsx` draws the inside of a bar; the list itself is the same component in
+a box or inline (`MaterialListDialog` with `inline`), so there is one list editor, not two.
 
 **Changing a list.** A material can be changed or removed, also after the list is confirmed,
 until it is on a raised PO or marked Not required. From then on it is locked.
@@ -487,6 +517,23 @@ The photo of the cloth is left out for now, to be added later.
 **Open order.** A free PO for anything: any vendor, any fabric or accessory (typed new if
 needed), remarks, and an optional link to a wishlist item or a sample. Raised by the people
 who look after samples, or the designer of any sample.
+
+**Raise all POs (from 29 Dec 2026).** When what is left to order on one list is with more than one
+vendor, the list has "Raise all POs (N vendors)" beside the button of each vendor. The next screen has
+the design, the wishlist item and the **wishlist quantity** on top, which can be changed (every section
+is worked out again; it is saved on the wishlist item once, when the POs are raised) and the order
+date; below, **one section per vendor** with its materials, colours, qty, rate, promise days and its
+own remarks. "Remove, raise later" takes a section off (it can be put back); its materials stay
+pending. Every section is checked before anything is raised; then one PO per section is raised, one
+after the other. The confirmation lists every PO with **its own WhatsApp message**, Copy, and Send on
+WhatsApp when that vendor has a number. If a later PO is refused, the ones already raised stay raised
+and are shown, and the refusal is said. A PO is still never primary and secondary together, so the
+button works within one list.
+
+**A PO from a list takes the confirmed list as it is (from 29 Dec 2026).** The Edit button on a row,
+which opened the list from the PO, is gone: the list is finalised on Material lists. On the PO a row
+can be unticked, its qty changed and marked Not required (View still shows its details); colours,
+rate, promise days, folds and paina are filled as before.
 
 **After raising.** Only authority All can change or cancel a PO. Cancelling asks for a
 reason; the materials of a cancelled PO can be ordered again. Every PO can be downloaded
@@ -562,9 +609,9 @@ opens the same receiving and follow-ups view.
 | Supabase organisation | Since 15 Dec 2026 the project sits in another organisation (id `asaehyohwrmpguibruss`), not owned by Nihal; he is a member of it. Before that: "NG-MIS's Org" |
 | Connection settings | `.env.local` in the project folder (never uploaded to GitHub) |
 
-Note: the Supabase account is on the free plan, which allows 2 active projects.
-"NG OWN ERP" was paused on 23 Nov 2026 to make room. Its data is kept and it can be resumed
-from the Supabase dashboard, but only if another project is paused first.
+Note: the organisation the project sits in (NG Production) is on a paid plan and is not Nihal's own
+account: nothing that costs money (an extra database, a branch) is created there without his plain
+yes. (Until 15 Dec 2026 the project was on the free plan of his own organisation.)
 
 ### Folder layout
 
@@ -809,7 +856,7 @@ All in `src/components`. A screen never builds its own version of these.
 | `Trail` | The trail of steps above the title of a `Modal` (its `trail` prop): where you are and the way back |
 | `InfoTip` | The small "i" button that holds a line of help. Every instruction goes in one; nothing is written out on the screen |
 | `HoverCard` | A small box of details shown while the mouse rests on something (or it has the keyboard focus); never takes a click |
-| `PoMessageBox` | The WhatsApp message of a PO: read, copy, send to the vendor; also the confirmation after a PO is raised. The wording is in `lib/poMessage.js` |
+| `PoMessageBox` | The WhatsApp message of a PO: read, copy, send to the vendor; also the confirmation after a PO is raised. The wording is in `lib/poMessage.js`. `PoMessagesBox` (same file) is the same for several POs raised together, one block per vendor |
 | `Popover` | Floating panel under a button, used by pick-lists and column filters |
 | `Field`, `Tick`, `Badge` | Labelled form row, tick box, coloured yes/no label |
 | `Tabs` | A row of tabs, each with a count of what is waiting. On a phone, more than three tabs become one button that lists them on a tap |
@@ -862,6 +909,7 @@ Newest first.
 
 | Date | Change |
 |---|---|
+| 29 Dec 2026 | **Eight changes agreed together with Nihal: the final approval back to initial, and Material lists reworked.** (1) **Final approval back to initial** (see 2.2): the people who approve (Management, authority All) can take a final approval off at any time with "Change to initial" beside it; the sample shows as initial approval Yes with the final approval still to give and comes back on the Approval tab. Its design number, wishlist items, CADs, lists and POs stay and work carries on; a sample already in the wishlist can still get repeats. Not for old designs and pre-approved samples. (2) **Material lists is bars** (see 2.6a): a wishlist item is a bar; opened, it shows its drawings (each opening on its own, the one in use holding the primary and secondary fabric lists) and its two accessory lists, filled, changed and confirmed right there. A sign on the bar still opens that one list in a box. (3) **Raise all POs** (see 2.7): when a list has more than one vendor to order from, one screen with the design and a changeable wishlist qty on top and one section per vendor; a section can be removed to raise later; each section becomes its own PO, and the confirmation gives one WhatsApp message per vendor. (4) A material marked **Not required stays on its list, greyed out**. (5) An empty list can be **copied from the earlier item of the same design**, as a draft that can be changed before saving. (6) **Every list can be filled and confirmed at any time**: the four pending tabs list an item until that list is dealt with; only the PO of the other three lists still waits for a primary fabric. (7) The **CAD accessory list can be set up or changed from the primary accessory list** (CAD team). (8) **A PO from a list takes the confirmed list as it is**: the Edit button of a row is gone; the tick, the quantity and Not required stay. Database: `take_back_final_approval()`, the history action `taken_back`, `add_wishlist_entries` changed in place (one check). **Google Sheet copy:** no change, the Samples tab already shows the approval as it stands; the script does not need copying again. Added by `supabase/migrations/20261229112915_final_approval_back_to_initial.sql`. Code: `pages/MaterialPanel.jsx` and `pages/PoBatch.jsx` (new), `pages/MaterialsPage.jsx`, `pages/MaterialParts.jsx` (the list now also draws inline), `pages/PoParts.jsx` (a PO form can be one section of a batch), `components/PoMessageBox.jsx` (`PoMessagesBox`), `TakeBackDialog` in `pages/SampleDetail.jsx` |
 | 28 Dec 2026 | **Samples screen: the sample number is shown as a number, and there is a SERIES column.** (1) In every list of the Samples screen (All samples, Completed, Running, Maybe, the work tabs, and the phone bar) a sample shows its number without the prefix of its series: LB-2466 shows as 2466. The number itself is unchanged; hovering shows it in full, and the opened sample, messages and every other screen still use the full number. A number that does not start with the prefix of its series is shown as it is (an imported SW-511 stays SW-511, so it never looks the same as old sample 511). Search finds a sample by the short or the full number; sort and export use the short one. (2) A SERIES column (the name of the series, for example LILLYBELL), hidden to start with, shown from Columns. (3) Shared table: a column may give `searchValue` (extra text to be found by), and a later-added column that starts hidden now stays hidden for people who had already saved their choice of columns (the saved choice now also remembers which columns existed; `newlyHidden` covers choices saved before this). Code: `shortSampleNo`, `short_no`, `series_name` in `lib/sampleData.js`; `pages/SamplesPage.jsx`, `pages/SampleWorkTabs.jsx`, `components/DataTable.jsx`. No database change |
 | 26 Dec 2026 | **Phone view of a sample: a Maybe remark banner at the foot of the bar.** While a sample waits on a Maybe (latest initial approval Maybe, no final approval), its bar on a phone ends with a third, amber banner: MAYBE REMARK, who gave it and when, and the remark in full (line breaks kept, long words wrapped). A Maybe given without a remark says so. The banner goes when the approval is given again. It shows in every tab that uses the sample bar (All samples, Completed, Running, Maybe). Computer view unchanged: the remark is in the Approval section of the opened sample. Code: `phoneBar` in `pages/SamplesPage.jsx`, `.sp-banner--maybe`. No database change |
 | 26 Dec 2026 | **Samples screen: a Maybe tab.** Beside All samples, Completed and Running there is now Maybe: the samples whose latest initial approval is Maybe (changes asked for) and that have no final approval yet. A sample leaves the tab when its initial approval is given again as Yes or No. Everyone who sees the Samples screen sees the tab, with the samples they are allowed to see. Same list as the other three tabs (search, sort and filter, columns, group, export, open a sample). Code: `byPieces.maybe` in `pages/SamplesPage.jsx`. No database change |

@@ -4020,3 +4020,117 @@ p.access-note {
   background: var(--primary-soft);
   color: var(--text);
 }
+
+/* ---------- Material lists inside the bar of a wishlist item (29 Dec 2026) ---------- */
+
+.material-panel-facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 18px;
+  margin-bottom: 8px;
+  color: var(--text-muted);
+  font-size: 13px;
+}
+.material-panel-facts strong {
+  color: var(--text);
+}
+.material-panel-title {
+  margin: 10px 0 6px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--primary);
+}
+.material-panel-sub {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 12px 0 6px;
+  font-size: 14px;
+}
+.material-panel-sub:first-child {
+  margin-top: 0;
+}
+.material-panel-standing {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 400;
+  font-size: 13px;
+  color: var(--text-muted);
+}
+.material-inline {
+  padding-bottom: 4px;
+}
+.material-inline + .material-panel-sub {
+  padding-top: 12px;
+  border-top: 1px dashed var(--border-strong);
+}
+.material-inline-status {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+.material-inline-foot {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 10px;
+}
+/* a material marked not required stays on its list, greyed out */
+.material-line--off > td {
+  color: var(--off);
+  background: var(--off-soft);
+}
+.material-line--off [data-line-name] {
+  text-decoration: line-through;
+}
+
+/* ---------- Raise all POs ---------- */
+
+.po-batch-section {
+  margin-top: 14px;
+  padding: 10px 12px 4px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+.po-batch-section:nth-of-type(even) {
+  background: var(--surface-2);
+}
+.po-batch-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+.po-batch-head .section-title {
+  margin: 0;
+}
+.po-batch-removed {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 12px;
+}
+.po-message-block {
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px solid var(--border);
+}
+.po-message-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 6px;
+}

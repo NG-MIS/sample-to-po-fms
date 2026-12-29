@@ -7,7 +7,7 @@ import { PageHead } from '../components/Layout.jsx'
 import { useAuth } from '../lib/auth.jsx'
 import { nameMap, useLoad } from '../lib/data.js'
 import { friendlyError } from '../lib/format.js'
-import PoMessageBox from '../components/PoMessageBox.jsx'
+import PoMessageBox, { PoMessagesBox } from '../components/PoMessageBox.jsx'
 import { cadsOfEntry, primaryLinesFor } from '../lib/cad.js'
 import {
   KINDS,
@@ -32,15 +32,22 @@ import { BUCKET, callSampleAction, canWorkOn, latestImage, loadSampleData } from
 import StatusSymbol from '../components/StatusSymbol.jsx'
 import { CadCountTip, ListStatusTip, MaterialListDialog } from './MaterialParts.jsx'
 import { PoForm } from './PoParts.jsx'
+import { PoBatchForm } from './PoBatch.jsx'
+import { MaterialItemPanel } from './MaterialPanel.jsx'
+import { wishlistKind } from '../lib/wishlist.js'
 import SampleDetail from './SampleDetail.jsx'
 import TabNote from '../components/TabNote.jsx'
 
 const NOTES = {
-  primary_fabric: 'Wishlist items whose primary fabric is still to be listed or ordered. This comes first: the other three lists wait for it.',
-  primary_accessory: 'Wishlist items whose primary fabric is done, and whose primary accessories are still to be listed or ordered.',
-  secondary_fabric: 'Wishlist items whose primary fabric is done, and whose secondary fabric is still to be listed or ordered.',
-  secondary_accessory: 'Wishlist items whose primary fabric is done, and whose secondary accessories are still to be listed or ordered.',
+  primary_fabric: 'Wishlist items whose primary fabric is still to be listed or ordered. Its PO comes first: the POs of the other three lists wait for it.',
+  primary_accessory: 'Wishlist items whose primary accessories are still to be listed or ordered. The list can be filled and confirmed at any time; its PO waits for a primary fabric to be ordered.',
+  secondary_fabric: 'Wishlist items whose secondary fabric is still to be listed or ordered. The list can be filled and confirmed at any time; its PO waits for a primary fabric to be ordered.',
+  secondary_accessory: 'Wishlist items whose secondary accessories are still to be listed or ordered. The list can be filled and confirmed at any time; its PO waits for a primary fabric to be ordered.',
 }
+// What an opened bar shows; the bar itself shows the rest.
+const INSIDE = ['wishlist_no', 'sample_no', 'design_no', 'designer']
+// Short headings for the sign columns, so the four lists fit on one bar.
+const SIGN_HEAD = { primary_fabric: 'PRI. FABRIC', primary_accessory: 'PRI. ACC.', secondary_fabric: 'SEC. FABRIC', secondary_accessory: 'SEC. ACC.' }
 
 // Material lists: what has to be bought for every wishlist item, in four
 // lists, and the purchase orders raised from them.
@@ -56,6 +63,8 @@ export default function MaterialsPage() {
   // the PO, the PO is put aside (paused) and what was typed is kept (carry).
   const [raising, setRaising] = useState(null)
   const [raisedNo, setRaisedNo] = useState(null) // the PO just raised, shown with its WhatsApp message
+  const [raisingAll, setRaisingAll] = useState(null) // { entryId, kind }: "Raise all POs" of one list
+  const [raisedAll, setRaisedAll] = useState(null) // { numbers, problem }: the POs just raised together
   const [working, setWorking] = useState(null) // the wishlist item being made ready for a PO
   const [version, setVersion] = useState(0)
   const [notice, setNotice] = useState('')
@@ -75,14 +84,12 @@ export default function MaterialsPage() {
     [data],
   )
 
-  // Primary fabric comes first. The other lists wait until at least one primary fabric is ordered.
+  // Every list can be filled and confirmed at any time, so an item is pending on a tab
+  // until that list is dealt with. Only the PO of the other lists waits for a primary fabric.
   const pending = useMemo(() => {
     const lists = {}
     KINDS.forEach(({ key }) => {
-      lists[key] = entries.filter(
-        (entry) =>
-          !listOrdered(entry, key) && (key === 'primary_fabric' || primaryStarted(entry)),
-      )
+      lists[key] = entries.filter((entry) => !listOrdered(entry, key))
     })
     return lists
   }, [entries])
@@ -99,6 +106,13 @@ export default function MaterialsPage() {
     setNotice('')
     setRaising(null)
     setOpened({ entryId: entry.id, kind })
+  }, [])
+  // A PO asked for from a list inside an opened bar: one vendor, or all of them together.
+  const raiseFromBar = useCallback((entry, kind, what) => {
+    setNotice('')
+    if (what.all) return setRaisingAll({ entryId: entry.id, kind })
+    setOpened({ entryId: entry.id, kind, hidden: true })
+    setRaising(what)
   }, [])
 
   // Primary accessories go straight to the PO: the list set up with the CADs is taken
@@ -135,6 +149,28 @@ export default function MaterialsPage() {
 
   const columns = useMemo(() => {
     const first = [
+      {
+        key: 'image',
+        header: 'IMAGE',
+        value: (row) => latestImage(row.sample)?.label ?? '',
+        render: (row) => {
+          const image = latestImage(row.sample)
+          return image && <ClickableImage bucket={BUCKET} path={image.path} alt={`${row.sample.sample_no} ${image.label.toLowerCase()} image`} size={44} />
+        },
+      },
+      {
+        key: 'design',
+        header: 'DESIGN NO',
+        // the sample number until the design has its number
+        value: (row) => row.sample.design_no ?? row.sample.sample_no,
+        searchValue: (row) => `${row.wishlist_no} ${row.sample.sample_no}`,
+        render: (row) => (
+          <button type="button" className="link link--strong" title={`${row.wishlist_no}: open the sample`} onClick={() => openSample(row.sample)}>
+            {row.sample.design_no ?? row.sample.sample_no}
+          </button>
+        ),
+      },
+      { key: 'type', header: 'TYPE', value: (row) => (row.repeat_no === 0 ? wishlistKind(row) : `${wishlistKind(row)} ${row.repeat_no}`) },
       { key: 'wishlist_no', header: 'WISHLIST ID', value: (row) => row.wishlist_no },
       {
         key: 'sample_no',
@@ -146,16 +182,7 @@ export default function MaterialsPage() {
           </button>
         ),
       },
-      { key: 'design_no', header: 'DESIGN NO', value: (row) => row.sample.design_no ?? '' },
-      {
-        key: 'image',
-        header: 'IMAGE',
-        value: (row) => latestImage(row.sample)?.label ?? '',
-        render: (row) => {
-          const image = latestImage(row.sample)
-          return image && <ClickableImage bucket={BUCKET} path={image.path} alt={`${row.sample.sample_no} ${image.label.toLowerCase()} image`} size={44} />
-        },
-      },
+      { key: 'design_no', header: 'DESIGN NO (ONLY)', value: (row) => row.sample.design_no ?? '' },
       { key: 'size', header: 'SIZE', value: (row) => lookups.combination.get(row.size_ratio_id)?.size ?? '' },
       { key: 'ratio', header: 'RATIO', value: (row) => lookups.combination.get(row.size_ratio_id)?.ratio ?? '' },
       { key: 'qty', header: 'QTY (PCS)', align: 'right', value: (row) => row.qty },
@@ -170,7 +197,7 @@ export default function MaterialsPage() {
     ]
     const statusColumn = (kind) => ({
       key: kind.key,
-      header: kind.short,
+      header: SIGN_HEAD[kind.key],
       // one sign for where the list stands; the status in words, the progress and the
       // materials show on hover, and are what search, filter and export use
       value: (row) => [LIST_STATUS_LABEL[listStatus(row, kind.key)], listProgress(row, kind.key)].filter(Boolean).join(', '),
@@ -201,31 +228,45 @@ export default function MaterialsPage() {
         render: (row) =>
           tab === 'primary_accessory' && canWorkOn(row.sample, data, profile) ? (
             <span className="cell-buttons">
-              <button type="button" className="btn btn--small btn--primary" disabled={working !== null} onClick={() => raisePrimaryAccessories(row)}>
+              <button
+                type="button"
+                className="btn btn--small btn--primary"
+                disabled={working !== null || !primaryStarted(row)}
+                title={primaryStarted(row) ? '' : 'Order a primary fabric of this item first'}
+                onClick={() => raisePrimaryAccessories(row)}
+              >
                 {working === row.id ? 'Opening…' : 'Raise PO'}
               </button>
-              <button type="button" className="btn btn--small" onClick={() => openList(row, tab)}>
-                Open list
-              </button>
             </span>
-          ) : (
-            <button type="button" className="btn btn--small btn--primary" onClick={() => openList(row, tab)}>
-              Open list
-            </button>
-          ),
+          ) : null,
       },
     ]
   }, [tab, lookups, openSample, openList, data, profile, working, raisePrimaryAccessories])
 
   const openedEntry = opened && entries.find((entry) => entry.id === opened.entryId)
   const raisedPo = raisedNo && data?.purchaseOrders.find((po) => po.po_no === raisedNo)
-  const listShown = openedEntry && (!raising || raising.paused)
+  const listShown = openedEntry && !opened.hidden && !raisingAll && (!raising || raising.paused)
+  const batchEntry = raisingAll && entries.find((entry) => entry.id === raisingAll.entryId)
+  const raisedPos = raisedAll ? raisedAll.numbers.map((number) => data?.purchaseOrders.find((po) => po.po_no === number)).filter(Boolean) : []
+  const panel = (row) => (
+    <MaterialItemPanel
+      entry={row}
+      data={data}
+      profile={profile}
+      isAdmin={isAdmin}
+      focus={tab}
+      version={version}
+      onReload={reload}
+      onNotice={setNotice}
+      onRaise={raiseFromBar}
+    />
+  )
 
   return (
     <>
       <PageHead
         title="Material lists"
-        note="What has to be bought for every wishlist item: primary and secondary fabric, primary and secondary accessories. Confirm a list, then raise its POs or mark a material not required."
+        note="What has to be bought for every wishlist item: primary and secondary fabric, primary and secondary accessories. Click a bar to open its drawings and lists. Fill and confirm a list there, then raise its POs or mark a material not required."
       />
       {error && (
         <p className="alert alert--error" role="alert">
@@ -244,14 +285,17 @@ export default function MaterialsPage() {
         onChange={(key) => setParams(key === 'primary_fabric' ? {} : { tab: key }, { replace: true })}
       />
       <TabNote>
-        {tab === 'all' ? 'Every wishlist item with its four lists. Click a sign to open that list.' : NOTES[tab]}
+        {tab === 'all' ? 'Every wishlist item with its four lists. Click a bar to open its drawings and lists; a sign opens that one list in a box.' : NOTES[tab]}
       </TabNote>
       <DataTable
         key={tab}
-        tableId={`materials-${tab}`}
+        tableId={`materials-${tab}-bars`}
         title={tab === 'all' ? 'Material lists' : `${KIND_LABEL[tab]} pending`}
         columns={columns}
         rows={tab === 'all' ? entries : pending[tab]}
+        rowLabel={(row) => row.wishlist_no}
+        defaultHidden={INSIDE}
+        renderExpanded={panel}
         loading={loading}
         emptyText={tab === 'all' ? 'Nothing is in the wishlist yet.' : 'Nothing is pending here.'}
         searchPlaceholder="Search wishlist items…"
@@ -272,7 +316,7 @@ export default function MaterialsPage() {
             setNotice(message)
             setVersion((number) => number + 1)
           }}
-          onRaise={setRaising}
+          onRaise={(what) => (what.all ? setRaisingAll({ entryId: opened.entryId, kind: opened.kind }) : setRaising(what))}
         />
       )}
       {openedEntry && raising && !raising.paused && (
@@ -289,23 +333,39 @@ export default function MaterialsPage() {
             await reload()
             setRaising({ ...raising, carry, nonce: Date.now() })
           }}
-          onEditList={(kind, carry) => {
-            setRaising({ ...raising, carry, paused: true })
-            setOpened({ entryId: openedEntry.id, kind })
-          }}
           onClose={() => {
             setRaising(null)
-            if (raising.listKind) setOpened(null)
+            if (raising.listKind || opened.hidden) setOpened(null)
           }}
           onSaved={async (number) => {
             await reload()
-            if (raising.listKind) setOpened(null)
+            if (raising.listKind || opened.hidden) setOpened(null)
             setRaising(null)
             setNotice(`${number} raised.`)
             setRaisedNo(number)
             setVersion((value) => value + 1)
           }}
         />
+      )}
+      {batchEntry && (
+        <PoBatchForm
+          entry={batchEntry}
+          kind={raisingAll.kind}
+          data={data}
+          onListChanged={reload}
+          onClose={() => setRaisingAll(null)}
+          onSaved={async (numbers, problem) => {
+            await reload()
+            setRaisingAll(null)
+            setOpened(null)
+            setNotice(`${numbers.join(', ')} raised.`)
+            setRaisedAll({ numbers, problem })
+            setVersion((value) => value + 1)
+          }}
+        />
+      )}
+      {raisedAll && raisedPos.length > 0 && (
+        <PoMessagesBox pos={raisedPos} lookups={poLookups(data)} tolerance={data.purchaseSettings?.fabric_tolerance ?? 0} problem={raisedAll.problem} onClose={() => setRaisedAll(null)} />
       )}
       {raisedPo && (
         <PoMessageBox po={raisedPo} lookups={poLookups(data)} tolerance={data.purchaseSettings?.fabric_tolerance ?? 0} raised onClose={() => setRaisedNo(null)} />

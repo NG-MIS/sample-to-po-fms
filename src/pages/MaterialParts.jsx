@@ -13,6 +13,7 @@ import {
   colourText,
   formatPrimaryQty,
   isTypedValue,
+  linesForOtherSize,
   namedOptions,
   pickValue,
   primaryDetailsPending,
@@ -61,7 +62,7 @@ import {
 } from '../lib/materials.js'
 import { QTY_TYPE_LABEL } from '../lib/sampleAccessories.js'
 import { callSampleAction } from '../lib/sampleData.js'
-import { AccessoryLineEditor, CadCard, CadFabricDialog, CadForm } from './CadParts.jsx'
+import { AccessoryLineEditor, CadCard, CadFabricDialog, CadForm, PrimaryAccessoryDialog } from './CadParts.jsx'
 
 const numberOnly = numberTyped
 const digitsOnly = digitsTyped
@@ -225,17 +226,46 @@ export function NotRequiredDialog({ item, name, onClose, onDone }) {
   )
 }
 
+// A material list is shown in a box of its own, or (inline) inside the opened bar of
+// its wishlist item on the Material lists screen, with its buttons underneath.
+function ListShell({ inline, kind, foot, children, ...box }) {
+  if (!inline) return <Modal {...box} footer={(requestClose) => foot(requestClose)}>{children}</Modal>
+  const buttons = foot(null)
+  return (
+    <div className="material-inline" data-material-inline={kind}>
+      {children}
+      {buttons && <div className="material-inline-foot">{buttons}</div>}
+    </div>
+  )
+}
+
+let copied = 0
+const nextCopyKey = () => `copied-${++copied}`
+
+// The latest earlier list of the same kind on another wishlist item of this design,
+// to copy from: one of the same size and ratio first, then the latest repeat.
+function earlierListOf(sample, entry, kind) {
+  return (
+    [...(sample.wishlist ?? [])]
+      .filter((other) => other.id !== entry.id && itemsOf(other, kind).length > 0)
+      .sort((a, b) => Number(b.size_ratio_id === entry.size_ratio_id) - Number(a.size_ratio_id === entry.size_ratio_id) || b.repeat_no - a.repeat_no)[0] ?? null
+  )
+}
+
 // ---------- One material list of a wishlist item ----------
+//   inline         - shown inside the bar of the wishlist item, not in a box
+//   forceDrawing   - (fabric, inline) the drawing this list takes its rows from
 //   entry / sample - the wishlist item and its sample
 //   kind           - which of the four lists
 //   canEdit        - may change the list, mark not required and raise POs
 //   onChanged      - called after every save; the screen then loads again
 //   onRaise        - called with { family, vendorId } to raise a PO
-export function MaterialListDialog({ entry, sample, kind, data, canEdit, isAdmin, onClose, onChanged, onRaise, onReload }) {
+export function MaterialListDialog({ entry, sample, kind, data, canEdit, isAdmin, onClose = () => {}, onChanged, onRaise, onReload, inline = false, forceDrawing = null }) {
   const fabric = isFabricKind(kind)
   // The drawing looked at or changed from here: { mode: 'view' | 'edit' | 'fabric' }. The list stays
   // open underneath, so what was typed is still there on coming back.
   const [drawingBox, setDrawingBox] = useState(null)
+  const [cadList, setCadList] = useState(false) // the CAD accessory list, set up or changed from here
   const cadLookups = useMemo(
     () => ({
       person: new Map(data.people.map((row) => [row.id, row.name])),
@@ -261,7 +291,12 @@ export function MaterialListDialog({ entry, sample, kind, data, canEdit, isAdmin
   // The form starts from the saved list.
   // eslint-disable-next-line react-hooks/exhaustive-deps
   const initial = useMemo(() => toLines(saved), [])
-  const [lines, setLines] = useState(initial)
+  const [lines, setLines] = useState(() => {
+    // An empty fabric list shown inside its drawing starts with the rows of that drawing,
+    // as a draft: nothing is saved until Save draft or Confirm list is pressed.
+    const forced = fabric && forceDrawing && canEdit && saved.length === 0 && !entry.lists[kind] ? cadsOfEntry(sample, entry).find((cad) => cad.id === forceDrawing) : null
+    return forced ? cadRowsToBring([forced], levelOf(kind), []).ready.map(fabricItemFromCadRow) : initial
+  })
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   const [marking, setMarking] = useState(null)
@@ -323,7 +358,7 @@ export function MaterialListDialog({ entry, sample, kind, data, canEdit, isAdmin
   const primaryDrawing = kind === 'secondary_fabric' ? drawingOfItems(assignedCads, itemsOf(entry, 'primary_fabric')) : null
   const otherDrawing = kind === 'primary_fabric' ? drawingOfItems(assignedCads, itemsOf(entry, 'secondary_fabric')) : null
   const [pickedDrawing, setPickedDrawing] = useState(() => drawingOfItems(assignedCads, saved) ?? otherDrawing)
-  const drawingId = assignedCads.length === 1 ? assignedCads[0].id : (primaryDrawing ?? pickedDrawing)
+  const drawingId = forceDrawing ?? (assignedCads.length === 1 ? assignedCads[0].id : (primaryDrawing ?? pickedDrawing))
   const drawing = assignedCads.find((cad) => cad.id === drawingId) ?? null
   const cadOfRow = (rowId) => assignedCads.find((cad) => cad.rows.some((row) => row.id === rowId))
   // rows that came from another drawing than the chosen one
@@ -383,6 +418,29 @@ export function MaterialListDialog({ entry, sample, kind, data, canEdit, isAdmin
         ? itemsOf(entry, 'primary_accessory')
         : primaryList
       : []
+
+  // An empty list can be copied from the latest earlier item of the same design. What comes
+  // in is a draft on screen: it can be changed before it is saved.
+  const earlier = canEdit && saved.length === 0 ? earlierListOf(sample, entry, kind) : null
+  const copyEarlier = () => {
+    const from = itemsOf(earlier, kind)
+    const sameSize = earlier.size_ratio_id === entry.size_ratio_id
+    if (fabric) {
+      const rowsHere = new Set(assignedCads.flatMap((cad) => cad.rows.map((row) => row.id)))
+      setLines(
+        toFabricItems(from).map((line) => newFabricItem({ ...line, key: nextCopyKey(), id: null, cad_row_id: sameSize && rowsHere.has(line.cad_row_id) ? line.cad_row_id : null })),
+      )
+    } else {
+      const fromSizes = data.sizeRatios.find((row) => row.id === earlier.size_ratio_id)?.sizes ?? sizes
+      const fitted = sameSize ? toAccessoryItems(from) : linesForOtherSize(from, fromSizes, sizes)
+      setLines(
+        fitted.map((line, index) =>
+          newAccessoryItem(sizes, { ...line, key: nextCopyKey(), id: null, vendor_id: from[index].accessory_vendor_id, rate: from[index].rate === null || from[index].rate === undefined ? '' : String(Number(from[index].rate)), ticked: true }),
+        ),
+      )
+    }
+    setError('')
+  }
 
   // A list the item does not need shows "Not required". Only the secondary accessory
   // list is marked here by hand; the other two follow the drawing and the CAD team.
@@ -483,17 +541,26 @@ export function MaterialListDialog({ entry, sample, kind, data, canEdit, isAdmin
   const allVendors = family === 'fabric' ? data.fabricVendors : data.accessoryVendors
 
   return (
-    <Modal
+    <ListShell
+      inline={inline}
+      kind={kind}
       title={`${KIND_LABEL[kind]} list: ${entry.wishlist_no}`}
       trail={[{ label: 'Material lists' }]}
       onClose={onClose}
       dirty={canEdit && dirty}
       width={1080}
-      footer={(requestClose) => (
+      foot={(requestClose) => (!requestClose && !canEdit ? null : (
         <>
-          <button type="button" className="btn" onClick={requestClose}>
-            {canEdit ? 'Cancel' : 'Close'}
-          </button>
+          {requestClose && (
+            <button type="button" className="btn" onClick={requestClose}>
+              {canEdit ? 'Cancel' : 'Close'}
+            </button>
+          )}
+          {!requestClose && dirty && (
+            <button type="button" className="btn" disabled={busy} data-inline-undo onClick={() => { setLines(initial); setError('') }}>
+              Undo changes
+            </button>
+          )}
           {canEdit && (
             <button type="button" className="btn" disabled={busy || (!dirty && Boolean(entry.lists[kind]))} onClick={() => save(false)}>
               {busy ? 'Saving…' : confirmed ? 'Save changes' : 'Save draft'}
@@ -505,10 +572,16 @@ export function MaterialListDialog({ entry, sample, kind, data, canEdit, isAdmin
             </button>
           )}
         </>
-      )}
+      ))}
     >
       <div data-material-list={kind}>
-        <dl className="details material-head">
+        {inline && (
+          <p className="material-inline-status">
+            <ListStatusBadge entry={entry} kind={kind} /> <span className="hint">{listProgress(entry, kind)}</span>
+            {dirty && <span className="badge badge--pending" data-inline-unsaved>Not saved yet</span>}
+          </p>
+        )}
+        <dl className="details material-head" style={inline ? { display: 'none' } : undefined}>
           <div>
             <dt>Sample</dt>
             <dd>{sample.sample_no}</dd>
@@ -534,7 +607,7 @@ export function MaterialListDialog({ entry, sample, kind, data, canEdit, isAdmin
             : 'Fill the list, then press Confirm list. POs can be raised only from a confirmed list. A list with nothing in it can be confirmed too, when there is nothing to order.'}
         </InfoTip>
 
-        {primaryShown.length > 0 && (
+        {!inline && primaryShown.length > 0 && (
           <section className="material-view" aria-label="Primary accessory list, to look at only">
             <h3 className="section-title">Primary accessory list (view only)</h3>
             <ul className="material-view-list">
@@ -563,7 +636,7 @@ export function MaterialListDialog({ entry, sample, kind, data, canEdit, isAdmin
             <label className="field-label" htmlFor="material-drawing">
               Drawing
             </label>
-            {canEdit && !primaryDrawing && assignedCads.length > 1 ? (
+            {canEdit && !primaryDrawing && !forceDrawing && assignedCads.length > 1 ? (
               <PickList
                 id="material-drawing"
                 options={assignedCads.map((cad) => ({ value: cad.id, label: `${cadTitle(cad)} (${cad.rows.length} ${cad.rows.length === 1 ? 'row' : 'rows'})` }))}
@@ -594,7 +667,7 @@ export function MaterialListDialog({ entry, sample, kind, data, canEdit, isAdmin
               </span>
             )}
             <span className="hint">
-              {assignedCads.length === 1
+              {assignedCads.length === 1 || forceDrawing
                 ? ''
                 : primaryDrawing
                 ? 'Same drawing as the primary fabric list.'
@@ -658,6 +731,11 @@ export function MaterialListDialog({ entry, sample, kind, data, canEdit, isAdmin
             >
               Bring in primary accessory list{primaryToBring.length ? ` (${primaryToBring.length})` : ''}
             </button>
+            {data.access.cad && (
+              <button type="button" className="btn" data-cad-list-here onClick={() => setCadList(true)}>
+                {primaryList.length === 0 ? 'Set up the CAD accessory list' : 'Change the CAD accessory list'}
+              </button>
+            )}
             <span className="hint">
               {primaryList.length === 0
                 ? 'No primary accessory list has been set up with the CADs for this size yet.'
@@ -676,6 +754,17 @@ export function MaterialListDialog({ entry, sample, kind, data, canEdit, isAdmin
         )}
 
         {lines.length === 0 && <p className="hint">Nothing is on this list yet.</p>}
+        {earlier && lines.length === 0 && !skipped && (
+          <div className="material-bring" data-copy-earlier>
+            <button type="button" className="btn" onClick={copyEarlier}>
+              Copy from {earlier.wishlist_no} ({itemsOf(earlier, kind).length})
+            </button>
+            <InfoTip>
+              The {KIND_LABEL[kind].toLowerCase()} list of the earlier item of this design is brought in as a draft. Change what you need, then save or
+              confirm it.
+            </InfoTip>
+          </div>
+        )}
 
         {fabric && lines.length > 0 && (
           <table className="cad-table cad-table--edit material-table material-short" data-short-list>
@@ -700,7 +789,7 @@ export function MaterialListDialog({ entry, sample, kind, data, canEdit, isAdmin
                 const open = isOpen(line)
                 return (
                   <Fragment key={line.key}>
-                  <tr data-material-item={index + 1} className={`material-line ${index % 2 ? 'row--alt' : ''}`} onClick={rowClick(line)}>
+                  <tr data-material-item={index + 1} className={`material-line ${index % 2 ? 'row--alt' : ''} ${item && itemState(item) === 'not_required' ? 'material-line--off' : ''}`} onClick={rowClick(line)}>
                     <td data-label="Fabric name">
                       <button type="button" className="material-toggle" aria-expanded={open} aria-label={`Details of line ${index + 1}`} onClick={() => toggle(line)}>
                         <span aria-hidden="true">{open ? '▾' : '▸'}</span> <span data-line-name>{fabricName(line.fabric_id) || 'Choose the fabric'}</span>
@@ -891,7 +980,7 @@ export function MaterialListDialog({ entry, sample, kind, data, canEdit, isAdmin
                 const name = line.accessory_id ? accessoryName(line.accessory_id) : line.new_accessory
                 return (
                   <Fragment key={line.key}>
-                    <tr data-material-item={index + 1} className={`material-line ${index % 2 ? 'row--alt' : ''}`} onClick={rowClick(line)}>
+                    <tr data-material-item={index + 1} className={`material-line ${index % 2 ? 'row--alt' : ''} ${item && itemState(item) === 'not_required' ? 'material-line--off' : ''}`} onClick={rowClick(line)}>
                       <td data-label="Accessory">
                         <button type="button" className="material-toggle" aria-expanded={open} aria-label={`Details of line ${index + 1}`} onClick={() => toggle(line)}>
                           <span aria-hidden="true">{open ? '▾' : '▸'}</span> <span data-line-name>{name || 'Choose the accessory'}</span>
@@ -966,7 +1055,7 @@ export function MaterialListDialog({ entry, sample, kind, data, canEdit, isAdmin
           </button>
         )}
 
-        {kind === 'primary_fabric' && drawing && (
+        {!inline && kind === 'primary_fabric' && drawing && (
           <section className="material-view" aria-label="Secondary fabric, to look at only" data-secondary-view>
             <h3 className="section-title">Secondary fabric (view only)</h3>
             {secondaryShown.length === 0 ? (
@@ -1022,13 +1111,25 @@ export function MaterialListDialog({ entry, sample, kind, data, canEdit, isAdmin
               </InfoTip>
             )}
             <div className="material-order-buttons">
+              {byVendor.size > 1 && (
+                <button
+                  type="button"
+                  className="btn btn--primary"
+                  data-raise-all
+                  disabled={dirty || waitsForPrimary}
+                  title={dirty ? 'Save your changes first' : waitsForPrimary ? 'Order a primary fabric first' : ''}
+                  onClick={() => onRaise({ family, ofKind: kind, all: true })}
+                >
+                  Raise all POs ({byVendor.size} vendors)
+                </button>
+              )}
               {[...byVendor.entries()].map(([vendorId, count]) => {
                 const vendor = allVendors.find((row) => row.id === vendorId)
                 return (
                   <button
                     key={vendorId}
                     type="button"
-                    className="btn btn--primary"
+                    className={byVendor.size > 1 ? 'btn' : 'btn btn--primary'}
                     disabled={dirty || waitsForPrimary}
                     title={dirty ? 'Save your changes first' : waitsForPrimary ? 'Order a primary fabric first' : ''}
                     onClick={() => onRaise({ family, vendorId, ofKind: kind })}
@@ -1060,6 +1161,19 @@ export function MaterialListDialog({ entry, sample, kind, data, canEdit, isAdmin
           name={marking.name}
           onClose={() => setMarking(null)}
           onDone={() => onChanged(`${marking.name} marked not required.`)}
+        />
+      )}
+      {cadList && (
+        <PrimaryAccessoryDialog
+          sample={sample}
+          sizeRatioId={entry.size_ratio_id}
+          data={data}
+          canEdit
+          onClose={() => setCadList(false)}
+          onSaved={async () => {
+            await onReload()
+            setCadList(false)
+          }}
         />
       )}
       {drawingBox && drawing && drawingBox.mode === 'view' && (
@@ -1104,6 +1218,6 @@ export function MaterialListDialog({ entry, sample, kind, data, canEdit, isAdmin
           }}
         />
       )}
-    </Modal>
+    </ListShell>
   )
 }

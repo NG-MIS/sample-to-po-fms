@@ -55,6 +55,7 @@ Next to discuss: the CAD stage (CAD drawing and its approval).
 
 | Date | What |
 |---|---|
+| 29 Dec 2026 | Eight changes agreed and built together: final approval back to initial; Material lists as bars with the lists inside; Raise all POs with a WhatsApp message per vendor; Not required greyed and kept; copy an empty list from the earlier item; every list can be confirmed at any time; CAD accessory list from Material lists; a PO takes the confirmed list as it is. Database rules 12 of 12 passed on the live database inside a trial that was undone (nothing left behind). Screens: 16 checks with stand-in data pass, and the app builds. Not seen by Claude: the phone view and the real app in a browser. The first database send got no approval in time and changed nothing; the second went through |
 | 29 Dec 2026 | Multi-company: looked at how the previous FMS handles companies, wrote the plan into `FUTURE.md` (not started, at Nihal's word). New `docs/CHAT_OPENER.md`: the text to paste to start a new chat |
 | 28 Dec 2026 | Samples screen: short sample number and a hidden SERIES column (14 new screen checks with stand-in data, 233 pass in all) |
 | 28 Dec 2026 | Demo entries of 26 Dec removed from the live database at Nihal's request: on old design 2903 (sample 1) the 2 wishlist items (1-NEW, 1-REPEAT-1), CAD drawing 1-CAD-1, its primary accessory line, 3 material lists with 4 items and PO-501; PO numbering set back so the first real PO is PO-501. The old design itself and the masters added that day were kept. No code or structure change |
@@ -162,7 +163,7 @@ Next to discuss: the CAD stage (CAD drawing and its approval).
 
 ## Next, in order
 
-1. Nihal tries material lists and purchase orders against the real database
+1. Nihal tries the new Material lists bars, Raise all POs and Change to initial on the live app (computer and phone)
 2. What happens to received lots next (issue to production, stock)
 3. Costing (mentioned, not explained yet)
 4. Production lots and lot numbers
@@ -177,4 +178,4 @@ Next to discuss: the CAD stage (CAD drawing and its approval).
 - Several drawing rows with the same fabric come to the list as separate lines, and so as separate
   PO lines. Should the same fabric from one vendor be added up into one line?
 - The photo of the cloth on POs (skipped for now).
-- How the secondary accessory pending screen is to change.
+- How the secondary accessory pending screen is to change (29 Dec 2026: it now lists an item from the start, like the other pending tabs; anything more is still to come from Nihal).

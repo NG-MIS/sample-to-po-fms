@@ -1,7 +1,7 @@
 import EditButton from '../components/EditButton.jsx'
 import InfoTip from '../components/InfoTip.jsx'
 import { defaultPromiseDays } from '../lib/wash.js'
-import { useMemo, useState } from 'react'
+import { useEffect, useImperativeHandle, useMemo, useState } from 'react'
 import { digitsTyped, numberTyped } from '../lib/calc.js'
 import Modal from '../components/Modal.jsx'
 import PickList from '../components/PickList.jsx'
@@ -51,6 +51,22 @@ const digitsOnly = digitsTyped
 const TYPE_LABEL = { primary: 'Primary', secondary: 'Secondary' }
 const text = (value) => (value === null || value === undefined || String(value).trim() === '' ? '' : String(Number(value)))
 
+// A PO form is a box of its own, or (batch) one vendor's section of "Raise all POs".
+function PoShell({ batch, children, ...box }) {
+  if (!batch) return <Modal {...box}>{children}</Modal>
+  return (
+    <section className="po-batch-section" data-po-section aria-label={box.title}>
+      <div className="po-batch-head">
+        <h3 className="section-title">{batch.heading}</h3>
+        <button type="button" className="btn btn--small" data-po-section-remove onClick={batch.onRemove}>
+          Remove, raise later
+        </button>
+      </div>
+      {children}
+    </section>
+  )
+}
+
 // ---------- Raising or changing a PO ----------
 // Three ways in:
 //   { entry, family, vendorId } - a PO from the material lists of a wishlist item
@@ -59,11 +75,15 @@ const text = (value) => (value === null || value === undefined || String(value).
 //            secondary, never both, so it carries the materials of one list only.
 //   { open: true }              - an open order: anything, for any vendor
 //   { po }                      - changing a raised PO (authority All)
+//   batch - { qty, orderDate, heading, onRemove }: the form is one vendor's section of
+//           "Raise all POs". The wishlist quantity and the order date are set once on top
+//           for every section, and the sections are checked and raised together through
+//           ref: { check(), raise(), typed() }.
 // A PO from the lists is a short list, one row per material, like a shopping list:
 //   carry      - what was typed before the form was put aside to change a list
 //   onEditList - called with (kind, what was typed) to change the list of a row
 //   onListChanged - called with what was typed, after a row was marked not required
-export function PoForm({ entry, family, vendorId, listKind, ofKind, carry, onEditList, onListChanged, open = false, po, data, onClose, onSaved }) {
+export function PoForm({ entry, family, vendorId, listKind, ofKind, carry, onEditList, onListChanged, open = false, po, data, onClose, onSaved, batch = null, ref }) {
   const lookups = useMemo(() => poLookups(data), [data])
   const editing = Boolean(po)
   const isOpen = editing ? po.is_open : open
@@ -194,24 +214,24 @@ export function PoForm({ entry, family, vendorId, listKind, ofKind, carry, onEdi
       ? primaryLinesToBring(primaryLinesFor(entry.sample, entry.size_ratio_id), itemsOf(entry, 'primary_accessory')).waiting
       : []
 
-  const save = async (event) => {
-    event.preventDefault()
-    if (!vendor) return setError('Choose the vendor.')
-    if (!orderDate) return setError('Enter the order date.')
-    if (orderDate > todayLocal()) return setError('Order date cannot be in the future.')
-    if (grocery && !/^\d{1,7}$/.test(qty.trim())) return setError('Wishlist qty must be a whole number.')
-    if (grocery && Number(qty) < 1) return setError('Wishlist qty must be 1 or more.')
-    if (grocery && chosen.length === 0) return setError('Tick at least one line to order.')
+  // What is wrong with the form, or '' when the PO can be raised.
+  const check = () => {
+    if (!vendor) return 'Choose the vendor.'
+    if (!orderDate) return 'Enter the order date.'
+    if (orderDate > todayLocal()) return 'Order date cannot be in the future.'
+    if (grocery && !/^\d{1,7}$/.test(qty.trim())) return 'Wishlist qty must be a whole number.'
+    if (grocery && Number(qty) < 1) return 'Wishlist qty must be 1 or more.'
+    if (grocery && chosen.length === 0) return 'Tick at least one line to order.'
     // the other fabrics and accessories wait for a primary fabric to be ordered
     if (grocery && !primaryStarted(entry) && !chosen.some((line) => lookups.item.get(line.material_item_id)?.kind === 'primary_fabric')) {
-      return setError('Order at least one primary fabric of this item first.')
+      return 'Order at least one primary fabric of this item first.'
     }
-    const problem = checkPoLines(grocery ? chosen : lines, kind, isOpen)
-    if (problem) return setError(problem)
-    setBusy(true)
-    setError('')
-    try {
-      if (qtyChanged) await callSampleAction('set_wishlist_qty', { p_id: entry.id, p_qty: Number(qty) })
+    return checkPoLines(grocery ? chosen : lines, kind, isOpen)
+  }
+  // Raises (or saves) the PO and gives its number. In a batch the wishlist quantity is
+  // saved once by "Raise all POs", not by every section.
+  const raise = async () => {
+      if (qtyChanged && !batch) await callSampleAction('set_wishlist_qty', { p_id: entry.id, p_qty: Number(qty) })
       if (chooseVendor) {
         // the vendor and rate chosen here go on the list first: a PO is for the vendor its materials name
         const picked = new Map(chosen.map((line) => [line.material_item_id, line.rate.trim()]))
@@ -240,12 +260,40 @@ export function PoForm({ entry, family, vendorId, listKind, ofKind, carry, onEdi
           lines: poLinesPayload(withDays(grocery ? chosen : lines), kind),
         },
       })
-      await onSaved(number)
+      return number
+  }
+  const save = async (event) => {
+    event.preventDefault()
+    const problem = check()
+    if (problem) return setError(problem)
+    setBusy(true)
+    setError('')
+    try {
+      await onSaved(await raise())
     } catch (failure) {
       setError(friendlyError(failure))
       setBusy(false)
     }
   }
+  // One section of "Raise all POs": it follows the quantity and date set on top, and is
+  // checked and raised from there.
+  const batchQty = batch?.qty
+  const batchDate = batch?.orderDate
+  useEffect(() => {
+    if (batchQty !== undefined && batchQty !== qty) changeQty(batchQty)
+    if (batchDate !== undefined && batchDate !== orderDate) setOrderDate(batchDate)
+    // only what is set on top moves a section
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [batchQty, batchDate])
+  useImperativeHandle(ref, () => ({
+    check: () => {
+      const problem = check()
+      setError(problem)
+      return problem
+    },
+    raise,
+    typed: typedSoFar,
+  }))
 
   const title = editing
     ? `Change ${po.po_no}`
@@ -256,7 +304,8 @@ export function PoForm({ entry, family, vendorId, listKind, ofKind, carry, onEdi
         : `${PO_KIND_LABEL[family]} PO: ${entry.wishlist_no}, ${vendors.find((row) => row.id === vendorId)?.code ?? ''}`
 
   return (
-    <Modal
+    <PoShell
+      batch={batch}
       title={title}
       onClose={onClose}
       dirty={dirty}
@@ -272,7 +321,7 @@ export function PoForm({ entry, family, vendorId, listKind, ofKind, carry, onEdi
         </>
       )}
     >
-      <form id="po-form" onSubmit={save} noValidate>
+      <form id={batch ? undefined : 'po-form'} onSubmit={batch ? (event) => event.preventDefault() : save} noValidate>
         {isOpen && !editing && (
           <InfoTip>
             An order for anything: something lost, something to reorder, or something that was never on a material list.
@@ -317,7 +366,7 @@ export function PoForm({ entry, family, vendorId, listKind, ofKind, carry, onEdi
               </Field>
             </>
           ) : (
-            <dl className="details po-fixed">
+            <dl className="details po-fixed" style={batch ? { display: 'none' } : undefined}>
               {!chooseVendor && (
                 <div>
                   <dt>Vendor</dt>
@@ -349,7 +398,7 @@ export function PoForm({ entry, family, vendorId, listKind, ofKind, carry, onEdi
               <PickList id="po-vendor" options={vendorOptions} value={vendor} onChange={setVendor} />
             </Field>
           )}
-          {grocery && (
+          {grocery && !batch && (
             <Field label="Wishlist qty (pcs)" htmlFor="po-wishlist-qty" required note={`${raisedFrom ? `${fullSetsNote(raisedFrom, combination.pieces_per_set)} ` : ''}${qtyChanged ? `Was ${entry.qty}. Saved on the wishlist item when the PO is raised.` : ''}`}>
               <input id="po-wishlist-qty" className="input" data-no-calc inputMode="numeric" value={qty}
                 onChange={(event) => changeQty(digitsOnly(event.target.value))}
@@ -363,11 +412,13 @@ export function PoForm({ entry, family, vendorId, listKind, ofKind, carry, onEdi
               />
             </Field>
           )}
-          <Field label="Order date" htmlFor="po-date" required>
-            <input id="po-date" type="date" className="input" max={todayLocal()} value={orderDate} onChange={(event) => setOrderDate(event.target.value)} />
-          </Field>
-          <Field label="Remarks" htmlFor="po-remarks">
-            <input id="po-remarks" className="input" value={remarks} onChange={(event) => setRemarks(event.target.value)} />
+          {!batch && (
+            <Field label="Order date" htmlFor="po-date" required>
+              <input id="po-date" type="date" className="input" max={todayLocal()} value={orderDate} onChange={(event) => setOrderDate(event.target.value)} />
+            </Field>
+          )}
+          <Field label={batch ? 'Remarks for this vendor' : 'Remarks'} htmlFor={`po-remarks${batch ? `-${vendorId}` : ''}`}>
+            <input id={`po-remarks${batch ? `-${vendorId}` : ''}`} className="input" value={remarks} onChange={(event) => setRemarks(event.target.value)} />
           </Field>
         </div>
 
@@ -811,7 +862,7 @@ export function PoForm({ entry, family, vendorId, listKind, ofKind, carry, onEdi
           <PoLineDetails line={viewing} item={lookups.item.get(viewing.material_item_id)} sizes={combination?.sizes ?? []} />
         </Modal>
       )}
-    </Modal>
+    </PoShell>
   )
 }
 

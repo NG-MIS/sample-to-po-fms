@@ -526,6 +526,11 @@ export function SampleBody({ sample, data, onChanged }) {
                     Change
                   </button>
                 )}
+                {stage === 'final' && approval && (data.access.management || isAdmin) && !sample.is_old && !sample.is_pre_approved && (
+                  <button type="button" className="btn btn--small" data-take-back onClick={() => setDialog({ type: 'take-back' })}>
+                    Change to initial
+                  </button>
+                )}
               </div>
             </div>
           )
@@ -614,6 +619,7 @@ export function SampleBody({ sample, data, onChanged }) {
       {dialog?.type === 'approval' && (
         <ApprovalDialog sample={sample} stage={dialog.stage} correct={Boolean(dialog.correct)} sizeRatios={data.sizeRatios} onClose={() => setDialog(null)} onSaved={saved} />
       )}
+      {dialog?.type === 'take-back' && <TakeBackDialog sample={sample} onClose={() => setDialog(null)} onSaved={saved} />}
       {dialog?.type === 'complete' && (
         <ConfirmDialog
           title={`Mark the ${PIECE_LABEL[dialog.piece]} piece completed?`}
@@ -975,6 +981,73 @@ export function EntryDialog({ mode, sample, data, entry, piece, pieces, onClose,
         )}
         {error && (
           <p className="alert alert--error form-wide" role="alert">
+            {error}
+          </p>
+        )}
+      </form>
+    </Modal>
+  )
+}
+
+// Change a final approval back to initial (the people who approve, at any time): the
+// final approval is taken off and the sample waits for it again on the Approval tab.
+// What the sample already has (design number, wishlist, drawings, lists, POs) stays.
+export function TakeBackDialog({ sample, onClose, onSaved }) {
+  const [remarks, setRemarks] = useState('')
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState('')
+  const final = sample.approvals.final
+  const has = [
+    sample.design_no && `design number ${sample.design_no}`,
+    sample.wishlist?.length > 0 && `${sample.wishlist.length} wishlist ${sample.wishlist.length === 1 ? 'item' : 'items'}`,
+    sample.cads?.length > 0 && `${sample.cads.length} CAD ${sample.cads.length === 1 ? 'drawing' : 'drawings'}`,
+  ].filter(Boolean)
+
+  const save = async (event) => {
+    event.preventDefault()
+    setBusy(true)
+    setError('')
+    try {
+      await call('take_back_final_approval', { p_sample_id: sample.id, p_remarks: remarks })
+      await onSaved()
+    } catch (failure) {
+      setError(friendlyError(failure))
+      setBusy(false)
+    }
+  }
+
+  return (
+    <Modal
+      title={`Change the final approval of ${sample.sample_no} back to initial?`}
+      onClose={onClose}
+      dirty={remarks.trim() !== ''}
+      width={480}
+      footer={(requestClose) => (
+        <>
+          <button type="button" className="btn" onClick={requestClose}>
+            Cancel
+          </button>
+          <button type="submit" form="take-back-form" className="btn btn--primary" disabled={busy}>
+            {busy ? 'Changing…' : 'Change to initial'}
+          </button>
+        </>
+      )}
+    >
+      <form id="take-back-form" onSubmit={save}>
+        <p data-take-back-note>
+          The final approval ({final ? DECISION_LABEL[final.decision] : ''}) is taken off. The sample shows as initial approval Yes, with the
+          final approval still to give, and comes back on the Approval tab.
+        </p>
+        {has.length > 0 && (
+          <p className="hint" data-take-back-keeps>
+            It keeps its {has.join(', ').replace(/, ([^,]*)$/, ' and $1')}, and work on them carries on as usual.
+          </p>
+        )}
+        <Field label="Remarks (optional)" htmlFor="take-back-remarks">
+          <textarea id="take-back-remarks" className="input" rows={3} maxLength={1000} value={remarks} onChange={(event) => setRemarks(event.target.value)} />
+        </Field>
+        {error && (
+          <p className="alert alert--error" role="alert">
             {error}
           </p>
         )}

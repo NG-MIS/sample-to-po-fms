@@ -86,7 +86,8 @@ when the time comes.
 
 ## Ideas
 
-Nothing recorded yet. Add ideas here as they come up, with the date.
+- 29 Dec 2026: stock (inventory). Materials marked Not required stay on their lists, greyed out, so that stock can later be picked against them (Nihal: "when we add our inventory we can select from there"). Not built, not explained yet.
+- 29 Dec 2026: the screen checks of this change were run in a throw-away copy and are not kept in the project. Keeping the checks in the project (so every change runs all of them) would be worth doing.
 
 ## The production side, as told by Nihal on 25 Nov 2026 (not built yet)
 
