@@ -25,6 +25,8 @@ import { useIsPhone } from '../lib/screen.js'
 //           showing the chosen columns, and clicking it opens what this gives, right under it.
 //           rowLabel(row) names the bar for screen readers; defaultHidden lists the column
 //           keys left off the bar until the person adds them with Columns.
+// renderBarFoot(row) - optional, with renderExpanded: a strip under the head of a bar on a computer
+//           (a phone bar lays itself out). Nothing is drawn when it gives nothing.
 // quietRow(row) - optional. A row it says yes to is left off the list until something is typed in
 //           the search box: search then looks through every row, the quiet ones too.
 // onRowClick(row) - optional. When given, clicking anywhere on a row (or card) calls it.
@@ -443,6 +445,7 @@ export default function DataTable({
   onRowClick,
   renderExpanded,
   renderPhoneBar,
+  renderBarFoot,
   rowLabel = (row) => String(row[rowKey]),
   quietRow,
   defaultHidden = [],
@@ -844,6 +847,7 @@ export default function DataTable({
                   })}
                   {!phoneBar && barActions.length > 0 && <div className="bar-actions">{barActions.map((column) => <span key={column.key}>{column.render(item.row)}</span>)}</div>}
                 </div>
+                {!phoneBar && renderBarFoot && renderBarFoot(item.row)}
                 {open && <div className="bar-body">{renderExpanded(item.row)}</div>}
               </li>
             )

@@ -5,6 +5,7 @@ Newest first. A changed decision is not deleted: a new entry is added that repla
 
 | Date | Decision | Reason |
 |---|---|---|
+| 29 Dec 2026 | On a computer the Maybe remark strip shows on the Maybe tab only | Nihal: "in maybe screen, add banner of what asked in pc view too". Keeping it off the other computer lists is Claude's reading of "in maybe screen": there the bars stay one row |
 | 29 Dec 2026 | Back is a button beside the screen name plus Alt + B | Nihal chose option 1 ("add a shortcut for returning to prev screen") |
 | 29 Dec 2026 | Screens keep what was read while the app is open and refresh in the background; tabs show … while reading | Nihal: "why it is taking longer for loading, in starting all the screens shows 0 then loads after some time". Claude's proposal; a screen may show data a few seconds old until its refresh lands, and the database still refuses anything that is no longer allowed |
 | 29 Dec 2026 | A wishlist entry is given to a CAD master: department CAD with designation CAD master; the pick-list shows each one's pending tasks | Nihal: "add cad masters name in wishlist creation, the cad masters are users department cad, designation cad master... show pending tasks in each of them in dropdown" |

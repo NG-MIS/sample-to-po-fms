@@ -459,6 +459,21 @@ export default function SamplesPage() {
   //   banner 1 - the sample number (and design number), and Edit as a settings sign
   //   banner 2 - status, initial and final approval, times in the wishlist
   //   below    - image | designer, product type, collection | pieces, fabric, accessory
+  // While a sample waits on a Maybe, what was asked for is shown at the foot of its bar: on a
+  // phone in every list, on a computer in the Maybe tab.
+  const maybeBanner = (row) => {
+    const maybe = row.approvals.initial?.decision === 'maybe' && !row.approvals.final ? row.approvals.initial : null
+    return (
+      maybe && (
+        <div className="sp-banner sp-banner--maybe" data-field="maybe_remark">
+          <span className="bar-label">
+            MAYBE REMARK · {[lookups.person.get(maybe.decided_by), formatDateTime(maybe.decided_at)].filter(Boolean).join(', ')}
+          </span>
+          <span className={maybe.remarks ? 'sp-maybe-text' : 'sp-maybe-text sp-none'}>{maybe.remarks || 'No remark was written with this Maybe.'}</span>
+        </div>
+      )
+    )
+  }
   const phoneBar = (row) => {
     const show = (key) => {
       const column = columns.find((item) => item.key === key)
@@ -472,8 +487,6 @@ export default function SamplesPage() {
         <span className="sp-value">{show(key)}</span>
       </div>
     )
-    // While a sample waits on a Maybe, what was asked for is shown at the foot of its bar.
-    const maybe = row.approvals.initial?.decision === 'maybe' && !row.approvals.final ? row.approvals.initial : null
     return (
       <div className="sample-phone" data-sample-phone={row.sample_no}>
         <div className="sp-banner sp-banner--main">
@@ -511,14 +524,7 @@ export default function SamplesPage() {
             {field('accessory_status', 'ACCESSORY')}
           </div>
         </div>
-        {maybe && (
-          <div className="sp-banner sp-banner--maybe" data-field="maybe_remark">
-            <span className="bar-label">
-              MAYBE REMARK · {[lookups.person.get(maybe.decided_by), formatDateTime(maybe.decided_at)].filter(Boolean).join(', ')}
-            </span>
-            <span className={maybe.remarks ? 'sp-maybe-text' : 'sp-maybe-text sp-none'}>{maybe.remarks || 'No remark was written with this Maybe.'}</span>
-          </div>
-        )}
+        {maybeBanner(row)}
       </div>
     )
   }
@@ -601,6 +607,7 @@ export default function SamplesPage() {
         rowLabel={(row) => row.sample_no}
         defaultHidden={BAR_HIDDEN}
         renderPhoneBar={phoneBar}
+        renderBarFoot={tab === 'maybe' ? maybeBanner : undefined}
         renderExpanded={(row) => <SampleBody sample={row} data={data} onChanged={reload} />}
         loading={loading}
         emptyText={{ all: 'No sample has been created yet.', completed: 'No sample has both its pieces completed yet.', running: 'No sample is running.', maybe: 'No sample is waiting on a Maybe. A sample is listed here while its latest initial approval is Maybe and it has no final approval.' }[tab]}
