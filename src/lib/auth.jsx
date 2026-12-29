@@ -1,4 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react'
+import { forgetLoaded } from './data.js'
 import { loadRemembered } from './remember.js'
 import { supabase } from './supabase.js'
 
@@ -64,7 +65,10 @@ export function AuthProvider({ children }) {
       seesAll: profile?.authority === 'all' || SEES_ALL_DEPARTMENTS.includes((profile?.department?.name ?? '').trim().toLowerCase()),
       recovery,
       finishRecovery: () => setRecovery(false),
-      signOut: () => supabase.auth.signOut(),
+      signOut: () => {
+        forgetLoaded()
+        return supabase.auth.signOut()
+      },
       reloadProfile: async () => {
         if (!userId) return
         const next = await loadProfile(userId)

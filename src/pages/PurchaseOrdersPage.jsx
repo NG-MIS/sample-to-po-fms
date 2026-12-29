@@ -31,7 +31,7 @@ const levelOfPo = (po) => (po.is_open ? 'open' : (po.lines.find((line) => line.i
 //   PO lines - one row per line, for filtering by item, colour or date
 export default function PurchaseOrdersPage({ family }) {
   const { profile, isAdmin } = useAuth()
-  const { data, loading, error, reload } = useLoad(() => loadSampleData(profile))
+  const { data, loading, error, reload } = useLoad(() => loadSampleData(profile), `sample-data:${profile.id}`)
   const [viewingId, setViewingId] = useState(null)
   const [editingId, setEditingId] = useState(null)
   const [adding, setAdding] = useState(false)

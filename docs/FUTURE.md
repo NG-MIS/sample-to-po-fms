@@ -86,6 +86,7 @@ when the time comes.
 
 ## Ideas
 
+- 29 Dec 2026: speed. Every screen still reads all the data (about 55 lists, 1,255 samples and what hangs on them) the first time the app is opened, and again in the background on each screen. The deeper fix is for each screen to read only what it needs, or for the database to hand over a ready summary. Worth doing when the first load becomes a bother, or before many more samples come in.
 - 29 Dec 2026: stock (inventory). Materials marked Not required stay on their lists, greyed out, so that stock can later be picked against them (Nihal: "when we add our inventory we can select from there"). Not built, not explained yet.
 - 29 Dec 2026: the screen checks of this change were run in a throw-away copy and are not kept in the project. Keeping the checks in the project (so every change runs all of them) would be worth doing.
 

@@ -6,7 +6,8 @@ import { useIsPhone } from '../lib/screen.js'
 // A row of tabs, each with an optional count of what is waiting in it.
 //   tabs: [{ key, label, count }]
 //   sub:  a second, smaller row of tabs inside one tab of the screen
-//   settled: false while the screen is still loading, so nothing is said too early
+//   settled: false while the screen is still loading, so nothing is said too early: the counts
+//            show … until then, never a 0 that is not true
 // When a link asks for a tab that this person does not have, a plain line says so.
 // On a phone a row of more than three tabs would take several lines, so it is shown as one
 // button with the name (and count) of the tab that is open; tapping it lists every tab.
@@ -34,7 +35,7 @@ export default function Tabs({ tabs, value, onChange, label = 'Views', sub = fal
           onClick={() => setPicking(true)}
         >
           <span className="tab-picker-name">{current?.label}</span>
-          {current?.count !== undefined && <span className="tab-count">{current.count}</span>}
+          {current?.count !== undefined && <span className="tab-count">{settled ? current.count : '…'}</span>}
           <span className="tab-picker-arrow" aria-hidden="true">
             ▾
           </span>
@@ -53,7 +54,7 @@ export default function Tabs({ tabs, value, onChange, label = 'Views', sub = fal
                     }}
                   >
                     <span>{tab.label}</span>
-                    {tab.count !== undefined && <span className="tab-count tab-count--list">{tab.count}</span>}
+                    {tab.count !== undefined && <span className="tab-count tab-count--list">{settled ? tab.count : '…'}</span>}
                   </button>
                 </li>
               ))}
@@ -73,7 +74,7 @@ export default function Tabs({ tabs, value, onChange, label = 'Views', sub = fal
           onClick={() => onChange(tab.key)}
         >
           {tab.label}
-          {tab.count !== undefined && <span className="tab-count">{tab.count}</span>}
+          {tab.count !== undefined && <span className="tab-count">{settled ? tab.count : '…'}</span>}
         </button>
       ))}
     </div>

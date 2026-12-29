@@ -38,7 +38,7 @@ const NOTES = {
 //   kind - 'fabric' or 'accessory'
 export default function ReceivingPage({ kind }) {
   const { profile, isAdmin } = useAuth()
-  const { data, loading, error, reload } = useLoad(() => loadSampleData(profile))
+  const { data, loading, error, reload } = useLoad(() => loadSampleData(profile), `sample-data:${profile.id}`)
   const [openId, setOpenId] = useState(null)
   const [notice, setNotice] = useState('')
   const [params, setParams] = useSearchParams()

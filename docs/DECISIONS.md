@@ -5,6 +5,8 @@ Newest first. A changed decision is not deleted: a new entry is added that repla
 
 | Date | Decision | Reason |
 |---|---|---|
+| 29 Dec 2026 | Back is a button beside the screen name plus Alt + B | Nihal chose option 1 ("add a shortcut for returning to prev screen") |
+| 29 Dec 2026 | Screens keep what was read while the app is open and refresh in the background; tabs show … while reading | Nihal: "why it is taking longer for loading, in starting all the screens shows 0 then loads after some time". Claude's proposal; a screen may show data a few seconds old until its refresh lands, and the database still refuses anything that is no longer allowed |
 | 29 Dec 2026 | A wishlist entry is given to a CAD master: department CAD with designation CAD master; the pick-list shows each one's pending tasks | Nihal: "add cad masters name in wishlist creation, the cad masters are users department cad, designation cad master... show pending tasks in each of them in dropdown" |
 | 29 Dec 2026 | A pending task of a CAD master is a wishlist item given to them that has no drawing of its size and ratio yet. The CAD master is required on a new entry; old entries stay blank; authority All can change it | Claude's proposals, each confirmed by Nihal ("yes") |
 | 29 Dec 2026 | The CAD master is not asked for while no CAD master exists | Claude's choice, said to Nihal: the designation did not exist yet, and the live wishlist must not be blocked |

@@ -75,7 +75,7 @@ const contextColumns = (lookups, getSample) => [
 // Entries are added by the people who approve samples.
 export default function WishlistPage() {
   const { profile, isAdmin } = useAuth()
-  const { data, loading, error, reload } = useLoad(() => loadSampleData(profile))
+  const { data, loading, error, reload } = useLoad(() => loadSampleData(profile), `sample-data:${profile.id}`)
   const [viewingId, setViewingId] = useState(null)
   const [adding, setAdding] = useState(null) // the sample being added to the wishlist
   const [correcting, setCorrecting] = useState(null) // the entry being corrected

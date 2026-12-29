@@ -65,7 +65,7 @@ function sampleColumns(onOpen, getSample) {
 //   All rows        - every drawing row in one list, to filter and export
 export default function CadPage() {
   const { profile } = useAuth()
-  const { data, loading, error, reload } = useLoad(() => loadSampleData(profile))
+  const { data, loading, error, reload } = useLoad(() => loadSampleData(profile), `sample-data:${profile.id}`)
   const [params, setParams] = useSearchParams()
   const [search, setSearch] = useState('')
   const [viewingId, setViewingId] = useState(null)

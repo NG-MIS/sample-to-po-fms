@@ -17,7 +17,7 @@ import TabNote from '../components/TabNote.jsx'
 // Tabs: All, Completed (received back), Running (still at the vendor).
 export default function ProcessLogPage() {
   const { profile } = useAuth()
-  const { data, loading, error, reload } = useLoad(() => loadSampleData(profile))
+  const { data, loading, error, reload } = useLoad(() => loadSampleData(profile), `sample-data:${profile.id}`)
   const [viewingId, setViewingId] = useState(null)
   const [sending, setSending] = useState(null) // null, or { sampleId } while a process is being sent from here
   const [notice, setNotice] = useState('')

@@ -131,7 +131,7 @@ const pcsType = (componentIds) => (componentIds.length ? `${componentIds.length}
 
 export default function SamplesPage() {
   const { isAdmin, profile } = useAuth()
-  const { data, loading, error, reload } = useLoad(() => loadSampleData(profile))
+  const { data, loading, error, reload } = useLoad(() => loadSampleData(profile), `sample-data:${profile.id}`)
   const [editing, setEditing] = useState(null) // null = closed, {} = new, sample = edit
   const [viewingId, setViewingId] = useState(null)
   const [notice, setNotice] = useState('')

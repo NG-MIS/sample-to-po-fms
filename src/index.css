@@ -4140,3 +4140,8 @@ p.access-note {
   gap: 6px;
   white-space: nowrap;
 }
+.back-btn {
+  flex: none;
+  font-size: 18px;
+  line-height: 1;
+}

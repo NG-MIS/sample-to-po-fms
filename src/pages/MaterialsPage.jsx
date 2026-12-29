@@ -55,7 +55,7 @@ const SIGN_HEAD = { primary_fabric: 'PRI. FABRIC', primary_accessory: 'PRI. ACC.
 //   Ordered when every material has a PO or is marked not required.
 export default function MaterialsPage() {
   const { profile, isAdmin } = useAuth()
-  const { data, loading, error, reload } = useLoad(() => loadSampleData(profile))
+  const { data, loading, error, reload } = useLoad(() => loadSampleData(profile), `sample-data:${profile.id}`)
   const [viewingId, setViewingId] = useState(null)
   const [opened, setOpened] = useState(null) // { entryId, kind } - the list on screen
   // The PO being raised from it: { family, vendorId } for one vendor of a list, or

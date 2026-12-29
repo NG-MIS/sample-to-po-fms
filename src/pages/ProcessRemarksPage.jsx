@@ -18,7 +18,7 @@ import SampleDetail from './SampleDetail.jsx'
 // to pull out everything for one of them.
 export default function ProcessRemarksPage() {
   const { profile } = useAuth()
-  const { data, loading, error, reload } = useLoad(() => loadSampleData(profile))
+  const { data, loading, error, reload } = useLoad(() => loadSampleData(profile), `sample-data:${profile.id}`)
   const [viewingId, setViewingId] = useState(null)
   const [form, setForm] = useState(null) // null, {} for a new remark, or { remark, sample }
   const [deleting, setDeleting] = useState(null)

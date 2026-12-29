@@ -1,6 +1,6 @@
 import InfoTip from './InfoTip.jsx'
-import { useMemo, useState } from 'react'
-import { NavLink, useLocation } from 'react-router-dom'
+import { useEffect, useMemo, useState } from 'react'
+import { NavLink, useLocation, useNavigate } from 'react-router-dom'
 import ClickableImage from './ClickableImage.jsx'
 import ScreenSearch from './ScreenSearch.jsx'
 import { useAuth } from '../lib/auth.jsx'
@@ -137,11 +137,37 @@ export default function Layout({ children }) {
   )
 }
 
+// Back to the previous screen: a button beside the name of every screen, and Alt + B.
+// There is somewhere to go back to once the person has moved from one screen to another.
+function useGoBack() {
+  const navigate = useNavigate()
+  const location = useLocation()
+  const canGoBack = location.key !== 'default'
+  useEffect(() => {
+    const onKey = (event) => {
+      if (!event.altKey || event.ctrlKey || event.metaKey || event.key.toLowerCase() !== 'b') return
+      // not from under an open box or form: Esc closes that first, so unsaved work is asked about
+      if (!canGoBack || document.querySelector('[role="dialog"]')) return
+      event.preventDefault()
+      navigate(-1)
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [navigate, canGoBack])
+  return { canGoBack, goBack: () => navigate(-1) }
+}
+
 // Heading row at the top of a screen.
 export function PageHead({ title, note }) {
+  const { canGoBack, goBack } = useGoBack()
   return (
     <div className="page-head">
       <div className="page-title">
+        {canGoBack && (
+          <button type="button" className="icon-btn back-btn" data-back aria-label="Back to the previous screen" title="Back to the previous screen (Alt + B)" onClick={goBack}>
+            <span aria-hidden="true">←</span>
+          </button>
+        )}
         <h1>{title}</h1>
         <InfoTip>{note}</InfoTip>
         {/* where the note of the open tab puts its "i" button */}

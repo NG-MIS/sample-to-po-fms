@@ -45,9 +45,16 @@ export function fetchRoutineRows(name, orderBy) {
   return readAll((from, to, order) => inOrder(supabase.rpc(name, {}, { count: 'exact' }), order).range(from, to), orderBy)
 }
 
+// What was read last, kept while the app is open, so the next screen that reads the same thing
+// shows at once and is brought up to date in the background.
+const kept = new Map()
+export const forgetLoaded = () => kept.clear()
+
 // Runs a loader when the screen opens and gives back { data, loading, error, reload }.
-export function useLoad(loader) {
-  const [state, setState] = useState({ data: null, loading: true, error: null })
+//   key - optional. Screens that read the same thing give the same key: a screen opened later
+//         starts with what the earlier one read (loading is false), and reads it again quietly.
+export function useLoad(loader, key = null) {
+  const [state, setState] = useState(() => (key && kept.has(key) ? { data: kept.get(key), loading: false, error: null } : { data: null, loading: true, error: null }))
   const loaderRef = useRef(loader)
   useEffect(() => {
     loaderRef.current = loader
@@ -56,11 +63,12 @@ export function useLoad(loader) {
   const run = useCallback(async () => {
     try {
       const data = await loaderRef.current()
+      if (key) kept.set(key, data)
       setState({ data, loading: false, error: null })
     } catch (error) {
       setState((previous) => ({ ...previous, loading: false, error }))
     }
-  }, [])
+  }, [key])
 
   const reload = useCallback(() => {
     setState((previous) => ({ ...previous, loading: true, error: null }))
