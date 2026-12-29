@@ -108,7 +108,7 @@ const DENIM_OPTIONS = [
 const DENIM_LABEL = { denim: 'Denim', non_denim: 'Non denim' }
 // The All samples tab shows each sample as a bar that opens. These details are
 // left off the bar to keep it short; the person can add them back with Columns.
-const BAR_HIDDEN = ['series', 'old', 'pre_approved', 'sl_no', 'creation_date', 'components', 'pcs_type', 'denim_type', 'changes_requested', 'reference', 'tags', 'fabrics', 'accessories', 'remarks', 'entered_by', 'timestamp']
+const BAR_HIDDEN = ['series', 'old_design', 'pre_approved_sample', 'sl_no', 'creation_date', 'components', 'pcs_type', 'denim_type', 'changes_requested', 'reference', 'tags', 'fabrics', 'accessories', 'remarks', 'entered_by', 'timestamp']
 // The Samples lists stay short: a sample is listed while it is recent (created in the last
 // four months) or still ongoing. Older settled samples are found by search, and a person
 // with authority All can list them all.
@@ -304,8 +304,10 @@ export default function SamplesPage() {
         ),
       },
       { key: 'series', header: 'SERIES', value: (row) => row.series_name, newlyHidden: true },
-      { key: 'old', header: 'OLD DESIGN', value: (row) => (row.is_old ? 'Old design' : 'Made here') },
-      { key: 'pre_approved', header: 'PRE-APPROVED', value: (row) => (row.is_pre_approved ? 'Pre-approved' : 'Usual steps') },
+      // Off the bar for everybody from 29 Dec 2026, also for people who had them shown: the two
+      // were given new keys, so a saved choice of columns starts with them hidden. Columns can show them.
+      { key: 'old_design', header: 'OLD DESIGN', value: (row) => (row.is_old ? 'Old design' : 'Made here'), newlyHidden: true },
+      { key: 'pre_approved_sample', header: 'PRE-APPROVED', value: (row) => (row.is_pre_approved ? 'Pre-approved' : 'Usual steps'), newlyHidden: true },
       {
         key: 'creation_date',
         header: 'CREATION DATE',
