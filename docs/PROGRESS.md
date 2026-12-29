@@ -55,6 +55,7 @@ Next to discuss: the CAD stage (CAD drawing and its approval).
 
 | Date | What |
 |---|---|
+| 29 Dec 2026 | Fixed the Maybe remark strip shown as one narrow tall column on a computer (layout only; the stand-in checks cannot see layout, so this one is confirmed only by reading the style rules) |
 | 29 Dec 2026 | Maybe tab on a computer shows the Maybe remark under each bar (1 new screen check with stand-in data, 32 pass). Not seen on the real app by Claude |
 | 29 Dec 2026 | Back button and Alt + B on every screen; screens after the first open at once from the data already read and refresh in the background; tabs show … while reading (4 new screen checks with stand-in data, 31 pass). The speed on the real app and connection was not measured |
 | 29 Dec 2026 | CAD master on every new wishlist entry with pending tasks in the pick-list; Primary or Secondary on the designer's fabric and accessory lines; the designer's suggestions as chips on the four material lists. Database rules 10 of 10 passed on the live database inside a trial that was undone. Screens: 27 checks with stand-in data pass (4 new), and the app builds. Three CAD masters: MOINUR MOLLA and JAHIRUL ISLAM added as names with no sign-in; ARAFAT SK, already in the user master, given department CAD and designation CAD master after Nihal confirmed he is ARAFAT SHEIKH (his name was left as it is). The first database send got no approval in time and changed nothing; the second went through |

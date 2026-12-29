@@ -4145,3 +4145,11 @@ p.access-note {
   font-size: 18px;
   line-height: 1;
 }
+/* Everything directly inside a bar runs the full width of the bar. The bar borrows the
+   columns of its list, so a part without this (the Maybe remark strip) would be squeezed
+   into the first narrow column. */
+@media (min-width: 721px) {
+  .bars > .bar > * {
+    grid-column: 1 / -1;
+  }
+}
