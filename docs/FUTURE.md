@@ -3,7 +3,7 @@
 Ideas and later work that are not part of the current step. Nothing here is promised
 or scheduled. An item moves to `PROGRESS.md` when it is picked up.
 
-Last updated: 16 Dec 2026
+Last updated: 29 Dec 2026
 
 ## To settle before going live
 
@@ -28,6 +28,61 @@ Last updated: 16 Dec 2026
 - The 17 trial pictures and voice notes are still in the file store (16 Dec 2026)
 - Not to be built until Nihal asks: the "working range" master (a date range or a sample / design
   number range that declutters the live screens)
+
+## Multi-company (planned 29 Dec 2026, not started)
+
+Nihal wants this app to serve more than one real company, plus a demo company for training,
+the way his previous FMS does. Asked for on 28 and 29 Dec 2026; told to keep it as a future
+note ("keep this as future note... first need a few changes in existing"). Nothing is built.
+
+**How the previous FMS does it** (read from `NG SAMPLE FMS NEW`, its `tenancy-design.md` and
+code): one database for all companies. Every entry carries a company stamp. A person is a member
+of one or more companies with a role in each, and the database remembers which company the person
+is in now. A rule on every list shows and accepts only the entries of that company. The switcher
+changes that one setting and reloads the page; every switch is logged. Numbering, masters, name
+and logo, and the picture folder are per company. An operator console creates companies and sets
+their modules and expiry. DEMO was one of the companies.
+
+**Size here** (measured on the live database, 29 Dec 2026): 56 lists, 98 routines, 107 access
+rules, 37 "must not repeat" rules, 13 Google Sheet tabs, about 2,900 stored pictures.
+
+**Stages.** Each ends with the live app working as before for Shree Ram Fashion.
+
+| Stage | What |
+|---|---|
+| 0. Decisions | Settle the open choices below, one at a time |
+| 1. Foundation | Company list, memberships with authority per company, the "company I am in" setting, the switch action with a log. Shree Ram Fashion created, everyone made a member |
+| 2. Stamping | Every list gets the company stamp; existing entries stamped Shree Ram Fashion; new entries stamped by the database; the database hides other companies' entries |
+| 3. Per-company rules | "Must not repeat" becomes "within the company"; sample, design, PO and lot numbering per company |
+| 4. Routines | All routines gone through so each only finds and changes entries of the current company |
+| 5. Pictures and sheet | New pictures under the company's own folder; a Google Sheet copy per company (script re-copied once) |
+| 6. Screens | Switcher at the top, company name on screens, exports and PO papers, a small console to create a company and add its people |
+| 7. Demo company | Copied masters and about 50 samples (a mix of old designs, running and approved), for training |
+| 8. A real second company | Its numbering, masters and people |
+
+**Safety.** Stages 2 to 4 rehearsed on a copy of the live database first. A backup before each
+stage, each stage written so it can be undone. A leak test for every list and routine (a person in
+company B tries to see and change company A's entries; all must fail). Risky stages outside
+working hours.
+
+**To decide in stage 0.** One login across companies with authority per company (as before)?
+Masters per company, or some shared (colours, sizes)? Who may create a company and who may switch?
+The name each company shows on the PO paper and exports.
+
+**Time.** About six to eight working sessions; one to two weeks on the calendar with pushes,
+approvals and the rehearsal.
+
+**The lighter way that was also discussed** (suits a demo company only, not real companies): one
+app with a switcher that points at a second, separate database holding the demo company, with a
+"TRAINING" strip on every screen. Nihal chose it on 28 Dec, with all masters plus about 50 samples
+to start with, then asked for real companies instead on 29 Dec. It could still cover training
+before stage 7.
+
+**Cost point.** The Supabase organisation (NG Production) is on the paid Pro plan and is not
+Nihal's own account, so any extra database (a demo database, or the rehearsal copy) adds a monthly
+charge to that organisation's bill. Claude's attempt to create one on 28 Dec was stopped by its
+approval mode; no database was created. Nihal creates it in the dashboard, or approves it plainly,
+when the time comes.
 
 ## Ideas
 

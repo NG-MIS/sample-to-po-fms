@@ -5,6 +5,7 @@ Newest first. A changed decision is not deleted: a new entry is added that repla
 
 | Date | Decision | Reason |
 |---|---|---|
+| 29 Dec 2026 | Multi-company is wanted for real companies, the way the previous FMS does it (one database, company stamp on every entry), but is kept as a future note for now | Nihal: "with real companies", then "keep this as future note... first need a few changes in existing" |
 | 28 Dec 2026 | The Samples screen shows the sample number without its series prefix, and has a SERIES column hidden to start with | Nihal: "add a col for series which should be initially hidden, and show sample number as numbers" |
 | 28 Dec 2026 | Only the prefix of the sample's own series is taken off; SW-511 keeps its SW- | Claude's choice: taking every prefix off would show SW-511 and old sample 511 as the same number in the app, where people act on it. Only the Samples screen is changed; other screens keep the full number |
 | 26 Dec 2026 | The Maybe remark is shown at the foot of the phone bar of a sample, only while the sample waits on that Maybe | Nihal: "add a banner below in mobile view to show the maybe remarks". Showing only the latest Maybe, and saying so when no remark was written, are Claude's choices |

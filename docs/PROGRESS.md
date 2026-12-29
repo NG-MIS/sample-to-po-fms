@@ -2,7 +2,7 @@
 
 What is done, what is being worked on, and what comes next. Updated with every change.
 
-Last updated: 28 Dec 2026
+Last updated: 29 Dec 2026
 
 ## Now
 
@@ -55,6 +55,7 @@ Next to discuss: the CAD stage (CAD drawing and its approval).
 
 | Date | What |
 |---|---|
+| 29 Dec 2026 | Multi-company: looked at how the previous FMS handles companies, wrote the plan into `FUTURE.md` (not started, at Nihal's word). New `docs/CHAT_OPENER.md`: the text to paste to start a new chat |
 | 28 Dec 2026 | Samples screen: short sample number and a hidden SERIES column (14 new screen checks with stand-in data, 233 pass in all) |
 | 28 Dec 2026 | Demo entries of 26 Dec removed from the live database at Nihal's request: on old design 2903 (sample 1) the 2 wishlist items (1-NEW, 1-REPEAT-1), CAD drawing 1-CAD-1, its primary accessory line, 3 material lists with 4 items and PO-501; PO numbering set back so the first real PO is PO-501. The old design itself and the masters added that day were kept. No code or structure change |
 | 26 Dec 2026 | Maybe remark banner on the phone bar of a sample (5 new screen checks with stand-in data, 219 pass in all). Not seen on a real phone by Claude |
