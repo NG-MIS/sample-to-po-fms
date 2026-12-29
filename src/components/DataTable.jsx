@@ -25,6 +25,8 @@ import { useIsPhone } from '../lib/screen.js'
 //           showing the chosen columns, and clicking it opens what this gives, right under it.
 //           rowLabel(row) names the bar for screen readers; defaultHidden lists the column
 //           keys left off the bar until the person adds them with Columns.
+// quietRow(row) - optional. A row it says yes to is left off the list until something is typed in
+//           the search box: search then looks through every row, the quiet ones too.
 // onRowClick(row) - optional. When given, clicking anywhere on a row (or card) calls it.
 //           Clicks on buttons, links and pictures inside the row keep their own job.
 // columns: [{
@@ -442,6 +444,7 @@ export default function DataTable({
   renderExpanded,
   renderPhoneBar,
   rowLabel = (row) => String(row[rowKey]),
+  quietRow,
   defaultHidden = [],
   toolbar,
   loading = false,
@@ -516,6 +519,7 @@ export default function DataTable({
     )
 
     const q = search.trim().toLowerCase()
+    if (!q && quietRow) out = out.filter((row) => !quietRow(row))
     if (q) {
       const searchable = workColumns.filter((column) => column.value)
       out = out.filter((row) => searchable.some((column) => asText((column.searchValue ?? column.value)(row)).toLowerCase().includes(q)))
@@ -541,7 +545,7 @@ export default function DataTable({
       })
     }
     return out
-  }, [rows, workColumns, filters, search, sort])
+  }, [rows, workColumns, filters, search, sort, quietRow])
 
   // What is drawn: plain rows, or group headings with their rows underneath.
   // With respectFolds off, it gives every row in on-screen order (used for export).

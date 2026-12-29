@@ -8,6 +8,7 @@ import ClickableImage from '../components/ClickableImage.jsx'
 import DataTable from '../components/DataTable.jsx'
 import DoneBox from '../components/DoneBox.jsx'
 import HoverCard from '../components/HoverCard.jsx'
+import StatusSymbol from '../components/StatusSymbol.jsx'
 import ImageUpload from '../components/ImageUpload.jsx'
 import Modal, { ConfirmDialog } from '../components/Modal.jsx'
 import PickList from '../components/PickList.jsx'
@@ -24,8 +25,6 @@ import { remarksSummary } from '../lib/remarks.js'
 import {
   BUCKET,
   decisionLabel,
-  PIECE_LABEL,
-  FABRIC_STATUS_BADGE,
   FABRIC_STATUS_LABEL,
   PIECE_STATUS_LABEL,
   fabricStatus,
@@ -33,6 +32,7 @@ import {
   fetchNextDesignNumber,
   nextDesignNumber,
   callSampleAction,
+  isApproved,
   isClosed,
   latestImage,
   loadSampleData,
@@ -40,7 +40,6 @@ import {
   referenceSampleName,
   sampleReferences,
   sampleTags,
-  ACCESSORY_STATUS_BADGE,
   ACCESSORY_STATUS_LABEL,
   accessoryStatus,
 } from '../lib/sampleData.js'
@@ -56,7 +55,7 @@ import {
   processRows,
 } from '../lib/sampleTabs.js'
 import { supabase } from '../lib/supabase.js'
-import SampleDetail, { ApprovalDialog, EntryDialog, SampleBody } from './SampleDetail.jsx'
+import SampleDetail, { ApprovalDialog, CompletePieceDialog, EntryDialog, SampleBody } from './SampleDetail.jsx'
 import { AccessoryDialog, AccessoryLinesEditor } from './SampleAccessories.jsx'
 import { FabricDialog, FabricLinesEditor } from './SampleFabrics.jsx'
 import {
@@ -110,6 +109,22 @@ const DENIM_LABEL = { denim: 'Denim', non_denim: 'Non denim' }
 // The All samples tab shows each sample as a bar that opens. These details are
 // left off the bar to keep it short; the person can add them back with Columns.
 const BAR_HIDDEN = ['series', 'old', 'pre_approved', 'sl_no', 'creation_date', 'components', 'pcs_type', 'denim_type', 'changes_requested', 'reference', 'tags', 'fabrics', 'accessories', 'remarks', 'entered_by', 'timestamp']
+// The Samples lists stay short: a sample is listed while it is recent (created in the last
+// four months) or still ongoing. Older settled samples are found by search, and a person
+// with authority All can list them all.
+const RECENT_MONTHS = 4
+const recentFrom = () => {
+  const day = new Date()
+  day.setMonth(day.getMonth() - RECENT_MONTHS)
+  return `${day.getFullYear()}-${String(day.getMonth() + 1).padStart(2, '0')}-${String(day.getDate()).padStart(2, '0')}`
+}
+// Ongoing: not closed, and a piece is not completed yet, or the final approval is not given
+// yet, or it is approved and still waits for its design number.
+const isOngoing = (sample) =>
+  !isClosed(sample) && (!(sample.completions[1] && sample.completions[2]) || !sample.approvals.final || (isApproved(sample) && !sample.design_no))
+// A sample with no creation date (some old ones) counts as older.
+const isOlderSettled = (sample, from) => !isOngoing(sample) && !(sample.creation_date && sample.creation_date >= from)
+
 // PCS type is worked out from the number of components: 2 components = 2PCS.
 const pcsType = (componentIds) => (componentIds.length ? `${componentIds.length} PCS` : '')
 
@@ -174,12 +189,22 @@ export default function SamplesPage() {
       maybe: samples.filter((sample) => sample.approvals.initial?.decision === 'maybe' && !sample.approvals.final),
     }
   }, [samples])
+  // Older settled samples are left off these lists until searched for (or, for authority
+  // All, until "Show older samples" is ticked).
+  const [showOlder, setShowOlder] = useState(false)
+  const olderIds = useMemo(() => {
+    const from = recentFrom()
+    return new Set(samples.filter((sample) => isOlderSettled(sample, from)).map((sample) => sample.id))
+  }, [samples])
+  const listAll = isAdmin && showOlder
+  const isQuiet = useCallback((sample) => olderIds.has(sample.id), [olderIds])
+  const listed = (rows) => (listAll ? rows.length : rows.filter((sample) => !olderIds.has(sample.id)).length)
 
   const tabs = [
-    { key: 'all', label: 'All samples', count: samples.length },
-    { key: 'completed', label: 'Completed', count: byPieces.completed.length },
-    { key: 'running', label: 'Running', count: byPieces.running.length },
-    { key: 'maybe', label: 'Maybe', count: byPieces.maybe.length },
+    { key: 'all', label: 'All samples', count: listed(byPieces.all) },
+    { key: 'completed', label: 'Completed', count: listed(byPieces.completed) },
+    { key: 'running', label: 'Running', count: listed(byPieces.running) },
+    { key: 'maybe', label: 'Maybe', count: listed(byPieces.maybe) },
     (worksOnSamples || waiting.process.length > 0) && { key: 'process', label: 'Process', count: waiting.process.length },
     data?.access.manages && { key: 'complete', label: 'Mark completed', count: waiting.complete.length },
     (worksOnSamples || waiting.images.length > 0) && { key: 'images', label: 'Images', count: waiting.images.length },
@@ -223,18 +248,6 @@ export default function SamplesPage() {
     await reload()
   }, [reload])
 
-  const confirmComplete = async () => {
-    const { sample, piece } = work
-    setWork(null)
-    try {
-      await callSampleAction('complete_sample_piece', { p_sample_id: sample.id, p_piece: piece })
-      setWorkError('')
-      await reload()
-    } catch (failure) {
-      setWorkError(friendlyError(failure))
-    }
-  }
-
   const confirmSendToCad = async () => {
     const { sample } = work
     setWork(null)
@@ -251,6 +264,15 @@ export default function SamplesPage() {
   const columns = useMemo(() => {
     const { person, component, productType, collection } = lookups
     const componentNames = (row) => row.component_ids.map((id) => component.get(id)).filter(Boolean).sort()
+    // A status as its sign from Masters > Symbols, with the words on hover; search, filter
+    // and export still use the words.
+    const sign = (name, words) => (
+      <HoverCard label={words} content={<p className="gist-heading">{words}</p>}>
+        <span className="tip-text" data-sign={name} aria-label={words}>
+          <StatusSymbol symbols={data?.statusSymbols} name={name} />
+        </span>
+      </HoverCard>
+    )
     return [
       {
         key: 'image',
@@ -278,16 +300,6 @@ export default function SamplesPage() {
         render: (row) => (
           <span className="sample-no-cell">
             <strong title={row.sample_no}>{row.short_no}</strong>
-            {row.is_old && (
-              <span className="badge badge--old" title="An old design, brought in with its design number" data-old-mark>
-                Old
-              </span>
-            )}
-            {row.is_pre_approved && (
-              <span className="badge badge--pre" title="Created as already approved: it skipped the process, piece and approval steps" data-pre-approved-mark>
-                Pre-approved
-              </span>
-            )}
           </span>
         ),
       },
@@ -310,10 +322,7 @@ export default function SamplesPage() {
         key: `piece_${piece}`,
         header: piece === 1 ? '1ST PIECE' : '2ND PIECE',
         value: (row) => PIECE_STATUS_LABEL[pieceStatus(row, piece)],
-        render: (row) => {
-          const status = pieceStatus(row, piece)
-          return <span className={`badge badge--${status}`}>{PIECE_STATUS_LABEL[status]}</span>
-        },
+        render: (row) => sign(`piece_${pieceStatus(row, piece)}`, `${piece === 1 ? '1st' : '2nd'} piece: ${PIECE_STATUS_LABEL[pieceStatus(row, piece)]}`),
       })),
       ...[
         ['initial', 'INITIAL APPROVAL'],
@@ -324,10 +333,10 @@ export default function SamplesPage() {
           header,
           value: (row) => (row.approvals[stage] ? decisionLabel(row.approvals[stage]) : ''),
           render: (row) =>
-            row.approvals[stage] && (
-              <span className={`badge badge--${row.approvals[stage].decision}`}>
-                {decisionLabel(row.approvals[stage])}
-              </span>
+            row.approvals[stage] &&
+            sign(
+              `approval_${row.approvals[stage].decision}`,
+              `${stage === 'initial' ? 'Initial' : 'Final'} approval: ${decisionLabel(row.approvals[stage])}${row.approvals[stage].remarks ? `. ${row.approvals[stage].remarks}` : ''}`,
             ),
         },
         ...(stage === 'initial'
@@ -344,9 +353,7 @@ export default function SamplesPage() {
         key: 'sample_status',
         header: 'STATUS',
         value: (row) => (isClosed(row) ? 'Closed' : 'Open'),
-        render: (row) => (
-          <span className={`badge badge--${isClosed(row) ? 'no' : 'pending'}`}>{isClosed(row) ? 'Closed' : 'Open'}</span>
-        ),
+        render: (row) => sign(isClosed(row) ? 'sample_closed' : 'sample_open', isClosed(row) ? 'Closed: its initial approval is No' : 'Open'),
       },
       { key: 'design_no', header: 'DESIGN NO', value: (row) => row.design_no ?? '' },
       {
@@ -370,11 +377,7 @@ export default function SamplesPage() {
         key: 'fabric_status',
         header: 'FABRIC STATUS',
         value: (row) => FABRIC_STATUS_LABEL[fabricStatus(row)],
-        render: (row) => (
-          <span className={`badge badge--${FABRIC_STATUS_BADGE[fabricStatus(row)]}`}>
-            {FABRIC_STATUS_LABEL[fabricStatus(row)]}
-          </span>
-        ),
+        render: (row) => sign(`fabric_${fabricStatus(row)}`, `Fabric: ${FABRIC_STATUS_LABEL[fabricStatus(row)]}`),
       },
       {
         key: 'accessories',
@@ -386,11 +389,7 @@ export default function SamplesPage() {
         key: 'accessory_status',
         header: 'ACCESSORY STATUS',
         value: (row) => ACCESSORY_STATUS_LABEL[accessoryStatus(row)],
-        render: (row) => (
-          <span className={`badge badge--${ACCESSORY_STATUS_BADGE[accessoryStatus(row)]}`}>
-            {ACCESSORY_STATUS_LABEL[accessoryStatus(row)]}
-          </span>
-        ),
+        render: (row) => sign(`accessory_${accessoryStatus(row)}`, `Accessories: ${ACCESSORY_STATUS_LABEL[accessoryStatus(row)]}`),
       },
       {
         // how many times the sample is in the wishlist; the entries themselves show on hover
@@ -578,6 +577,16 @@ export default function SamplesPage() {
       {tab === 'approval' && (
         <ApprovalTab data={data} onChanged={reload} rows={waiting.approval} lookups={lookups} loading={loading} onOpen={openSample} onApprove={approveFrom} onSendToCad={sendToCadFrom} />
       )}
+      {byPieces[tab] && !loading && !listAll && olderIds.size > 0 && (
+        <p className="hint" data-older-note>
+          {olderIds.size} older finished {olderIds.size === 1 ? 'sample is' : 'samples are'} not listed. Search finds them.{' '}
+          <InfoTip>
+            Listed here: samples created in the last {RECENT_MONTHS} months, and every sample that is still ongoing (a piece not completed, the final
+            approval not given, or approved and waiting for its design number). Typing a sample or design number in Search also finds the older
+            ones.
+          </InfoTip>
+        </p>
+      )}
       {byPieces[tab] && (
       <DataTable
         key={tab}
@@ -585,6 +594,7 @@ export default function SamplesPage() {
         title={{ all: 'Samples', completed: 'Completed samples', running: 'Running samples', maybe: 'Samples with initial approval Maybe' }[tab]}
         columns={columns}
         rows={byPieces[tab]}
+        quietRow={listAll ? undefined : isQuiet}
         rowLabel={(row) => row.sample_no}
         defaultHidden={BAR_HIDDEN}
         renderPhoneBar={phoneBar}
@@ -595,6 +605,11 @@ export default function SamplesPage() {
         toolbar={
           (canCreate || isAdmin) && (
             <div className="toolbar-actions">
+              {isAdmin && (
+                <label className="tick tick--inline" data-show-older>
+                  <input type="checkbox" checked={showOlder} onChange={(event) => setShowOlder(event.target.checked)} /> Show older samples
+                </label>
+              )}
               {isAdmin && data && <OldDesignImport data={data} onDone={reload} />}
               {canCreate && (
                 <button type="button" className="btn btn--primary" onClick={() => setEditing({})}>
@@ -666,13 +681,15 @@ export default function SamplesPage() {
         />
       )}
       {work?.type === 'complete' && (
-        <ConfirmDialog
-          title={`Mark the ${PIECE_LABEL[work.piece]} piece of ${work.sample.sample_no} completed?`}
-          message="After this, nothing more can be sent to a process for this piece. Only a person with authority All can reopen it."
-          confirmLabel="Mark completed"
-          cancelLabel="Not yet"
-          onCancel={() => setWork(null)}
-          onConfirm={confirmComplete}
+        <CompletePieceDialog
+          sample={work.sample}
+          piece={work.piece}
+          onClose={() => setWork(null)}
+          onSaved={async () => {
+            setWork(null)
+            setWorkError('')
+            await reload()
+          }}
         />
       )}
       {viewing && (

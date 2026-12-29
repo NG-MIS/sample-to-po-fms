@@ -5,7 +5,7 @@ import { cadTitle, cadsOfEntry, rowsMissingFabricDetails } from '../lib/cad.js'
 import { KIND_LABEL, LIST_STATUS_LABEL, drawingOfItems, isFabricKind, isLocked, itemsOf, listProgress, listStatus, orderState } from '../lib/materials.js'
 import { canWorkOn } from '../lib/sampleData.js'
 import { setsText } from '../lib/wishlist.js'
-import { CadCard } from './CadParts.jsx'
+import { CadCard, CadFabricDialog } from './CadParts.jsx'
 import { ListStatusTip, MaterialListDialog } from './MaterialParts.jsx'
 
 // What the opened bar of a wishlist item shows on the Material lists screen:
@@ -30,6 +30,7 @@ export function MaterialItemPanel({ entry, data, profile, isAdmin, focus, versio
   // fabric lists with no drawing to sit in: no drawing made yet, or only rows added by hand
   const byHand = cads.length === 0 || (activeId === null && fabricItems.length > 0)
   const [bump, setBump] = useState(0)
+  const [filling, setFilling] = useState(null) // the drawing whose fabric, vendor and rate are being filled
   const [open, setOpen] = useState(() => {
     if (!focus || focus === 'all') return new Set()
     if (!isFabricKind(focus)) return new Set([focus])
@@ -112,6 +113,13 @@ export function MaterialItemPanel({ entry, data, profile, isAdmin, focus, versio
             key={cad.id}
             {...fold(`cad-${cad.id}`)}
             title={cadTitle(cad)}
+            action={
+              canEdit && (
+                <button type="button" className="btn btn--small" data-fill-fabric onClick={() => setFilling(cad.id)}>
+                  Fill fabric
+                </button>
+              )
+            }
             summary={
               <>
                 {active ? <span className="badge badge--completed">In use for this item</span> : <span className="hint">Not in use</span>}
@@ -175,6 +183,20 @@ export function MaterialItemPanel({ entry, data, profile, isAdmin, focus, versio
           {list(kind)}
         </Fold>
       ))}
+      {filling && cads.some((cad) => cad.id === filling) && (
+        <CadFabricDialog
+          cad={cads.find((cad) => cad.id === filling)}
+          data={data}
+          lookups={cadLookups}
+          onClose={() => setFilling(null)}
+          onSaved={async () => {
+            // the lists of the bar start afresh, so a list not saved yet takes the fabric just filled
+            await onReload()
+            setFilling(null)
+            setBump((number) => number + 1)
+          }}
+        />
+      )}
     </div>
   )
 }

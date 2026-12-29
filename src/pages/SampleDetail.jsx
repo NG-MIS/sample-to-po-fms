@@ -7,6 +7,7 @@ import DataTable from '../components/DataTable.jsx'
 import Fold from '../components/Fold.jsx'
 import { ProcessRemarkCard, ProcessRemarkDialog } from './ProcessRemarkParts.jsx'
 import ImageEditor from '../components/ImageEditor.jsx'
+import ImageUpload from '../components/ImageUpload.jsx'
 import Modal, { ConfirmDialog } from '../components/Modal.jsx'
 import PickList from '../components/PickList.jsx'
 import { RemarksView } from '../components/Remarks.jsx'
@@ -620,16 +621,7 @@ export function SampleBody({ sample, data, onChanged }) {
         <ApprovalDialog sample={sample} stage={dialog.stage} correct={Boolean(dialog.correct)} sizeRatios={data.sizeRatios} onClose={() => setDialog(null)} onSaved={saved} />
       )}
       {dialog?.type === 'take-back' && <TakeBackDialog sample={sample} onClose={() => setDialog(null)} onSaved={saved} />}
-      {dialog?.type === 'complete' && (
-        <ConfirmDialog
-          title={`Mark the ${PIECE_LABEL[dialog.piece]} piece completed?`}
-          message="After this, nothing more can be sent to a process for this piece. Only a person with authority All can reopen it."
-          confirmLabel="Mark completed"
-          cancelLabel="Not yet"
-          onCancel={() => setDialog(null)}
-          onConfirm={() => runConfirmed('complete_sample_piece', { p_sample_id: sample.id, p_piece: dialog.piece })}
-        />
-      )}
+      {dialog?.type === 'complete' && <CompletePieceDialog sample={sample} piece={dialog.piece} onClose={() => setDialog(null)} onSaved={saved} />}
       {dialog?.type === 'process-remark' && (
         <ProcessRemarkDialog remark={dialog.remark ?? null} sample={sample} data={data} onClose={() => setDialog(null)} onSaved={saved} />
       )}
@@ -985,6 +977,62 @@ export function EntryDialog({ mode, sample, data, entry, piece, pieces, onClose,
           </p>
         )}
       </form>
+    </Modal>
+  )
+}
+
+// Mark a piece completed, and in the same step add or replace its picture: the 1st sample
+// picture with the 1st piece, the 2nd sample picture with the 2nd. The picture is optional.
+// Used in the opened sample and on the Mark completed tab.
+export function CompletePieceDialog({ sample, piece, onClose, onSaved }) {
+  const stage = STAGES.find((item) => item.key === (piece === 1 ? 'first' : 'second'))
+  const path = stageImagePath(sample, stage.key)
+  const [file, setFile] = useState(null)
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState('')
+
+  const save = async () => {
+    setBusy(true)
+    setError('')
+    try {
+      if (file) {
+        const filePath = await uploadFile(BUCKET, file, 'stage')
+        await call('set_sample_stage_image', { p_sample_id: sample.id, p_stage: stage.key, p_file_path: filePath })
+      }
+      await call('complete_sample_piece', { p_sample_id: sample.id, p_piece: piece })
+      await onSaved()
+    } catch (failure) {
+      setError(friendlyError(failure))
+      setBusy(false)
+    }
+  }
+
+  return (
+    <Modal
+      title={`Mark the ${PIECE_LABEL[piece]} piece of ${sample.sample_no} completed?`}
+      onClose={onClose}
+      dirty={Boolean(file)}
+      width={480}
+      footer={(requestClose) => (
+        <>
+          <button type="button" className="btn" onClick={requestClose}>
+            Not yet
+          </button>
+          <button type="button" className="btn btn--primary" data-complete-piece disabled={busy} onClick={save}>
+            {busy ? 'Saving…' : file ? 'Mark completed and save the picture' : 'Mark completed'}
+          </button>
+        </>
+      )}
+    >
+      <p>After this, nothing more can be sent to a process for this piece. Only a person with authority All can reopen it.</p>
+      <Field label={`${stage.label} picture (optional)`} hint={path ? 'This sample already has this picture. Choose another one to replace it, or leave it as it is.' : 'Add it now if it is ready. The piece can be completed without it.'}>
+        <ImageUpload bucket={BUCKET} path={path} file={file} onFileChange={setFile} onRemove={() => setFile(null)} alt={`${sample.sample_no} ${stage.label.toLowerCase()} picture`} />
+      </Field>
+      {error && (
+        <p className="alert alert--error" role="alert">
+          {error}
+        </p>
+      )}
     </Modal>
   )
 }
