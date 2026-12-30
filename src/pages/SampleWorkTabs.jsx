@@ -200,6 +200,8 @@ export function CompleteTab({ data, onChanged, rows, lookups, loading, onOpen, o
     () => [
       ...sampleColumns(lookups, onOpen, (row) => row.sample),
       ...pieceColumns(),
+      // which piece the sample waits for, in words, so the list can be grouped and filtered by it
+      { key: 'waiting_for', header: 'STAGE', value: (row) => row.pending.map((piece) => (piece === 1 ? '1st pending' : '2nd pending')).join(', ') },
       { key: 'process_count', header: 'PROCESSES DONE', value: (row) => row.processCount },
       {
         key: 'last_received',

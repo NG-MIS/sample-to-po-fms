@@ -55,6 +55,7 @@ Next to discuss: the CAD stage (CAD drawing and its approval).
 
 | Date | What |
 |---|---|
+| 30 Dec 2026 | Mark completed tab: STAGE column (1st pending, 2nd pending) for grouping. Checked with stand-in data |
 | 30 Dec 2026 | The designer of a sample can mark its pieces completed. Database rule tried on live inside a trial that was undone; screens checked with stand-in data |
 | 30 Dec 2026 | One short saved-message strip for the whole app; authority All people in the designer list; designer of LB-2497 to LB-2500 changed to Nihal. Screens: 38 checks with stand-in data pass (2 new, 2 extended), and the app builds. Database: the designer rule was read back on live (the 4 active authority All people now qualify, a plain person does not). Not checked: the strip in a real browser and on a phone, and the words of each message one by one (only the piece-completed ones are in the checks) |
 | 30 Dec 2026 | Bulk design numbers: tick boxes and the suggested run removed; numbers are typed straight into the rows and only filled rows are saved. Screens: 36 checks with stand-in data pass, and the app builds |
