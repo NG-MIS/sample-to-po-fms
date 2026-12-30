@@ -5,6 +5,7 @@ Newest first. A changed decision is not deleted: a new entry is added that repla
 
 | Date | Decision | Reason |
 |---|---|---|
+| 30 Dec 2026 | Bulk design numbers have no tick boxes and no suggested run: the number is typed in the row, and only filled rows are saved | Nihal, after seeing the first version: "remove the tickboxes, and make the deisgn number type directly and submit only the row which has design number filled". This replaces the run of next free numbers chosen earlier the same day |
 | 30 Dec 2026 | Design numbers can be assigned in bulk by authority All, to every non-rejected sample with no design number, regardless of its stage | Nihal: "make a bulk d no aassign system within design number screen, for all authority, and for all non rejected samples with no design number regerdless the stage". This sets aside, for this one action, the rule that a design number comes only after the final approval Yes |
 | 30 Dec 2026 | Bulk numbers are the next free ones in a run in sample number order, each changeable before saving | Nihal chose option 1 |
 | 30 Dec 2026 | Not rejected means: not closed by an initial approval No, and final approval not No. A sample numbered in bulk stays at its stage; the wishlist still waits for the final approval. All numbers of one press are saved together or none | Claude's reading, said to Nihal before building and not objected to; all-or-none so a half-done run never has to be worked out afterwards |
