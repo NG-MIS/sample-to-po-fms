@@ -6,7 +6,7 @@ import {
   componentsWithoutFabric,
   fabricStatus,
   isApproved,
-  isClosed,
+  isRejected,
   pieceStatus,
   stageImagePath,
 } from './sampleData.js'
@@ -20,14 +20,14 @@ const LATER_STAGES = STAGES.filter((stage) => stage.key !== 'concept')
 const pieceStatuses = (sample) => Object.fromEntries(PIECES.map((piece) => [piece.value, pieceStatus(sample, piece.value)]))
 
 // Send and receive: one row per sample that still has a piece which is not
-// completed, on samples the person may work on. On a closed sample nothing more
-// can be sent, so it is listed only while a piece is still out at a vendor,
-// to be received back.
+// completed, on samples the person may work on. A rejected sample (initial
+// approval No, or final approval No) is not waiting for anything more, so it is
+// listed only while a piece is still out at a vendor, to be received back.
 export function processRows(data, profile) {
   return data.samples
     .filter((sample) => canWorkOn(sample, data, profile))
     .map((sample) => {
-      const closed = isClosed(sample)
+      const closed = isRejected(sample)
       const statuses = pieceStatuses(sample)
       return {
         id: sample.id,
@@ -50,7 +50,7 @@ export function processRows(data, profile) {
 // For the people who look after samples, and for a designer on their own samples.
 export function completeRows(data, profile) {
   return data.samples
-    .filter((sample) => canWorkOn(sample, data, profile) && !isClosed(sample))
+    .filter((sample) => canWorkOn(sample, data, profile) && !isRejected(sample))
     .map((sample) => {
       const statuses = pieceStatuses(sample)
       return {
@@ -72,7 +72,7 @@ export function completeRows(data, profile) {
 // sample skipped those steps, so it does not wait here (its pictures can still be added inside it).
 export function imageRows(data, profile) {
   return data.samples
-    .filter((sample) => canWorkOn(sample, data, profile) && !isClosed(sample) && !sample.is_old && !sample.is_pre_approved)
+    .filter((sample) => canWorkOn(sample, data, profile) && !isRejected(sample) && !sample.is_old && !sample.is_pre_approved)
     .filter((sample) => LATER_STAGES.some((stage) => !stageImagePath(sample, stage.key)))
 }
 
@@ -80,7 +80,7 @@ export function imageRows(data, profile) {
 // its fabric status (pending, incomplete or completed).
 export function fabricRows(data, profile) {
   return data.samples
-    .filter((sample) => canWorkOn(sample, data, profile) && !isClosed(sample) && !sample.is_old)
+    .filter((sample) => canWorkOn(sample, data, profile) && !isRejected(sample) && !sample.is_old)
     .map((sample) => ({
       id: sample.id,
       sample,
@@ -92,7 +92,7 @@ export function fabricRows(data, profile) {
 // Accessories: every open sample the person may work on, one row per sample.
 export function accessoryRows(data, profile) {
   return data.samples
-    .filter((sample) => canWorkOn(sample, data, profile) && !isClosed(sample) && !sample.is_old)
+    .filter((sample) => canWorkOn(sample, data, profile) && !isRejected(sample) && !sample.is_old)
     .map((sample) => ({ id: sample.id, sample, status: accessoryStatus(sample) }))
 }
 
@@ -107,5 +107,5 @@ export function designRows(data, profile) {
 // Approval: samples that have no final approval yet and are not closed.
 export function approvalRows(data) {
   if (!data.access.management) return []
-  return data.samples.filter((sample) => !sample.approvals.final && !isClosed(sample))
+  return data.samples.filter((sample) => !sample.approvals.final && !isRejected(sample))
 }

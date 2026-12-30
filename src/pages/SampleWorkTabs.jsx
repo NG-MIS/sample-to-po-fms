@@ -148,7 +148,7 @@ export function ProcessTab({ data, onChanged, rows, lookups, loading, onOpen, on
     <>
       <TabNote>
         One row per sample that still has a piece which is not completed. Send a piece to a process, and receive it
-        here when it comes back. A closed sample is listed only while a piece is still at a vendor, to be received.
+        here when it comes back. A rejected sample is listed only while a piece is still at a vendor, to be received.
       </TabNote>
       <DataTable
         tableId="samples-process-by-sample-bars"

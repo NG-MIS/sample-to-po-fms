@@ -72,11 +72,14 @@ export const decisionLabel = (approval) => DECISION_LABEL[approval.decision]
 
 // A sample is closed when its latest initial approval is No. Everything stops on it.
 export const isClosed = (sample) => sample.approvals.initial?.decision === 'no'
+// Rejected: closed by an initial approval No, or its final approval is No. A rejected sample
+// is not waiting for any work, so it stays off the work tabs of the Samples screen.
+export const isRejected = (sample) => isClosed(sample) || sample.approvals.final?.decision === 'no'
 
 // A sample that can be given a design number in bulk (authority All): it has none, and it is
 // not rejected (not closed by an initial approval No, and its final approval is not No). Its
 // stage does not matter: running, waiting for approval, or approved.
-export const canGetDesignNumber = (sample) => !sample.design_no && !isClosed(sample) && sample.approvals.final?.decision !== 'no'
+export const canGetDesignNumber = (sample) => !sample.design_no && !isRejected(sample)
 export const APPROVAL_STAGES = {
   initial: { label: 'Initial approval', decisions: ['yes', 'no', 'maybe'] },
   final: { label: 'Final approval', decisions: ['yes', 'no'] },
