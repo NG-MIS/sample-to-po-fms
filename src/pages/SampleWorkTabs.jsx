@@ -206,7 +206,7 @@ export function CompleteTab({ data, onChanged, rows, lookups, loading, onOpen, o
         key: 'waiting_for',
         header: 'STAGE',
         value: (row) => row.pending.map((piece) => (piece === 1 ? '1st pending' : '2nd pending')).join(', '),
-        // shown as a sign: the piece number with the Pending sign of Masters > Symbols; the words
+        // shown as one sign from Masters > Symbols (a circle while both pieces are pending, a triangle when only the 2nd is); the words
         // are on hover, and search, grouping, filter and export still use the words
         render: (row) =>
           row.pending.map((piece) => {
@@ -214,8 +214,7 @@ export function CompleteTab({ data, onChanged, rows, lookups, loading, onOpen, o
             return (
               <HoverCard key={piece} label={words} content={<p className="gist-heading">{words}</p>}>
                 <span className="tip-text stage-sign" data-sign={`stage_${piece}`} aria-label={words}>
-                  {piece === 1 ? '①' : '②'}
-                  <StatusSymbol symbols={data?.statusSymbols} name="piece_pending" />
+                  <StatusSymbol symbols={data?.statusSymbols} name={piece === 1 ? 'stage_first_pending' : 'stage_second_pending'} />
                 </span>
               </HoverCard>
             )

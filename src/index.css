@@ -4226,11 +4226,7 @@ p.access-note {
   }
 }
 
-/* Mark completed tab: the piece number with the Pending sign. */
+/* Mark completed tab: the sign of the stage a sample waits at. */
 .stage-sign {
-  display: inline-flex;
-  align-items: center;
-  gap: 3px;
   font-size: 1.15em;
-  white-space: nowrap;
 }

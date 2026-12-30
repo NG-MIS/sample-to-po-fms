@@ -55,6 +55,7 @@ Next to discuss: the CAD stage (CAD drawing and its approval).
 
 | Date | What |
 |---|---|
+| 30 Dec 2026 | Mark completed STAGE as one sign from the Symbols master (circle, triangle). Checked with stand-in data |
 | 30 Dec 2026 | Samples with final approval No are off the work tabs, like closed ones. Checked with stand-in data |
 | 30 Dec 2026 | Mark completed tab: STAGE column (1st pending, 2nd pending) for grouping. Checked with stand-in data |
 | 30 Dec 2026 | The designer of a sample can mark its pieces completed. Database rule tried on live inside a trial that was undone; screens checked with stand-in data |
