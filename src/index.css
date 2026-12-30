@@ -4225,3 +4225,12 @@ p.access-note {
     width: max-content;
   }
 }
+
+/* Mark completed tab: the piece number with the Pending sign. */
+.stage-sign {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  font-size: 1.15em;
+  white-space: nowrap;
+}

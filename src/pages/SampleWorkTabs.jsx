@@ -3,6 +3,7 @@ import ClickableImage from '../components/ClickableImage.jsx'
 import DataTable from '../components/DataTable.jsx'
 import HoverCard from '../components/HoverCard.jsx'
 import Modal from '../components/Modal.jsx'
+import StatusSymbol from '../components/StatusSymbol.jsx'
 import { formatDate } from '../lib/format.js'
 import {
   BUCKET,
@@ -201,7 +202,25 @@ export function CompleteTab({ data, onChanged, rows, lookups, loading, onOpen, o
       ...sampleColumns(lookups, onOpen, (row) => row.sample),
       ...pieceColumns(),
       // which piece the sample waits for, in words, so the list can be grouped and filtered by it
-      { key: 'waiting_for', header: 'STAGE', value: (row) => row.pending.map((piece) => (piece === 1 ? '1st pending' : '2nd pending')).join(', ') },
+      {
+        key: 'waiting_for',
+        header: 'STAGE',
+        value: (row) => row.pending.map((piece) => (piece === 1 ? '1st pending' : '2nd pending')).join(', '),
+        // shown as a sign: the piece number with the Pending sign of Masters > Symbols; the words
+        // are on hover, and search, grouping, filter and export still use the words
+        render: (row) =>
+          row.pending.map((piece) => {
+            const words = piece === 1 ? '1st pending' : '2nd pending'
+            return (
+              <HoverCard key={piece} label={words} content={<p className="gist-heading">{words}</p>}>
+                <span className="tip-text stage-sign" data-sign={`stage_${piece}`} aria-label={words}>
+                  {piece === 1 ? '①' : '②'}
+                  <StatusSymbol symbols={data?.statusSymbols} name="piece_pending" />
+                </span>
+              </HoverCard>
+            )
+          }),
+      },
       { key: 'process_count', header: 'PROCESSES DONE', value: (row) => row.processCount },
       {
         key: 'last_received',
@@ -230,7 +249,7 @@ export function CompleteTab({ data, onChanged, rows, lookups, loading, onOpen, o
         ),
       },
     ],
-    [lookups, onOpen, onComplete],
+    [lookups, onOpen, onComplete, data],
   )
 
   return (
