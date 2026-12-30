@@ -14,6 +14,7 @@ import { readYesNo, splitList } from '../lib/exportFiles.js'
 import { formatDateTime, friendlyError } from '../lib/format.js'
 import { uploadImage } from '../lib/images.js'
 import { supabase } from '../lib/supabase.js'
+import { notify } from '../lib/notice.js'
 
 const AUTHORITY_OPTIONS = [
   { value: 'self', label: 'Self' },
@@ -354,6 +355,7 @@ function UserForm({ person, lists, onClose, onSaved }) {
         p_authority_department_ids: form.authority === 'departments' ? form.authority_department_ids : [],
       })
       if (failure) throw failure
+      notify(`${form.name.trim()} ${isNew ? 'added' : 'saved'}.`)
       await onSaved()
     } catch (failure) {
       setError(friendlyError(failure))

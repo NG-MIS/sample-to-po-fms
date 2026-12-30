@@ -11,6 +11,7 @@ import { fetchRows, nameMap, useLoad } from '../lib/data.js'
 import { readYesNo } from '../lib/exportFiles.js'
 import { formatDateTime, friendlyError } from '../lib/format.js'
 import { supabase } from '../lib/supabase.js'
+import { notify } from '../lib/notice.js'
 
 const IMPORT_FIELDS = [
   { header: 'SIZE', required: true, hint: 'For example 22-38.' },
@@ -220,8 +221,9 @@ function SizeRatioForm({ row, rows, onClose, onSaved }) {
       ? await supabase.from('size_ratios').insert(values)
       : await supabase.from('size_ratios').update(values).eq('id', row.id)
     setBusy(false)
-    if (failure) setError(friendlyError(failure))
-    else onSaved()
+    if (failure) return setError(friendlyError(failure))
+    notify(`Size ${cleanSize}${cleanRatio ? ` ${cleanRatio}` : ''} ${isNew ? 'added' : 'saved'}.`)
+    onSaved()
   }
 
   return (

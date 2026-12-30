@@ -24,6 +24,7 @@ import {
 import { loadSampleData } from '../lib/sampleData.js'
 import { PoTrackDialog } from './ReceivingParts.jsx'
 import TabNote from '../components/TabNote.jsx'
+import { notify } from '../lib/notice.js'
 
 const NOTES = {
   pending: 'POs raised and not received at all yet.',
@@ -40,7 +41,6 @@ export default function ReceivingPage({ kind }) {
   const { profile, isAdmin } = useAuth()
   const { data, loading, error, reload } = useLoad(() => loadSampleData(profile), `sample-data:${profile.id}`)
   const [openId, setOpenId] = useState(null)
-  const [notice, setNotice] = useState('')
   const [params, setParams] = useSearchParams()
   const info = RECEIVE_KINDS[kind]
   const today = todayLocal()
@@ -185,11 +185,6 @@ export default function ReceivingPage({ kind }) {
           {friendlyError(error)}
         </p>
       )}
-      {notice && (
-        <p className="alert alert--ok" role="status">
-          {notice}
-        </p>
-      )}
       <Tabs settled={!loading} tabs={tabs} value={tab} label={`${info.label} receiving views`} onChange={(key) => setParams(key === 'pending' ? {} : { tab: key }, { replace: true })} />
       <TabNote>{NOTES[tab]}</TabNote>
       {tab === 'lots' ? (
@@ -225,7 +220,7 @@ export default function ReceivingPage({ kind }) {
           onClose={() => setOpenId(null)}
           onChanged={async (message) => {
             await reload()
-            setNotice(message)
+            notify(message)
           }}
         />
       )}

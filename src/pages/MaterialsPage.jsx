@@ -37,6 +37,7 @@ import { MaterialItemPanel } from './MaterialPanel.jsx'
 import { wishlistKind } from '../lib/wishlist.js'
 import SampleDetail from './SampleDetail.jsx'
 import TabNote from '../components/TabNote.jsx'
+import { notify } from '../lib/notice.js'
 
 const NOTES = {
   primary_fabric: 'Wishlist items whose primary fabric is still to be listed or ordered. Its PO comes first: the POs of the other three lists wait for it.',
@@ -67,7 +68,6 @@ export default function MaterialsPage() {
   const [raisedAll, setRaisedAll] = useState(null) // { numbers, problem }: the POs just raised together
   const [working, setWorking] = useState(null) // the wishlist item being made ready for a PO
   const [version, setVersion] = useState(0)
-  const [notice, setNotice] = useState('')
   const [params, setParams] = useSearchParams()
 
   const samples = useMemo(() => data?.samples ?? [], [data])
@@ -103,13 +103,11 @@ export default function MaterialsPage() {
 
   const openSample = useCallback((sample) => setViewingId(sample.id), [])
   const openList = useCallback((entry, kind) => {
-    setNotice('')
     setRaising(null)
     setOpened({ entryId: entry.id, kind })
   }, [])
   // A PO asked for from a list inside an opened bar: one vendor, or all of them together.
   const raiseFromBar = useCallback((entry, kind, what) => {
-    setNotice('')
     if (what.all) return setRaisingAll({ entryId: entry.id, kind })
     setOpened({ entryId: entry.id, kind, hidden: true })
     setRaising(what)
@@ -119,7 +117,6 @@ export default function MaterialsPage() {
   // in and confirmed by itself, and the PO opens with the vendor to choose.
   const raisePrimaryAccessories = useCallback(
     async (entry) => {
-      setNotice('')
       const kind = 'primary_accessory'
       const saved = itemsOf(entry, kind)
       const combination = lookups.combination.get(entry.size_ratio_id)
@@ -140,7 +137,7 @@ export default function MaterialsPage() {
         setOpened({ entryId: entry.id, kind })
         setRaising({ family: 'accessory', listKind: kind })
       } catch (failure) {
-        setNotice(friendlyError(failure))
+        notify(friendlyError(failure))
       }
       setWorking(null)
     },
@@ -257,7 +254,7 @@ export default function MaterialsPage() {
       focus={tab}
       version={version}
       onReload={reload}
-      onNotice={setNotice}
+      onNotice={notify}
       onRaise={raiseFromBar}
     />
   )
@@ -271,11 +268,6 @@ export default function MaterialsPage() {
       {error && (
         <p className="alert alert--error" role="alert">
           {friendlyError(error)}
-        </p>
-      )}
-      {notice && (
-        <p className="alert alert--ok" role="status">
-          {notice}
         </p>
       )}
       <Tabs settled={!loading}
@@ -313,7 +305,7 @@ export default function MaterialsPage() {
           onClose={() => (raising?.paused ? setRaising({ ...raising, paused: false }) : setOpened(null))}
           onChanged={async (message) => {
             await reload()
-            setNotice(message)
+            notify(message)
             setVersion((number) => number + 1)
           }}
           onRaise={(what) => (what.all ? setRaisingAll({ entryId: opened.entryId, kind: opened.kind }) : setRaising(what))}
@@ -341,7 +333,7 @@ export default function MaterialsPage() {
             await reload()
             if (raising.listKind || opened.hidden) setOpened(null)
             setRaising(null)
-            setNotice(`${number} raised.`)
+            notify(`${number} raised.`)
             setRaisedNo(number)
             setVersion((value) => value + 1)
           }}
@@ -358,7 +350,7 @@ export default function MaterialsPage() {
             await reload()
             setRaisingAll(null)
             setOpened(null)
-            setNotice(`${numbers.join(', ')} raised.`)
+            notify(`${numbers.join(', ')} raised.`)
             setRaisedAll({ numbers, problem })
             setVersion((value) => value + 1)
           }}

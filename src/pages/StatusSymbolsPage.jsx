@@ -5,6 +5,7 @@ import { useAuth } from '../lib/auth.jsx'
 import { fetchRows, useLoad } from '../lib/data.js'
 import { friendlyError } from '../lib/format.js'
 import { supabase } from '../lib/supabase.js'
+import { notify } from '../lib/notice.js'
 
 // The symbols that say where a list stands on the wishlist: the sign of each, and
 // its colour. Everyone can see them; a person with authority All changes them.
@@ -13,12 +14,10 @@ export default function StatusSymbolsPage() {
   const { data, loading, error, reload } = useLoad(() => fetchRows('status_symbols', 'position'))
   const [typed, setTyped] = useState({}) // key -> { symbol, colour } being changed
   const [busy, setBusy] = useState(null)
-  const [notice, setNotice] = useState('')
   const [problem, setProblem] = useState('')
   const rows = data ?? []
   const shown = (row) => ({ symbol: row.symbol, colour: row.colour, ...typed[row.key] })
   const change = (row, values) => {
-    setNotice('')
     setTyped((previous) => ({ ...previous, [row.key]: { ...shown(row), ...values } }))
   }
   const changed = (row) => shown(row).symbol !== row.symbol || shown(row).colour.toLowerCase() !== row.colour.toLowerCase()
@@ -38,7 +37,7 @@ export default function StatusSymbolsPage() {
     else {
       await reload()
       setTyped((previous) => ({ ...previous, [row.key]: undefined }))
-      setNotice('Symbol saved.')
+      notify(`Symbol ${symbol} saved.`)
     }
     setBusy(null)
   }
@@ -52,11 +51,6 @@ export default function StatusSymbolsPage() {
       {(error || problem) && (
         <p className="alert alert--error" role="alert">
           {problem || friendlyError(error)}
-        </p>
-      )}
-      {notice && (
-        <p className="alert alert--ok" role="status">
-          {notice}
         </p>
       )}
       <div className="table-scroll">

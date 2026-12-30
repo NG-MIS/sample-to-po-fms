@@ -55,6 +55,7 @@ Next to discuss: the CAD stage (CAD drawing and its approval).
 
 | Date | What |
 |---|---|
+| 30 Dec 2026 | One short saved-message strip for the whole app; authority All people in the designer list; designer of LB-2497 to LB-2500 changed to Nihal. Screens: 38 checks with stand-in data pass (2 new, 2 extended), and the app builds. Database: the designer rule was read back on live (the 4 active authority All people now qualify, a plain person does not). Not checked: the strip in a real browser and on a phone, and the words of each message one by one (only the piece-completed ones are in the checks) |
 | 30 Dec 2026 | Bulk design numbers: tick boxes and the suggested run removed; numbers are typed straight into the rows and only filled rows are saved. Screens: 36 checks with stand-in data pass, and the app builds |
 | 30 Dec 2026 | Design numbers in bulk on the Design no tab, for authority All, for every sample without a number that is not rejected, whatever its stage. Database rules 9 of 9 passed on the live database inside a trial that was undone (nothing left behind; the design number run still starts at 4500). Screens: 37 checks with stand-in data pass (5 new), and the app builds. No design number was given by Claude: Nihal does the real assigning |
 | 29 Dec 2026 | Fixed the Maybe remark strip shown as one narrow tall column on a computer (layout only; the stand-in checks cannot see layout, so this one is confirmed only by reading the style rules) |

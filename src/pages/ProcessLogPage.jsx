@@ -20,7 +20,6 @@ export default function ProcessLogPage() {
   const { data, loading, error, reload } = useLoad(() => loadSampleData(profile), `sample-data:${profile.id}`)
   const [viewingId, setViewingId] = useState(null)
   const [sending, setSending] = useState(null) // null, or { sampleId } while a process is being sent from here
-  const [notice, setNotice] = useState('')
 
   const rows = useMemo(
     () => (data?.samples ?? []).flatMap((sample) => sample.entries.map((entry) => ({ ...entry, sample }))),
@@ -111,11 +110,6 @@ export default function ProcessLogPage() {
           {friendlyError(error)}
         </p>
       )}
-      {notice && (
-        <p className="alert alert--ok" role="status">
-          {notice}
-        </p>
-      )}
       <Tabs settled={!loading} tabs={tabs} value={tab} label="Process log views" onChange={(key) => setParams(key === 'all' ? {} : { tab: key }, { replace: true })} />
       <TabNote>
         {tab === 'all' ? 'Every process entry.' : tab === 'completed' ? 'Processes that have been received back.' : 'Processes still at the vendor, not received back yet.'}
@@ -137,7 +131,6 @@ export default function ProcessLogPage() {
                 type="button"
                 className="btn btn--primary"
                 onClick={() => {
-                  setNotice('')
                   setSending({ sampleId: null })
                 }}
               >
@@ -177,10 +170,8 @@ export default function ProcessLogPage() {
           pieces={openPieces(sendingSample)}
           onClose={() => setSending(null)}
           onSaved={async () => {
-            const sampleNo = sendingSample.sample_no
             setSending(null)
             await reload()
-            setNotice(`${sampleNo} sent to process.`)
           }}
         />
       )}

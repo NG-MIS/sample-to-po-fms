@@ -12,6 +12,7 @@ import { BUCKET, callSampleAction, canWorkOn, latestImage, loadSampleData } from
 import { remarkTags } from '../lib/remarks.js'
 import { ProcessRemarkDialog } from './ProcessRemarkParts.jsx'
 import SampleDetail from './SampleDetail.jsx'
+import { notify } from '../lib/notice.js'
 
 // Process remarks of every sample the person can see, in one list: what production must
 // follow, tagged to departments and processes. Filter the DEPARTMENTS or PROCESSES column
@@ -22,7 +23,6 @@ export default function ProcessRemarksPage() {
   const [viewingId, setViewingId] = useState(null)
   const [form, setForm] = useState(null) // null, {} for a new remark, or { remark, sample }
   const [deleting, setDeleting] = useState(null)
-  const [notice, setNotice] = useState('')
   const [problem, setProblem] = useState('')
 
   const rows = useMemo(
@@ -104,7 +104,7 @@ export default function ProcessRemarksPage() {
     try {
       await callSampleAction('delete_process_remark', { p_id: row.id })
       setProblem('')
-      setNotice(`Process remark of ${row.sample.sample_no} deleted.`)
+      notify(`Process remark of ${row.sample.sample_no} deleted.`)
       await reload()
     } catch (failure) {
       setProblem(friendlyError(failure))
@@ -120,11 +120,6 @@ export default function ProcessRemarksPage() {
       {(error || problem) && (
         <p className="alert alert--error" role="alert">
           {problem || friendlyError(error)}
-        </p>
-      )}
-      {notice && (
-        <p className="alert alert--ok" role="status">
-          {notice}
         </p>
       )}
       <DataTable
@@ -153,7 +148,7 @@ export default function ProcessRemarksPage() {
           onSaved={async (message) => {
             setForm(null)
             setProblem('')
-            setNotice(message)
+            notify(message)
             await reload()
           }}
         />

@@ -71,6 +71,7 @@ import {
   ProcessTab,
   ReceiveChooser,
 } from './SampleWorkTabs.jsx'
+import { notify } from '../lib/notice.js'
 
 // The references of a sample, each with its picture from Masters.
 function ReferenceList({ references, size, stacked = false }) {
@@ -136,7 +137,6 @@ export default function SamplesPage() {
   const { data, loading, error, reload } = useLoad(() => loadSampleData(profile), `sample-data:${profile.id}`)
   const [editing, setEditing] = useState(null) // null = closed, {} = new, sample = edit
   const [viewingId, setViewingId] = useState(null)
-  const [notice, setNotice] = useState('')
   const [created, setCreated] = useState(null) // the number of the sample just created
   const [work, setWork] = useState(null) // the action open from a work tab
   const [workError, setWorkError] = useState('')
@@ -257,7 +257,7 @@ export default function SamplesPage() {
     try {
       await callSampleAction('send_sample_to_cad', { p_sample_id: sample.id, p_undo: false })
       setWorkError('')
-      setNotice(`${sample.sample_no} sent to CAD.`)
+      notify(`${sample.sample_no} sent to CAD.`)
       await reload()
     } catch (failure) {
       setWorkError(friendlyError(failure))
@@ -542,11 +542,6 @@ export default function SamplesPage() {
           {friendlyError(error)}
         </p>
       )}
-      {notice && (
-        <p className="alert alert--ok" role="status">
-          {notice}
-        </p>
-      )}
       {workError && (
         <p className="alert alert--error" role="alert">
           {workError}
@@ -680,7 +675,7 @@ export default function SamplesPage() {
           onDone={async (given) => {
             setWork(null)
             setWorkError('')
-            setNotice(`${given} design ${given === 1 ? 'number' : 'numbers'} given.`)
+            notify(`${given} design ${given === 1 ? 'number' : 'numbers'} given.`)
             await reload()
           }}
         />
@@ -693,7 +688,7 @@ export default function SamplesPage() {
             const { sample } = work
             setWork(null)
             setWorkError('')
-            setNotice(`Design number ${number} given to ${sample.sample_no}.`)
+            notify(`Design ${number} given to ${sample.sample_no}.`)
             await reload()
           }}
         />
@@ -744,7 +739,7 @@ export default function SamplesPage() {
           onSaved={async (sampleNo, designNo) => {
             const wasNew = !editing.id
             setEditing(null)
-            setNotice(wasNew ? `Sample ${sampleNo} created.` : `Sample ${sampleNo} updated.`)
+            notify(wasNew ? `Sample ${sampleNo} created.` : `Sample ${sampleNo} updated.`)
             if (wasNew) setCreated({ number: sampleNo, note: designNo ? `Pre-approved. Design number ${designNo}.` : undefined })
             await reload()
           }}
@@ -1057,7 +1052,7 @@ function SampleForm({ sample, lists, isAdmin = false, onClose, onSaved }) {
           label="Designer"
           htmlFor="sample-designer"
           required
-          note={designerOptions.length ? null : 'Nobody qualifies yet. A designer is an active person in department Sample with the role Designer.'}
+          note={designerOptions.length ? null : 'Nobody qualifies yet. A designer is an active person in department Sample with the role Designer, or a person with authority All.'}
         >
           <PickList
             id="sample-designer"

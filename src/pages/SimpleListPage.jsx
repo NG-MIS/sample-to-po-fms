@@ -15,6 +15,7 @@ import { cleanTagName, formatDateTime, friendlyError } from '../lib/format.js'
 import { uploadFile } from '../lib/images.js'
 import { storePictureFromLink, tidyPictureLink } from '../lib/pictureLinks.js'
 import { supabase } from '../lib/supabase.js'
+import { notify } from '../lib/notice.js'
 
 // The import column that holds a link to the picture of a row (masters with pictures).
 const PICTURE_LINK = 'PICTURE LINK'
@@ -326,6 +327,7 @@ function SimpleListForm({ table, singular, picture, hash, extra, optional, choic
         ? await supabase.from(table).insert(values)
         : await supabase.from(table).update(values).eq('id', row.id)
       if (failure) throw failure
+      notify(`${clean} ${isNew ? 'added' : 'saved'}.`)
       onSaved()
     } catch (failure) {
       setError(friendlyError(failure))

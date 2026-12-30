@@ -15,6 +15,7 @@ import { readYesNo } from '../lib/exportFiles.js'
 import { formatDateTime, friendlyError } from '../lib/format.js'
 import { nextSampleNo } from '../lib/numbering.js'
 import { supabase } from '../lib/supabase.js'
+import { notify } from '../lib/notice.js'
 
 const IMPORT_FIELDS = [
   { header: 'SERIES NAME', required: true, hint: 'The name shown on the sample form. Each name can be used once.' },
@@ -180,8 +181,9 @@ function DesignNumbers({ series, isAdmin, onSaved }) {
     setError('')
     const { error: failure } = await supabase.from('design_series').update({ start_number: number }).eq('id', true)
     setBusy(false)
-    if (failure) setError(friendlyError(failure))
-    else onSaved()
+    if (failure) return setError(friendlyError(failure))
+    notify(`Design numbers start at ${number}.`)
+    onSaved()
   }
 
   return (
@@ -249,8 +251,9 @@ function PurchaseSettings({ settings, isAdmin, onSaved }) {
     setError('')
     const { error: failure } = await supabase.from('purchase_settings').update(values).eq('id', true)
     setBusy('')
-    if (failure) setError(friendlyError(failure))
-    else onSaved()
+    if (failure) return setError(friendlyError(failure))
+    notify('Purchase settings saved.')
+    onSaved()
   }
   const saveStart = (event) => {
     event.preventDefault()
@@ -511,8 +514,9 @@ function LotSeriesForm({ row, onClose, onSaved }) {
       ? await supabase.from('lot_series').insert(values)
       : await supabase.from('lot_series').update(values).eq('id', row.id)
     setBusy(false)
-    if (failure) setError(friendlyError(failure))
-    else onSaved()
+    if (failure) return setError(friendlyError(failure))
+    notify(`Lot series ${cleanName} ${isNew ? 'added' : 'saved'}.`)
+    onSaved()
   }
 
   return (
@@ -610,8 +614,9 @@ function SeriesForm({ row, onClose, onSaved }) {
       ? await supabase.from('sample_series').insert(values)
       : await supabase.from('sample_series').update(values).eq('id', row.id)
     setBusy(false)
-    if (failure) setError(friendlyError(failure))
-    else onSaved()
+    if (failure) return setError(friendlyError(failure))
+    notify(`Sample series ${cleanName} ${isNew ? 'added' : 'saved'}.`)
+    onSaved()
   }
 
   return (

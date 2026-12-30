@@ -18,6 +18,7 @@ import { setsText, wishlistKind } from '../lib/wishlist.js'
 import SampleDetail from './SampleDetail.jsx'
 import { WishlistCorrectDialog, WishlistDialog } from './WishlistParts.jsx'
 import TabNote from '../components/TabNote.jsx'
+import { notify } from '../lib/notice.js'
 
 // What an opened bar of the wishlist shows; the bar itself shows the rest.
 const ENTRY_INSIDE = ['wishlist_no', 'sample_no', 'design_no', 'sets', 'cad', 'cad_master', ...KINDS.map((kind) => `list_${kind.key}`), 'designer', 'product_type', 'collection', 'added_by', 'added_on']
@@ -79,7 +80,6 @@ export default function WishlistPage() {
   const [viewingId, setViewingId] = useState(null)
   const [adding, setAdding] = useState(null) // the sample being added to the wishlist
   const [correcting, setCorrecting] = useState(null) // the entry being corrected
-  const [notice, setNotice] = useState('')
   const [params, setParams] = useSearchParams()
 
   const samples = useMemo(() => data?.samples ?? [], [data])
@@ -345,11 +345,6 @@ export default function WishlistPage() {
           {friendlyError(error)}
         </p>
       )}
-      {notice && (
-        <p className="alert alert--ok" role="status">
-          {notice}
-        </p>
-      )}
       <Tabs settled={!loading}
         tabs={tabs}
         value={tab}
@@ -425,7 +420,7 @@ export default function WishlistPage() {
           onClose={() => setAdding(null)}
           onSaved={async (given) => {
             setAdding(null)
-            setNotice(given.length ? `Added to the wishlist: ${given.join(', ')}.` : 'Added to the wishlist.')
+            notify(given.length ? `Added to the wishlist: ${given.join(', ')}.` : 'Added to the wishlist.')
             await reload()
           }}
         />
@@ -438,7 +433,7 @@ export default function WishlistPage() {
           onSaved={async () => {
             const number = correcting.wishlist_no
             setCorrecting(null)
-            setNotice(`${number} changed.`)
+            notify(`${number} changed.`)
             await reload()
           }}
         />

@@ -12,6 +12,7 @@ import { readYesNo } from '../lib/exportFiles.js'
 import { formatDateTime, friendlyError } from '../lib/format.js'
 import { QTY_TYPES, QTY_TYPE_LABEL } from '../lib/sampleAccessories.js'
 import { supabase } from '../lib/supabase.js'
+import { notify } from '../lib/notice.js'
 
 // The primary accessory master: the accessories offered when a primary accessory
 // list is set up with a CAD, each with the unit its table starts with.
@@ -178,6 +179,7 @@ function PrimaryAccessoryForm({ row, all, onClose, onSaved }) {
           : await supabase.from('accessories').insert({ name: clean, is_active: isActive, is_primary: true, default_qty_type: unit })
         : await supabase.from('accessories').update({ name: clean, is_active: isActive, is_primary: isPrimary, default_qty_type: unit }).eq('id', row.id)
       if (failure) throw failure
+      notify(`${clean} ${isNew ? 'added' : 'saved'}.`)
       onSaved()
     } catch (failure) {
       setError(friendlyError(failure))

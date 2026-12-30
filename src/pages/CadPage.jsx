@@ -27,6 +27,7 @@ import { BUCKET, canWorkOn, isReadyForCad, latestImage, loadSampleData } from '.
 import { CadCard, CadFabricDialog, CadForm, PrimaryAccessoryDialog } from './CadParts.jsx'
 import SampleDetail from './SampleDetail.jsx'
 import TabNote from '../components/TabNote.jsx'
+import { notify } from '../lib/notice.js'
 
 function sampleColumns(onOpen, getSample) {
   return [
@@ -72,7 +73,6 @@ export default function CadPage() {
   const [form, setForm] = useState(null) // { cad } to edit, { start } for new
   const [fabricFor, setFabricFor] = useState(null) // { cadId, sampleId }
   const [primary, setPrimary] = useState(null) // { sampleId, sizeRatioId, readOnly }
-  const [notice, setNotice] = useState('')
   const [accessoryView, setAccessoryView] = useState('all') // inside Accessory pending: 'all', 'none' or 'details'
   const [fabricView, setFabricView] = useState('all') // inside Fabric pending: 'all' or 'partial'
   const [doneBox, setDoneBox] = useState(null) // { title, text, number, note }
@@ -155,7 +155,7 @@ export default function CadPage() {
   const done = async (message) => {
     setForm(null)
     setFabricFor(null)
-    if (message) setNotice(message)
+    if (message) notify(message)
     await reload()
   }
 
@@ -326,11 +326,6 @@ export default function CadPage() {
           {friendlyError(error)}
         </p>
       )}
-      {notice && (
-        <p className="alert alert--ok" role="status">
-          {notice}
-        </p>
-      )}
       <Tabs settled={!loading} tabs={tabs} value={tab} label="CAD views" onChange={(key) => setParams(key === 'cads' ? {} : { tab: key }, { replace: true })} />
 
       {tab === 'cads' && (
@@ -465,7 +460,6 @@ export default function CadPage() {
           data={data}
           onClose={() => setForm(null)}
           onSaved={(numbers, serves) => {
-            const message = numbers.length ? `Saved ${numbers.join(', ')}.` : ''
             const note = serves.length ? `Used by wishlist ${serves.length > 1 ? 'items' : 'item'} ${serves.join(', ')}.` : 'No wishlist item of this size and ratio yet.'
             if (!form.cad && numbers.length) {
               setDoneBox({
@@ -475,7 +469,7 @@ export default function CadPage() {
                 note,
               })
             }
-            return done(message)
+            return done()
           }}
           onPrimary={(sample, sizeRatioId) => setPrimary({ sampleId: sample.id, sizeRatioId })}
         />
@@ -486,7 +480,7 @@ export default function CadPage() {
           data={data}
           lookups={lookups}
           onClose={() => setFabricFor(null)}
-          onSaved={() => done(`Fabric of ${fabricCad.cad_no} saved.`)}
+          onSaved={() => done()}
         />
       )}
       {primarySample && (
@@ -497,9 +491,7 @@ export default function CadPage() {
           canEdit={canCad && !primary.readOnly}
           onClose={() => setPrimary(null)}
           onSaved={async () => {
-            const count = primaryLinesFor(primarySample, primary.sizeRatioId).length
             setPrimary(null)
-            setNotice(count ? 'Primary accessory list changed.' : 'Primary accessory list added.')
             await reload()
           }}
         />

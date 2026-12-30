@@ -6,6 +6,7 @@ import { useLoad } from '../lib/data.js'
 import { formatDateTime, friendlyError } from '../lib/format.js'
 import { sheetScript } from '../lib/sheetScript.js'
 import { supabase, supabaseKey, supabaseUrl } from '../lib/supabase.js'
+import { notify } from '../lib/notice.js'
 
 const STEPS = [
   'Open the Google Sheet that is to hold the copy (a new, empty one).',
@@ -51,6 +52,7 @@ export default function SheetCopyPage() {
     setBusy(false)
     if (failure) return setProblem(friendlyError(failure))
     setKey(data)
+    notify('New sheet copy key made.')
     await reload()
   }
 

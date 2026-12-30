@@ -57,6 +57,7 @@ import { formatDateTime, friendlyError } from '../lib/format.js'
 import { QTY_TYPES, QTY_TYPE_LABEL } from '../lib/sampleAccessories.js'
 import { BUCKET, callSampleAction, isReadyForCad, latestImage } from '../lib/sampleData.js'
 import { defaultCombination, ratioOptions, sizeOptions } from '../lib/wishlist.js'
+import { notify } from '../lib/notice.js'
 
 const numberOnly = numberTyped
 const digitsOnly = digitsTyped
@@ -485,6 +486,7 @@ export function CadForm({ cad, start, data, onClose, onSaved, onPrimary, trail }
       }
       // the wishlist items that pick these CADs up: same sample, size and ratio
       const serves = sample.wishlist.filter((entry) => sizes.includes(entry.size_ratio_id)).map((entry) => entry.wishlist_no)
+      notify(`${numbers.join(', ')} saved.`)
       await onSaved(numbers, serves)
     } catch (failure) {
       setSavedKeys(done)
@@ -700,6 +702,7 @@ export function CadFabricDialog({ cad, data, lookups, onClose, onSaved, trail })
     setError('')
     try {
       await callSampleAction('save_cad_fabrics', { p_cad_id: cad.id, p_rows: cadFabricPayload(rows) })
+      notify(`Fabric of ${cad.cad_no} saved.`)
       await onSaved()
     } catch (failure) {
       setError(friendlyError(failure))
@@ -1109,6 +1112,7 @@ export function PrimaryAccessoryDialog({ sample, sizeRatioId, data, canEdit, onC
     setError('')
     try {
       await callSampleAction('set_primary_accessory_not_required', { p_sample_id: sample.id, p_size_ratio_id: sizeRatioId, p_not_required: notRequired })
+      notify(`${sample.design_no ?? sample.sample_no}: CAD accessories ${notRequired ? 'not required' : 'needed again'}.`)
       await onSaved()
     } catch (failure) {
       setError(friendlyError(failure))
@@ -1128,6 +1132,7 @@ export function PrimaryAccessoryDialog({ sample, sizeRatioId, data, canEdit, onC
         p_size_ratio_id: sizeRatioId,
         p_lines: primaryPayload(lines),
       })
+      notify(`CAD accessory list of ${sample.design_no ?? sample.sample_no} saved.`)
       await onSaved()
     } catch (failure) {
       setError(friendlyError(failure))

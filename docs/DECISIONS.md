@@ -5,6 +5,9 @@ Newest first. A changed decision is not deleted: a new entry is added that repla
 
 | Date | Decision | Reason |
 |---|---|---|
+| 30 Dec 2026 | Success messages everywhere, with context, in very few words: 3 to 5, at most 8 to 10 | Nihal: "try to give success messege with context everywhere possible", then "messege in very fiew word, 3-5 words max 8-10 words" |
+| 30 Dec 2026 | The message is one strip on top of the screen that goes by itself after 8 seconds | Claude's choice: many saves happen inside an open bar or box, where a line on top of the page is out of sight; a strip that stayed would cover the screen on a phone |
+| 30 Dec 2026 | People with authority All are in the designer list | Nihal: "show the all permission holder names in designer name list" |
 | 30 Dec 2026 | Bulk design numbers have no tick boxes and no suggested run: the number is typed in the row, and only filled rows are saved | Nihal, after seeing the first version: "remove the tickboxes, and make the deisgn number type directly and submit only the row which has design number filled". This replaces the run of next free numbers chosen earlier the same day |
 | 30 Dec 2026 | Design numbers can be assigned in bulk by authority All, to every non-rejected sample with no design number, regardless of its stage | Nihal: "make a bulk d no aassign system within design number screen, for all authority, and for all non rejected samples with no design number regerdless the stage". This sets aside, for this one action, the rule that a design number comes only after the final approval Yes |
 | 30 Dec 2026 | Bulk numbers are the next free ones in a run in sample number order, each changeable before saving | Nihal chose option 1 |

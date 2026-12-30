@@ -4173,3 +4173,55 @@ p.access-note {
 .bulk-design-number {
   max-width: 160px;
 }
+
+/* The one "saved" message of the app: a small green strip on top, over any open box. */
+.notice-strip {
+  position: fixed;
+  top: 12px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 1200;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  max-width: min(92vw, 640px);
+  padding: 8px 10px 8px 12px;
+  border: 1px solid var(--ok);
+  border-radius: 999px;
+  background: var(--ok-soft);
+  color: var(--ok);
+  font-weight: 600;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.16);
+  animation: notice-in 0.18s ease-out;
+}
+.notice-tick {
+  flex: none;
+}
+.notice-text {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.notice-close {
+  flex: none;
+  border: 0;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+  padding: 2px 6px;
+  border-radius: 999px;
+}
+.notice-close:hover {
+  background: rgba(0, 0, 0, 0.08);
+}
+@keyframes notice-in {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -8px);
+  }
+}
+@media (max-width: 640px) {
+  .notice-strip {
+    border-radius: 14px;
+    width: max-content;
+  }
+}

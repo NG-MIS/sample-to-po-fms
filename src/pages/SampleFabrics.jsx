@@ -19,6 +19,7 @@ import {
   newFabricValue,
   toFabricLines,
 } from '../lib/sampleFabrics.js'
+import { notify } from '../lib/notice.js'
 
 const sameText = (a, b) => a.toLowerCase() === b.toLowerCase()
 
@@ -183,6 +184,7 @@ export function FabricDialog({ sample, data, onClose, onSaved }) {
     setError('')
     try {
       await callSampleAction('save_sample_fabrics', { p_sample_id: sample.id, p_lines: fabricPayload(lines) })
+      notify(`Fabrics of ${sample.sample_no} saved.`)
       await onSaved()
     } catch (failure) {
       setError(friendlyError(failure))

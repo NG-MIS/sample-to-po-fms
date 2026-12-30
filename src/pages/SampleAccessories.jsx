@@ -20,6 +20,7 @@ import {
 } from '../lib/sampleAccessories.js'
 import { callSampleAction } from '../lib/sampleData.js'
 import { LEVELS } from '../lib/sampleFabrics.js'
+import { notify } from '../lib/notice.js'
 
 const sameText = (a, b) => a.toLowerCase() === b.toLowerCase()
 const numberOnly = numberTyped
@@ -234,6 +235,7 @@ export function AccessoryDialog({ sample, data, onClose, onSaved }) {
     setError('')
     try {
       await callSampleAction('save_sample_accessories', { p_sample_id: sample.id, p_lines: accessoryPayload(lines) })
+      notify(`Accessories of ${sample.sample_no} saved.`)
       await onSaved()
     } catch (failure) {
       setError(friendlyError(failure))

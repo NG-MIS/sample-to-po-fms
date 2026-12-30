@@ -438,7 +438,8 @@ export async function loadSampleData(profile) {
       }))
       .sort((a, b) => a.name.localeCompare(b.name)),
     designers: people.filter(
-      (person) => person.is_active && person.department_id === sampleDepartment && designerIds.has(person.id),
+      // designers of department Sample, and every person with authority All
+      (person) => person.is_active && ((person.department_id === sampleDepartment && designerIds.has(person.id)) || person.authority === 'all'),
     ),
     access: {
       // Looks after the Sample department: may mark pieces completed, and work on any sample.

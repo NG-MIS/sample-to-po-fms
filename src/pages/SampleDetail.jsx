@@ -46,6 +46,7 @@ import {
   sampleTags,
   stageImagePath,
 } from '../lib/sampleData.js'
+import { notify } from '../lib/notice.js'
 
 const DENIM_LABEL = { denim: 'Denim', non_denim: 'Non denim' }
 
@@ -130,11 +131,12 @@ export function SampleBody({ sample, data, onChanged }) {
     await onChanged()
   }
 
-  const runConfirmed = async (name, args) => {
+  const runConfirmed = async (name, args, message) => {
     setDialog(null)
     try {
       await call(name, args)
       setError('')
+      notify(message)
       await onChanged()
     } catch (failure) {
       setError(friendlyError(failure))
@@ -632,7 +634,7 @@ export function SampleBody({ sample, data, onChanged }) {
           confirmLabel="Delete"
           cancelLabel="Cancel"
           onCancel={() => setDialog(null)}
-          onConfirm={() => runConfirmed('delete_process_remark', { p_id: dialog.remark.id })}
+          onConfirm={() => runConfirmed('delete_process_remark', { p_id: dialog.remark.id }, `Process remark of ${sample.sample_no} deleted.`)}
         />
       )}
       {dialog?.type === 'to-cad' && (
@@ -642,7 +644,7 @@ export function SampleBody({ sample, data, onChanged }) {
           confirmLabel="Send to CAD"
           cancelLabel="Cancel"
           onCancel={() => setDialog(null)}
-          onConfirm={() => runConfirmed('send_sample_to_cad', { p_sample_id: sample.id, p_undo: false })}
+          onConfirm={() => runConfirmed('send_sample_to_cad', { p_sample_id: sample.id, p_undo: false }, `${sample.sample_no} sent to CAD.`)}
         />
       )}
       {dialog?.type === 'from-cad' && (
@@ -652,7 +654,7 @@ export function SampleBody({ sample, data, onChanged }) {
           confirmLabel="Take back"
           cancelLabel="Cancel"
           onCancel={() => setDialog(null)}
-          onConfirm={() => runConfirmed('send_sample_to_cad', { p_sample_id: sample.id, p_undo: true })}
+          onConfirm={() => runConfirmed('send_sample_to_cad', { p_sample_id: sample.id, p_undo: true }, `${sample.sample_no} taken back from CAD.`)}
         />
       )}
       {dialog?.type === 'reopen' && (
@@ -662,7 +664,7 @@ export function SampleBody({ sample, data, onChanged }) {
           confirmLabel="Reopen"
           cancelLabel="Cancel"
           onCancel={() => setDialog(null)}
-          onConfirm={() => runConfirmed('reopen_sample_piece', { p_sample_id: sample.id, p_piece: dialog.piece })}
+          onConfirm={() => runConfirmed('reopen_sample_piece', { p_sample_id: sample.id, p_piece: dialog.piece }, `${PIECE_LABEL[dialog.piece] ?? 'Piece'} of ${sample.sample_no} opened again.`)}
         />
       )}
     </div>
@@ -727,6 +729,7 @@ export function StageImageButton({ sample, stage, onSaved, onError, label }) {
     try {
       const filePath = await uploadFile(BUCKET, file, 'stage')
       await call('set_sample_stage_image', { p_sample_id: sample.id, p_stage: stage.key, p_file_path: filePath })
+      notify(`${stage.label} picture of ${sample.sample_no} added.`)
       await onSaved()
     } catch (failure) {
       onError(friendlyError(failure))
@@ -839,6 +842,8 @@ export function EntryDialog({ mode, sample, data, entry, piece, pieces, onClose,
           ...extra,
         })
       }
+      const processName = names.process.get(mode === 'receive' ? entry.process_id : form.process_id) ?? 'process'
+      notify(mode === 'send' ? `${sample.sample_no} sent to ${processName}.` : mode === 'receive' ? `${sample.sample_no} received from ${processName}.` : `${processName} entry of ${sample.sample_no} corrected.`)
       await onSaved()
     } catch (failure) {
       setError(friendlyError(failure))
@@ -1000,6 +1005,7 @@ export function CompletePieceDialog({ sample, piece, onClose, onSaved }) {
         await call('set_sample_stage_image', { p_sample_id: sample.id, p_stage: stage.key, p_file_path: filePath })
       }
       await call('complete_sample_piece', { p_sample_id: sample.id, p_piece: piece })
+      notify(`${stage.label} of ${sample.sample_no} completed${file ? ', picture added' : ''}.`)
       await onSaved()
     } catch (failure) {
       setError(friendlyError(failure))
@@ -1057,6 +1063,7 @@ export function TakeBackDialog({ sample, onClose, onSaved }) {
     setError('')
     try {
       await call('take_back_final_approval', { p_sample_id: sample.id, p_remarks: remarks })
+      notify(`${sample.sample_no} back to initial approval.`)
       await onSaved()
     } catch (failure) {
       setError(friendlyError(failure))
@@ -1145,6 +1152,7 @@ export function ApprovalDialog({ sample, stage, correct = false, sizeRatios, cad
           p_correct: correct,
         })
       }
+      notify(wishEntries.length > 0 ? `${sample.sample_no}: final Yes, added to wishlist.` : `${sample.sample_no}: ${info.label.replace(' approval', '').toLowerCase()} ${DECISION_LABEL[decision] ?? decision}.`)
       await onSaved()
     } catch (failure) {
       setError(friendlyError(failure))

@@ -13,6 +13,7 @@ import { poMessage } from '../lib/poMessage.js'
 import { PoForm, PoLinesTable, PoView } from './PoParts.jsx'
 import { PoStandingBadge, PoTrackDialog } from './ReceivingParts.jsx'
 import { PO_RECEIVE_LABEL, poReceiveStatus } from '../lib/receiving.js'
+import { notify } from '../lib/notice.js'
 
 const STATUS_LABEL = { raised: 'Raised', cancelled: 'Cancelled' }
 const TYPE_LABEL = { primary: 'Primary', secondary: 'Secondary' }
@@ -36,7 +37,6 @@ export default function PurchaseOrdersPage({ family }) {
   const [editingId, setEditingId] = useState(null)
   const [adding, setAdding] = useState(false)
   const [trackingId, setTrackingId] = useState(null)
-  const [notice, setNotice] = useState('')
   const [messageNo, setMessageNo] = useState(null) // the PO whose WhatsApp message is shown
   const [raised, setRaised] = useState(false) // it was raised just now
   const [copiedNo, setCopiedNo] = useState(null) // the PO whose message was copied just now
@@ -231,11 +231,6 @@ export default function PurchaseOrdersPage({ family }) {
           {friendlyError(error)}
         </p>
       )}
-      {notice && (
-        <p className="alert alert--ok" role="status">
-          {notice}
-        </p>
-      )}
       <Tabs settled={!loading} tabs={tabs} value={tab} label="Purchase order views" onChange={(key) => setParams(key === 'primary' ? {} : { tab: key }, { replace: true })} />
       {tab !== 'lines' && (
         <DataTable
@@ -278,7 +273,7 @@ export default function PurchaseOrdersPage({ family }) {
           onChanged={async (message) => {
             await reload()
             setViewingId(null)
-            setNotice(message)
+            notify(message)
           }}
         />
       )}
@@ -290,7 +285,7 @@ export default function PurchaseOrdersPage({ family }) {
           onSaved={async (number) => {
             await reload()
             setEditingId(null)
-            setNotice(`${number} changed.`)
+            notify(`${number} changed.`)
           }}
         />
       )}
@@ -303,7 +298,7 @@ export default function PurchaseOrdersPage({ family }) {
           onClose={() => setTrackingId(null)}
           onChanged={async (message) => {
             await reload()
-            setNotice(message)
+            notify(message)
           }}
         />
       )}
@@ -328,7 +323,7 @@ export default function PurchaseOrdersPage({ family }) {
           onSaved={async (number) => {
             await reload()
             setAdding(false)
-            setNotice(`${number} raised.`)
+            notify(`${number} raised.`)
             setRaised(true)
             setMessageNo(number)
           }}
