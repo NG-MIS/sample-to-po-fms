@@ -106,7 +106,8 @@ export function SampleBody({ sample, data, onChanged }) {
   // On a closed sample everything stops; a piece already at a vendor can still be received back.
   const canWork = mayWork && !closed
   const canReceive = mayWork
-  const canComplete = data.access.manages && !closed
+  // pieces are marked completed by the people who work on the sample: its designer too
+  const canComplete = mayWork && !closed
   const canApprove = data.access.management && !closed
 
   const names = useMemo(

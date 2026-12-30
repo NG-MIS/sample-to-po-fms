@@ -47,10 +47,10 @@ export function processRows(data, profile) {
 
 // Mark completed: one row per sample with a piece that is Pending (nothing out
 // at a vendor, not completed). The 2nd sample waits until the 1st is completed.
-export function completeRows(data) {
-  if (!data.access.manages) return []
+// For the people who look after samples, and for a designer on their own samples.
+export function completeRows(data, profile) {
   return data.samples
-    .filter((sample) => !isClosed(sample))
+    .filter((sample) => canWorkOn(sample, data, profile) && !isClosed(sample))
     .map((sample) => {
       const statuses = pieceStatuses(sample)
       return {

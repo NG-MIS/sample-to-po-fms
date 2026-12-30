@@ -170,7 +170,7 @@ export default function SamplesPage() {
       data
         ? {
             process: processRows(data, profile),
-            complete: completeRows(data),
+            complete: completeRows(data, profile),
             images: imageRows(data, profile),
             fabrics: fabricRows(data, profile),
             accessories: accessoryRows(data, profile),
@@ -209,7 +209,7 @@ export default function SamplesPage() {
     { key: 'running', label: 'Running', count: listed(byPieces.running) },
     { key: 'maybe', label: 'Maybe', count: listed(byPieces.maybe) },
     (worksOnSamples || waiting.process.length > 0) && { key: 'process', label: 'Process', count: waiting.process.length },
-    data?.access.manages && { key: 'complete', label: 'Mark completed', count: waiting.complete.length },
+    (worksOnSamples || waiting.complete.length > 0) && { key: 'complete', label: 'Mark completed', count: waiting.complete.length },
     (worksOnSamples || waiting.images.length > 0) && { key: 'images', label: 'Images', count: waiting.images.length },
     (worksOnSamples || waiting.fabrics.length > 0) && {
       key: 'fabrics',

@@ -5,6 +5,7 @@ Newest first. A changed decision is not deleted: a new entry is added that repla
 
 | Date | Decision | Reason |
 |---|---|---|
+| 30 Dec 2026 | The designer can mark pieces completed, for their own samples only; opening again stays with authority All | Nihal: "give mark completed permission too to designer". Own samples only is Claude's reading, in line with everything else a designer may do |
 | 30 Dec 2026 | Success messages everywhere, with context, in very few words: 3 to 5, at most 8 to 10 | Nihal: "try to give success messege with context everywhere possible", then "messege in very fiew word, 3-5 words max 8-10 words" |
 | 30 Dec 2026 | The message is one strip on top of the screen that goes by itself after 8 seconds | Claude's choice: many saves happen inside an open bar or box, where a line on top of the page is out of sight; a strip that stayed would cover the screen on a phone |
 | 30 Dec 2026 | People with authority All are in the designer list | Nihal: "show the all permission holder names in designer name list" |
