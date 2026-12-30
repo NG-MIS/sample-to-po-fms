@@ -198,6 +198,30 @@ export function PoForm({ entry, family, vendorId, listKind, ofKind, carry, onEdi
   const chosenAmounts = amounts.filter((_, index) => lines[index].on)
   const grandTotal = chosenAmounts.length && chosenAmounts.every((amount) => amount !== null) ? chosenAmounts.reduce((sum, amount) => sum + amount, 0) : null
 
+  // Live figures of a PO from a list. For every line: how many pieces its total qty covers,
+  // and how far it is from what the lot needs (extra or short). For the PO: the pieces all its
+  // ticked lines cover together, which is what the line that covers the fewest allows.
+  const lotQty = grocery && Number(qty) > 0 ? Number(qty) : null
+  const figures = lines.map((line, index) => {
+    const total = totals[index].total
+    return {
+      covers: total !== undefined ? piecesCovered(total, line.perPiece) : null,
+      balance: total !== undefined && line.needed !== null ? Math.round((total - line.needed) * 100) / 100 : null,
+    }
+  })
+  const counted = lines.map((line, index) => ({ line, covers: figures[index].covers })).filter((row) => row.line.on && row.line.perPiece > 0)
+  const leastCovered = counted.filter((row) => row.covers !== null).reduce((least, row) => (least === null || row.covers < least.covers ? row : least), null)
+  const poCovers = leastCovered?.covers ?? null
+  const heldBackBy = leastCovered ? [poLineName(leastCovered.line, lookups), leastCovered.line.dimension].filter(Boolean).join(' ') : ''
+  const withoutQty = counted.filter((row) => row.covers === null).length
+  // a section of "Raise all POs" tells the top what it covers
+  const tellFigures = batch?.onFigures
+  useEffect(() => {
+    tellFigures?.(poCovers, heldBackBy)
+    // only a change of the figures is told
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [poCovers, heldBackBy])
+
   // The wishlist quantity can be changed here: everything needed is worked out again.
   const qtyChanged = grocery && String(entry.qty) !== qty.trim()
   const [raisedFrom, setRaisedFrom] = useState(null)
@@ -422,6 +446,34 @@ export function PoForm({ entry, family, vendorId, listKind, ofKind, carry, onEdi
           </Field>
         </div>
 
+        {grocery && lines.length > 0 && (
+          <div className="po-live" data-po-live>
+            <span className="po-live-item">
+              <span className="po-live-label">Lot qty</span>
+              <strong data-live-lot>{lotQty !== null ? `${lotQty} pcs` : '—'}</strong>
+            </span>
+            <span className={`po-live-item${poCovers !== null && lotQty !== null ? (poCovers < lotQty ? ' po-live-item--short' : ' po-live-item--ok') : ''}`} data-live-covers>
+              <span className="po-live-label">This PO covers</span>
+              <strong>{poCovers !== null ? `${poCovers}${lotQty !== null ? ` of ${lotQty}` : ''} pcs` : '—'}</strong>
+              {poCovers !== null && lotQty !== null && poCovers < lotQty && <span className="po-live-note">{lotQty - poCovers} pcs less, held back by {heldBackBy}</span>}
+              {withoutQty > 0 && (
+                <span className="po-live-note">
+                  {withoutQty} {withoutQty === 1 ? 'line has' : 'lines have'} no qty yet
+                </span>
+              )}
+            </span>
+            <span className="po-live-item">
+              <span className="po-live-label">Ticked lines</span>
+              <strong>
+                {chosen.length} of {lines.length}
+              </strong>
+            </span>
+            <span className="po-live-item">
+              <span className="po-live-label">Total amount</span>
+              <strong data-live-amount>{grandTotal !== null ? formatMoney(grandTotal) : '—'}</strong>
+            </span>
+          </div>
+        )}
         {grocery && (
           <div className="table-scroll">
             <table className="cad-table material-table po-grocery" data-po-grocery>
@@ -450,7 +502,11 @@ export function PoForm({ entry, family, vendorId, listKind, ofKind, carry, onEdi
                   const name = poLineName(line, lookups)
                   const single = /^\d+(\.\d+)?$/.test(line.qty_text.trim()) ? Number(line.qty_text) : null
                   const eachCovers = single !== null ? piecesCovered(single, line.perPiece) : null
-                  const allCovers = total.total !== undefined ? piecesCovered(total.total, line.perPiece) : null
+                  const allCovers = figures[index].covers
+                  const balance = figures[index].balance
+                  // one qty per colour (100+200+300): the pieces each colour covers
+                  const parts = !total.error && line.qty_text.includes('+') ? line.qty_text.replace(/\s/g, '').split('+').map(Number) : []
+                  const perColour = parts.length === line.colours.length ? parts.map((part, at) => ({ colour: line.colours[at], covers: piecesCovered(part, line.perPiece) })).filter((row) => row.covers !== null) : []
                   return (
                     <tr key={line.key} data-po-line={index + 1} className={line.on ? undefined : 'po-grocery-off'}>
                       <td data-label="On this PO">
@@ -480,7 +536,20 @@ export function PoForm({ entry, family, vendorId, listKind, ofKind, carry, onEdi
                         </span>
                       </td>
                       <td data-label="Needed" data-needed title={line.required}>
-                        {line.needed !== null ? `${formatQty(line.needed)} ${line.unit}` : '—'}
+                        {line.needed !== null ? (
+                          <>
+                            <strong data-needed-qty>
+                              {formatQty(line.needed)} {line.unit}
+                            </strong>
+                            {lotQty !== null && (
+                              <span className="po-grocery-under" data-needed-for>
+                                for {lotQty} pcs
+                              </span>
+                            )}
+                          </>
+                        ) : (
+                          '—'
+                        )}
                       </td>
                       <td data-label="Colours">
                         {noColours ? (
@@ -517,8 +586,13 @@ export function PoForm({ entry, family, vendorId, listKind, ofKind, carry, onEdi
                         />
                         <span className="po-grocery-under">
                           {line.unit}
-                          {eachCovers !== null && <span data-covers> ≈ {eachCovers} pcs</span>}
+                          {eachCovers !== null && line.colours.length > 1 && <span data-covers>, {eachCovers} pcs each colour</span>}
                         </span>
+                        {perColour.length > 0 && (
+                          <span className="po-grocery-under po-grocery-under--wrap" data-covers-colours>
+                            {perColour.map((row) => `${row.colour} ${row.covers} pcs`).join(', ')}
+                          </span>
+                        )}
                         {line.needed !== null && !line.qtyOwn && line.colours.length > 1 && (
                           <span className="po-grocery-under" data-qty-split title="What is needed is divided equally between the colours, each share rounded up to the next 5. Type a qty to set it yourself.">
                             {formatQty(line.needed)} ÷ {line.colours.length}
@@ -528,9 +602,14 @@ export function PoForm({ entry, family, vendorId, listKind, ofKind, carry, onEdi
                       </td>
                       <td data-label="Total qty">
                         <span data-total-qty>{total.total !== undefined ? `${formatQty(total.total)} ${line.unit}` : '—'}</span>
-                        {allCovers !== null && (line.colours.length > 1 || single === null) && (
-                          <span className="po-grocery-under" data-covers-total>
-                            ≈ {allCovers} pcs
+                        {allCovers !== null && (
+                          <span className={`po-pill${lotQty !== null ? (allCovers < lotQty ? ' po-pill--short' : ' po-pill--ok') : ''}`} data-covers-total>
+                            Covers {allCovers} pcs
+                          </span>
+                        )}
+                        {balance !== null && balance !== 0 && (
+                          <span className={`po-grocery-under ${balance < 0 ? 'po-balance--short' : 'po-balance--extra'}`} data-balance>
+                            {formatQty(Math.abs(balance))} {line.unit} {balance < 0 ? 'short' : 'extra'}
                           </span>
                         )}
                       </td>
@@ -826,7 +905,7 @@ export function PoForm({ entry, family, vendorId, listKind, ofKind, carry, onEdi
           Total amount: <strong data-po-total>{grandTotal !== null ? formatMoney(grandTotal) : '—'}</strong>
         </p>
         <InfoTip>
-          {grocery ? 'Untick a line to leave it for another PO. ' : ''}
+          {grocery ? 'Untick a line to leave it for another PO. The strip on top is live: the lot qty, the pieces this PO covers (what its ticked line that covers the fewest allows) and the amount. On each line, Needed is what the lot qty requires, Covers is how many pieces the qty you are ordering is enough for, and extra or short is the difference from Needed. ' : ''}
           Qty is for one colour: one number is taken for every colour (100 with 3 colours = 300). Or write one number
           per colour joined with +, like 100+200+300. Until you type a qty, what is needed is divided equally between
           the colours, each share rounded up to the next 5.

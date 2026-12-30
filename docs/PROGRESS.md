@@ -55,6 +55,7 @@ Next to discuss: the CAD stage (CAD drawing and its approval).
 
 | Date | What |
 |---|---|
+| 30 Dec 2026 | PO from a list: live figures as a strip on top and labels on each line, also on Raise all POs. Screens: 41 checks with stand-in data pass (1 new), and the app builds. Not checked: a real browser and the phone view, accessory POs by hand (the check is on a fabric PO) |
 | 30 Dec 2026 | Mark completed STAGE as one sign from the Symbols master (circle, triangle). Checked with stand-in data |
 | 30 Dec 2026 | Samples with final approval No are off the work tabs, like closed ones. Checked with stand-in data |
 | 30 Dec 2026 | Mark completed tab: STAGE column (1st pending, 2nd pending) for grouping. Checked with stand-in data |

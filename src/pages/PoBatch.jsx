@@ -33,9 +33,13 @@ export function PoBatchForm({ entry, kind, data, onClose, onSaved, onListChanged
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   const sections = useRef({})
+  const [figures, setFigures] = useState({}) // vendor id -> the pieces its section covers, and the material that holds it back
   const live = vendorIds.filter((id) => !removed.includes(id))
   const code = (id) => allVendors.find((row) => row.id === id)?.code ?? ''
   const qtyChanged = String(entry.qty) !== qty.trim()
+  // all POs together cover what the section that covers the fewest allows
+  const least = live.map((id) => ({ id, ...figures[id] })).filter((row) => row.covers !== null && row.covers !== undefined).reduce((low, row) => (low === null || row.covers < low.covers ? row : low), null)
+  const lotQty = Number(qty) > 0 ? Number(qty) : null
 
   const typedEverywhere = () => Object.fromEntries(live.filter((id) => sections.current[id]).map((id) => [id, sections.current[id].typed()]))
 
@@ -130,6 +134,26 @@ export function PoBatchForm({ entry, kind, data, onClose, onSaved, onListChanged
             <input id="po-batch-date" type="date" className="input" max={todayLocal()} value={orderDate} onChange={(event) => setOrderDate(event.target.value)} />
           </Field>
         </div>
+        {least && (
+          <div className="po-live" data-po-batch-live>
+            <span className="po-live-item">
+              <span className="po-live-label">Lot qty</span>
+              <strong>{lotQty !== null ? `${lotQty} pcs` : '—'}</strong>
+            </span>
+            <span className={`po-live-item${lotQty !== null ? (least.covers < lotQty ? ' po-live-item--short' : ' po-live-item--ok') : ''}`}>
+              <span className="po-live-label">All {live.length} POs together cover</span>
+              <strong>
+                {least.covers}
+                {lotQty !== null ? ` of ${lotQty}` : ''} pcs
+              </strong>
+              {lotQty !== null && least.covers < lotQty && (
+                <span className="po-live-note">
+                  {lotQty - least.covers} pcs less, held back by {least.by} ({code(least.id)})
+                </span>
+              )}
+            </span>
+          </div>
+        )}
         <InfoTip>
           One section per vendor; each becomes a purchase order of its own, with its own WhatsApp message. Changing the wishlist qty works
           out every section again. Remove a section to raise that PO later: its materials stay pending on the list.
@@ -141,7 +165,13 @@ export function PoBatchForm({ entry, kind, data, onClose, onSaved, onListChanged
             ref={(handle) => {
               sections.current[id] = handle
             }}
-            batch={{ qty, orderDate, heading: vendorLabel(allVendors.find((row) => row.id === id)), onRemove: () => setRemoved((previous) => [...previous, id]) }}
+            batch={{
+              qty,
+              orderDate,
+              heading: vendorLabel(allVendors.find((row) => row.id === id)),
+              onRemove: () => setRemoved((previous) => [...previous, id]),
+              onFigures: (covers, by) => setFigures((previous) => (previous[id]?.covers === covers && previous[id]?.by === by ? previous : { ...previous, [id]: { covers, by } })),
+            }}
             entry={entry}
             family={family}
             vendorId={id}

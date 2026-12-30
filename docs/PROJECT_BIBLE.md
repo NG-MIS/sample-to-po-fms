@@ -554,6 +554,14 @@ WhatsApp when that vendor has a number. If a later PO is refused, the ones alrea
 and are shown, and the refusal is said. A PO is still never primary and secondary together, so the
 button works within one list.
 
+**Live figures (from 30 Dec 2026).** A PO from a list shows, live: on top the lot qty, the pieces
+this PO covers (what its ticked line that covers the fewest allows, with the material that holds it
+back when it is less than the lot) and the amount; on each line what the lot needs, the pieces the
+ordered qty covers, and how much it is extra or short of what is needed. On Raise all POs the top also
+says what all POs together cover. Pieces covered are worked out on what one garment needs, without
+the tolerance; Needed includes the tolerance, so ordering exactly what is needed covers a little more
+than the lot.
+
 **A PO from a list takes the confirmed list as it is (from 29 Dec 2026).** The Edit button on a row,
 which opened the list from the PO, is gone: the list is finalised on Material lists. On the PO a row
 can be unticked, its qty changed and marked Not required (View still shows its details); colours,
@@ -934,6 +942,7 @@ Newest first.
 
 | Date | Change |
 |---|---|
+| 30 Dec 2026 | **PO from a list: live figures shown clearly (see 2.7).** (1) A **strip on top** of the lines: Lot qty, **This PO covers N of LOT pcs** (green when the lot is covered, red with "X pcs less, held back by MATERIAL" when not; it is what the ticked line that covers the fewest pieces allows), ticked lines, and the total amount. (2) **On each line:** NEEDED in bold with "for LOT pcs" under it; under TOTAL QTY a label **Covers N pcs** (green or red against the lot) and **X mtr extra** (green) or **X mtr short** (red) against Needed; with several colours, the pieces of each colour ("N pcs each colour", or colour by colour when one qty per colour is written). The small "≈ N pcs" is gone. (3) **Raise all POs:** every vendor section has its own strip, and the top says what **all POs together** cover and which material and vendor hold it back. Everything follows the lot qty, the ticks and what is typed at once; nothing is saved by it. Not changed: open orders and changing a saved PO. No database change. Code: `PoForm` in `pages/PoParts.jsx`, `pages/PoBatch.jsx` |
 | 30 Dec 2026 | **Mark completed tab: STAGE is one sign.** Nihal wanted one sign, not two: the STAGE column now shows a single sign from Masters > Symbols, as Nihal chose: a circle ◯ while both pieces are pending (1st pending) and a triangle ▲ when only the 2nd piece is pending (two new entries there, "Mark completed: both pieces pending (1st pending)" and "Mark completed: only the 2nd piece pending", so sign and colour can be changed). This replaces the number with the Pending sign of the entry below. Words on hover, and in search, grouping, filter and export, as before. **Google Sheet copy:** no change. Added by `supabase/migrations/20261230082000_stage_pending_symbols.sql`. Code: `CompleteTab` in `pages/SampleWorkTabs.jsx` |
 | 30 Dec 2026 | **Mark completed tab: STAGE as a sign.** The STAGE column shows ① or ② with the Pending sign of Masters > Symbols in place of the words; "1st pending" or "2nd pending" is on hover, and search, grouping, filter and export still use the words. No new symbol in the master, no database change. Code: `CompleteTab` in `pages/SampleWorkTabs.jsx` |
 | 30 Dec 2026 | **Rejected samples are off every work tab of Samples.** A rejected sample is one closed by an initial approval No **or one whose final approval is No**. Until now only the first kind left the work tabs; now neither is listed on Process, Mark completed, Images, Fabrics, Accessories, Approval or Design no. One thing stays: a rejected sample with a piece still out at a vendor is on the Process tab until that piece is received back, with Receive only. The All, Completed, Running and Maybe lists still show rejected samples, and inside an opened sample nothing changes. No database change. Code: `isRejected` in `lib/sampleData.js`, `lib/sampleTabs.js` |

@@ -4230,3 +4230,78 @@ p.access-note {
 .stage-sign {
   font-size: 1.15em;
 }
+
+/* PO from a list: the live figures. A strip on top (lot qty, pieces covered, amount) and a
+   label on each line (covers N pcs, extra or short). */
+.po-live {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 10px 0;
+}
+.po-live-item {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 120px;
+  padding: 8px 12px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface, #fff);
+}
+.po-live-item strong {
+  font-size: 16px;
+}
+.po-live-label {
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--text-muted);
+}
+.po-live-note {
+  font-size: 12px;
+}
+.po-live-item--ok {
+  border-color: var(--ok);
+  background: var(--ok-soft);
+  color: var(--ok);
+}
+.po-live-item--short {
+  border-color: var(--bad);
+  background: var(--bad-soft);
+  color: var(--bad);
+}
+.po-live-item--ok .po-live-label,
+.po-live-item--short .po-live-label {
+  color: inherit;
+}
+.po-pill {
+  display: inline-block;
+  margin-top: 4px;
+  padding: 1px 8px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.po-pill--ok {
+  border-color: var(--ok);
+  background: var(--ok-soft);
+  color: var(--ok);
+}
+.po-pill--short {
+  border-color: var(--bad);
+  background: var(--bad-soft);
+  color: var(--bad);
+}
+.po-balance--short {
+  color: var(--bad);
+  font-weight: 600;
+}
+.po-balance--extra {
+  color: var(--ok);
+}
+.po-grocery-under--wrap {
+  white-space: normal;
+}
