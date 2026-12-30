@@ -2,6 +2,7 @@ import EditButton from '../components/EditButton.jsx'
 import InfoTip from '../components/InfoTip.jsx'
 import OldDesignImport from './OldDesignImport.jsx'
 import DesignNumberDialog from './DesignNumberDialog.jsx'
+import BulkDesignNumbers from './BulkDesignNumbers.jsx'
 import { useCallback, useMemo, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import ClickableImage from '../components/ClickableImage.jsx'
@@ -33,6 +34,7 @@ import {
   fetchNextDesignNumber,
   nextDesignNumber,
   callSampleAction,
+  canGetDesignNumber,
   isApproved,
   isClosed,
   latestImage,
@@ -581,6 +583,8 @@ export default function SamplesPage() {
           nextNumber={nextDesignNumber(data?.designSeries)}
           onOpen={openSample}
           onAssign={designFrom}
+          onBulk={isAdmin ? () => setWork({ type: 'design-bulk' }) : undefined}
+          bulkCount={samples.filter(canGetDesignNumber).length}
         />
       )}
       {tab === 'approval' && (
@@ -666,6 +670,19 @@ export default function SamplesPage() {
           cancelLabel="Cancel"
           onCancel={() => setWork(null)}
           onConfirm={confirmSendToCad}
+        />
+      )}
+      {work?.type === 'design-bulk' && (
+        <BulkDesignNumbers
+          data={data}
+          lookups={lookups}
+          onClose={() => setWork(null)}
+          onDone={async (given) => {
+            setWork(null)
+            setWorkError('')
+            setNotice(`${given} design ${given === 1 ? 'number' : 'numbers'} given.`)
+            await reload()
+          }}
         />
       )}
       {work?.type === 'design' && (

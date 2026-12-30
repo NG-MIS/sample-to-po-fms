@@ -2,7 +2,7 @@
 
 What is done, what is being worked on, and what comes next. Updated with every change.
 
-Last updated: 29 Dec 2026
+Last updated: 30 Dec 2026
 
 ## Now
 
@@ -55,6 +55,7 @@ Next to discuss: the CAD stage (CAD drawing and its approval).
 
 | Date | What |
 |---|---|
+| 30 Dec 2026 | Design numbers in bulk on the Design no tab, for authority All, for every sample without a number that is not rejected, whatever its stage. Database rules 9 of 9 passed on the live database inside a trial that was undone (nothing left behind; the design number run still starts at 4500). Screens: 37 checks with stand-in data pass (5 new), and the app builds. No design number was given by Claude: Nihal does the real assigning |
 | 29 Dec 2026 | Fixed the Maybe remark strip shown as one narrow tall column on a computer (layout only; the stand-in checks cannot see layout, so this one is confirmed only by reading the style rules) |
 | 29 Dec 2026 | Maybe tab on a computer shows the Maybe remark under each bar (1 new screen check with stand-in data, 32 pass). Not seen on the real app by Claude |
 | 29 Dec 2026 | Back button and Alt + B on every screen; screens after the first open at once from the data already read and refresh in the background; tabs show … while reading (4 new screen checks with stand-in data, 31 pass). The speed on the real app and connection was not measured |

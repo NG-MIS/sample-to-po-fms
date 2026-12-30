@@ -4153,3 +4153,23 @@ p.access-note {
     grid-column: 1 / -1;
   }
 }
+
+/* ---------- Design numbers in bulk ---------- */
+.bulk-design-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+.bulk-design-top .input {
+  flex: 1 1 260px;
+  min-width: 0;
+}
+.bulk-design-scroll {
+  max-height: 58vh;
+  overflow: auto;
+}
+.bulk-design-number {
+  max-width: 160px;
+}

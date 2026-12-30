@@ -486,7 +486,8 @@ export function AccessoryTab({ data, onChanged, rows, lookups, loading, onOpen, 
 
 // ---------- Design number tab ----------
 
-export function DesignTab({ data, onChanged, rows, lookups, loading, nextNumber, onOpen, onAssign }) {
+//   onBulk - (authority All) opens "Assign in bulk"; bulkCount = how many samples it would list
+export function DesignTab({ data, onChanged, rows, lookups, loading, nextNumber, onOpen, onAssign, onBulk, bulkCount = 0 }) {
   const columns = useMemo(
     () => [
       ...sampleColumns(lookups, onOpen, (row) => row),
@@ -531,6 +532,15 @@ export function DesignTab({ data, onChanged, rows, lookups, loading, nextNumber,
         columns={columns}
         rows={rows}
         loading={loading}
+        toolbar={
+          onBulk && (
+            <div className="toolbar-actions">
+              <button type="button" className="btn btn--primary" data-bulk-open disabled={loading} onClick={onBulk}>
+                Assign in bulk ({bulkCount})
+              </button>
+            </div>
+          )
+        }
         emptyText="No sample is waiting for a design number."
         searchPlaceholder="Search samples…"
       />

@@ -5,6 +5,9 @@ Newest first. A changed decision is not deleted: a new entry is added that repla
 
 | Date | Decision | Reason |
 |---|---|---|
+| 30 Dec 2026 | Design numbers can be assigned in bulk by authority All, to every non-rejected sample with no design number, regardless of its stage | Nihal: "make a bulk d no aassign system within design number screen, for all authority, and for all non rejected samples with no design number regerdless the stage". This sets aside, for this one action, the rule that a design number comes only after the final approval Yes |
+| 30 Dec 2026 | Bulk numbers are the next free ones in a run in sample number order, each changeable before saving | Nihal chose option 1 |
+| 30 Dec 2026 | Not rejected means: not closed by an initial approval No, and final approval not No. A sample numbered in bulk stays at its stage; the wishlist still waits for the final approval. All numbers of one press are saved together or none | Claude's reading, said to Nihal before building and not objected to; all-or-none so a half-done run never has to be worked out afterwards |
 | 29 Dec 2026 | On a computer the Maybe remark strip shows on the Maybe tab only | Nihal: "in maybe screen, add banner of what asked in pc view too". Keeping it off the other computer lists is Claude's reading of "in maybe screen": there the bars stay one row |
 | 29 Dec 2026 | Back is a button beside the screen name plus Alt + B | Nihal chose option 1 ("add a shortcut for returning to prev screen") |
 | 29 Dec 2026 | Screens keep what was read while the app is open and refresh in the background; tabs show … while reading | Nihal: "why it is taking longer for loading, in starting all the screens shows 0 then loads after some time". Claude's proposal; a screen may show data a few seconds old until its refresh lands, and the database still refuses anything that is no longer allowed |
