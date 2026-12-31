@@ -5,6 +5,9 @@ Newest first. A changed decision is not deleted: a new entry is added that repla
 
 | Date | Decision | Reason |
 |---|---|---|
+| 31 Dec 2026 | Everything users create in the masters is stored in capitals, person names too | Nihal: "all the master should store in caps like fabric names or tags or others that the users are creating... make this as a rule"; person names: "yes" |
+| 31 Dec 2026 | Names added in a tick list with commas are split into separate names | Nihal: "when in add new checkboxes we are adding something with commas they should be splitted... make this as a rule too" |
+| 31 Dec 2026 | Built-in names (departments, the role Designer, the designation CAD master) stay as they are | The app finds them by name and does not let them be renamed; Claude's choice, told to Nihal |
 | 31 Dec 2026 | Every popup form takes the modern layout of the approved mock | Nihal: "this type of layout is cumbersome... can you make modern layout", then "yeah good, and make this layout in every popping form" |
 | 30 Dec 2026 | The PO form shows its live figures as clear labels: needed for the lot, pieces covered, extra or short, and what the whole PO covers | Nihal: "in label it should show how much qty is required for that qty and how much pcs is possible", "i want more clearly" |
 | 30 Dec 2026 | Mark completed STAGE is one sign: circle while both pieces are pending, triangle when only the 2nd is | Nihal: "only one symbol...not two", then "use something circle for both pending and triangle for 2nd pending only" |

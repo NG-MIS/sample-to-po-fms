@@ -912,7 +912,8 @@ function SampleForm({ sample, lists, isAdmin = false, onClose, onSaved }) {
     const known = lists.tags.some((tag) => tag.is_active && sameTag(tag.name, name)) || newTags.some((tag) => sameTag(tag, name))
     return known ? null : `Add #${name}`
   }
-  const addTag = (text) => setNewTags((previous) => [...previous, cleanTagName(text)])
+  // one tag, or several when they were typed with commas
+  const addTag = (text) => setNewTags((previous) => [...previous, ...[].concat(text).map(cleanTagName)])
   const productTypeOptions = listOptions(lists.productTypes, sample.product_type_id)
   const collectionOptions = listOptions(lists.collections, sample.collection_id)
 

@@ -1071,11 +1071,15 @@ export function PrimaryAccessoryDialog({ sample, sizeRatioId, data, canEdit, onC
         .map((value) => newPrimaryLine(sizes, isTypedValue(value) ? { name: typedName(value) } : data.accessories.find((item) => item.id === value)))
       return [...kept, ...added]
     })
+  // one name, or several when they were typed with commas
   const addTyped = (typed) => {
-    const name = cleanName(typed)
-    // a name that is in the accessories list, but not yet a primary accessory, is taken from there
-    const known = data.accessories.find((item) => item.name.toLowerCase() === name.toLowerCase())
-    setPicked([...pickedValues, known ? known.id : typedValue(name)])
+    const values = [].concat(typed).map((one) => {
+      const name = cleanName(one)
+      // a name that is in the accessories list, but not yet a primary accessory, is taken from there
+      const known = data.accessories.find((item) => item.name.toLowerCase() === name.toLowerCase())
+      return known ? known.id : typedValue(name)
+    })
+    setPicked([...new Set([...pickedValues, ...values])])
   }
   const pendingCount = lines.filter(isPrimaryPending).length
   // The lists this sample already has for other sizes: one of them can be brought in here.

@@ -308,7 +308,8 @@ function SimpleListForm({ table, singular, picture, hash, extra, optional, choic
 
   const save = async (event) => {
     event.preventDefault()
-    const clean = hash ? cleanTagName(name) : name.trim()
+    // names are kept in capitals (the database does the same)
+    const clean = (hash ? cleanTagName(name) : name.trim().replace(/\s+/g, ' ')).toUpperCase()
     if (!clean) return setError(`${nameLabel} is required.`)
     if (extra && !extraValue.trim()) return setError(`${extra.label} is required.`)
     const tidied = optional ? optional.tidy(optionalValue) : null

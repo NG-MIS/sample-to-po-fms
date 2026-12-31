@@ -54,4 +54,4 @@ export function friendlyError(error) {
 }
 
 // A tag is kept without its # sign: "#Party  wear" is saved as "Party wear".
-export const cleanTagName = (text) => (text || '').trim().replace(/^#+/, '').replace(/\s+/g, ' ').trim()
+export const cleanTagName = (text) => (text || '').trim().replace(/^#+/, '').replace(/\s+/g, ' ').trim().toUpperCase()

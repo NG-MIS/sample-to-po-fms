@@ -4,7 +4,7 @@
 let counter = 0
 const NEW = 'new:'
 
-export const cleanAccessoryName = (text) => (text || '').trim().replace(/\s+/g, ' ')
+export const cleanAccessoryName = (text) => (text || '').trim().replace(/\s+/g, ' ').toUpperCase()
 
 // How the qty of an accessory is measured.
 export const QTY_TYPES = [

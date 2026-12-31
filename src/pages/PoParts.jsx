@@ -562,7 +562,7 @@ export function PoForm({ entry, family, vendorId, listKind, ofKind, carry, onEdi
                               options={colourOptions}
                               value={line.colours}
                               onChange={(value) => setLine(line.key, withColours(line, value))}
-                              onCreate={(typed) => setLine(line.key, withColours(line, [...line.colours, cleanName(typed)]))}
+                              onCreate={(typed) => setLine(line.key, withColours(line, [...line.colours, ...[].concat(typed).map(cleanName)]))}
                               createLabel={addColourLabel}
                             />
                             <span className="po-grocery-under">
@@ -804,7 +804,7 @@ export function PoForm({ entry, family, vendorId, listKind, ofKind, carry, onEdi
                       options={colourOptions}
                       value={line.colours}
                       onChange={(value) => setLine(line.key, withColours(line, value))}
-                      onCreate={(typed) => setLine(line.key, withColours(line, [...line.colours, cleanName(typed)]))}
+                      onCreate={(typed) => setLine(line.key, withColours(line, [...line.colours, ...[].concat(typed).map(cleanName)]))}
                       createLabel={addColourLabel}
                     />
                   </div>

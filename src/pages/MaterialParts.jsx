@@ -344,10 +344,14 @@ export function MaterialListDialog({ entry, sample, kind, data, canEdit, isAdmin
         })
       return [...kept, ...added]
     })
+  // one name, or several when they were typed with commas; names are kept in capitals
   const tickTyped = (typed) => {
-    const name = typed.trim().replace(/\s+/g, ' ')
-    const known = data.accessories.find((item) => item.name.toLowerCase() === name.toLowerCase())
-    setTicked([...tickedValues, known ? known.id : typedValue(name)])
+    const values = [].concat(typed).map((one) => {
+      const name = one.trim().replace(/\s+/g, ' ').toUpperCase()
+      const known = data.accessories.find((item) => item.name.toLowerCase() === name.toLowerCase())
+      return known ? known.id : typedValue(name)
+    })
+    setTicked([...new Set([...tickedValues, ...values])])
   }
   const tickedName = (line) => (line.accessory_id ? (data.accessories.find((item) => item.id === line.accessory_id)?.name ?? '') : line.new_accessory)
 

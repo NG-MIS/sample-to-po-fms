@@ -12,7 +12,8 @@ import { useImageUrl } from '../lib/images.js'
 //   onCreate - optional. Lets a value that is not in the list be added on the spot:
 //              `createLabel(text)` gives the wording of the "add" row for what was
 //              typed in the search box (or null when it cannot be added), and
-//              `onCreate(text)` is called when that row is picked.
+//              `onCreate(text)` is called when that row is picked. In a tick list, names typed
+//              with commas are split: onCreate then gets a list of names.
 // Pictures are fetched one by one, so they are shown only for a short list.
 const PICTURES_UP_TO = 40
 
@@ -70,9 +71,13 @@ export default function PickList({
   }, [options, query])
 
   const typed = query.trim()
-  const createText = onCreate && typed ? createLabel(typed) : null
+  // In a tick list, names typed with commas are separate names: "red, blue" adds two. The ones
+  // that can be added (createLabel says so) are handed to onCreate together, as a list.
+  const parts = multiple && typed.includes(',') ? typed.split(',').map((part) => part.trim().replace(/\s+/g, ' ')).filter((part, at, all) => part && all.findIndex((other) => other.toLowerCase() === part.toLowerCase()) === at) : null
+  const addable = parts ? parts.filter((part) => createLabel(part)) : null
+  const createText = !onCreate || !typed ? null : parts ? (addable.length ? `Add ${addable.length}: ${addable.map((part) => part.toUpperCase()).join(', ')}` : null) : createLabel(typed)
   const create = () => {
-    onCreate(typed)
+    onCreate(parts ? addable : typed)
     if (multiple) setQuery('')
     else close()
   }

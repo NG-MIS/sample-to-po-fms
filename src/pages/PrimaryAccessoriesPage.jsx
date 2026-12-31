@@ -161,7 +161,7 @@ function PrimaryAccessoryForm({ row, all, onClose, onSaved }) {
   const [error, setError] = useState('')
 
   const dirty = name !== (row.name ?? '') || unit !== (row.default_qty_type ?? null) || isActive !== (row.is_active ?? true) || !isPrimary
-  const clean = name.trim().replace(/\s+/g, ' ')
+  const clean = name.trim().replace(/\s+/g, ' ').toUpperCase()
   // typed while adding: an accessory of this name that is not yet primary
   const known = isNew ? all.find((item) => item.name.trim().toLowerCase() === clean.toLowerCase()) : null
 

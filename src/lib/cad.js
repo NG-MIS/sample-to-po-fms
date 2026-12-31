@@ -4,7 +4,8 @@ let counter = 0
 const NEW = 'new:'
 const key = (prefix) => `${prefix}-${++counter}`
 const text = (value) => (value === null || value === undefined ? '' : String(Number(value)))
-const tidy = (value) => (value || '').trim().replace(/\s+/g, ' ')
+// Names are kept in capitals everywhere (rule of 31 Dec 2026); the database does the same.
+const tidy = (value) => (value || '').trim().replace(/\s+/g, ' ').toUpperCase()
 
 export const cleanName = tidy
 export const FABRIC_TYPES = [

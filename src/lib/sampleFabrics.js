@@ -12,7 +12,7 @@ export const LEVELS = [
 ]
 export const LEVEL_LABEL = { primary: 'Primary', secondary: 'Secondary' }
 
-export const cleanFabricName = (text) => (text || '').trim().replace(/\s+/g, ' ')
+export const cleanFabricName = (text) => (text || '').trim().replace(/\s+/g, ' ').toUpperCase()
 
 // An empty line for the editor.
 export const newFabricLine = () => ({
