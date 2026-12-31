@@ -86,6 +86,8 @@ when the time comes.
 
 ## Ideas
 
+- **Import of old CAD drawings (agreed possible 31 Dec 2026; build only when Nihal says).** Source: tab LB MAIN SHEET of the Google Sheet "NEW COST SHEET ARAFAT 2027" (196 filled blocks, 848 drawing rows; its NEW DESIGN NUMBER column holds sample numbers; 167 of 181 numbers are samples in the app, none with a drawing yet). Nihal will give the data in this header, one row per drawing row: `SAMPLE NO, SIZE, RATIO, DRAWING NAME, PARTICULARS, FABRIC TYPE, COMPONENTS, MSRMNT, PAINA, NO. OF PCS IN LAYER, NO. OF PANELS, EFFICIENCY`. Rows with the same sample, size, ratio and drawing name make one drawing. Build it like the old designs import: a check that lists every problem first, new sizes and particulars added to their masters first. Open points: samples without final approval Yes (27) or rejected (3), the 14 numbers not in the app, numbers with more than one block, and whether vendor, rate and ordered status of the sheet are wanted (they are not part of a drawing).
+
 - **PO form, more live figures (offered 30 Dec 2026, not built):** when a material can be ordered in parts, show "ordered before" and "still needed" on its line.
 
 - 29 Dec 2026: speed. Every screen still reads all the data (about 55 lists, 1,255 samples and what hangs on them) the first time the app is opened, and again in the background on each screen. The deeper fix is for each screen to read only what it needs, or for the database to hand over a ready summary. Worth doing when the first load becomes a bother, or before many more samples come in.
