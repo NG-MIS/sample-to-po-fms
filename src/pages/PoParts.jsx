@@ -897,7 +897,7 @@ export function PoForm({ entry, family, vendorId, listKind, ofKind, carry, onEdi
           )
         })}
         {isOpen && (
-          <button type="button" className="btn" onClick={() => setLines((previous) => [...previous, newPoLine({ unit: kind === 'fabric' ? 'mtr' : 'pcs', promise_days: previous[0]?.promise_days ?? '' })])}>
+          <button type="button" className="btn btn--add" onClick={() => setLines((previous) => [...previous, newPoLine({ unit: kind === 'fabric' ? 'mtr' : 'pcs', promise_days: previous[0]?.promise_days ?? '' })])}>
             Add line
           </button>
         )}

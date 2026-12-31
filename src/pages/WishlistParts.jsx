@@ -139,7 +139,7 @@ export function WishlistLinesEditor({ lines, onChange, sizeRatios, sample, minLi
           </div>
         )
       })}
-      <button type="button" className="btn" onClick={() => onChange([...lines, newWishlistLine()])}>
+      <button type="button" className="btn btn--add" onClick={() => onChange([...lines, newWishlistLine()])}>
         {lines.length ? 'Add another entry' : 'Add wishlist entry'}
       </button>
     </div>

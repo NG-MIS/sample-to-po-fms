@@ -4440,3 +4440,66 @@ p.access-note {
     flex: 1 1 auto;
   }
 }
+
+/* a start card that holds a picker takes the whole row */
+.start-tile--wide {
+  grid-column: 1 / -1;
+}
+.start-tile .primary-chips,
+.start-tile .primary-pick {
+  width: 100%;
+  margin: 0;
+}
+/* a row of "bring in / set up" buttons with its note: one tidy bar, not loose lines */
+.modal .material-bring,
+.modal .primary-add,
+.material-inline .material-bring {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 10px;
+  margin: 10px 0;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface-2);
+}
+.modal .material-bring .hint,
+.modal .primary-add .hint,
+.material-inline .material-bring .hint {
+  flex: 1 1 220px;
+  margin: 0;
+}
+/* "add one more line": a wide dashed button under the lines */
+.btn--add {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  width: 100%;
+  min-height: 42px;
+  margin-top: 10px;
+  border: 1.5px dashed var(--ok);
+  border-radius: 12px;
+  background: var(--surface);
+  color: var(--ok);
+  font-weight: 600;
+}
+.btn--add::before {
+  content: '+';
+  font-size: 17px;
+  line-height: 1;
+}
+.btn--add:hover {
+  background: var(--ok-soft);
+}
+.primary-add .btn--add {
+  flex: 1 1 200px;
+  margin-top: 0;
+}
+/* the bar around a lone "add one more" button is not drawn: the dashed button is enough */
+.modal .primary-add:has(.btn--add) {
+  padding: 0;
+  border: 0;
+  background: none;
+}

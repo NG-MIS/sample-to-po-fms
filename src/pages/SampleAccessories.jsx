@@ -195,7 +195,7 @@ export function AccessoryLinesEditor({ lines, onChange, lists, saved = [], idPre
           </div>
         )
       })}
-      <button type="button" className="btn" onClick={() => onChange([...lines, newAccessoryLine()])}>
+      <button type="button" className="btn btn--add" onClick={() => onChange([...lines, newAccessoryLine()])}>
         Add accessory
       </button>
     </div>

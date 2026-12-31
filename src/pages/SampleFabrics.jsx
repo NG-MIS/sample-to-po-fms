@@ -139,7 +139,7 @@ export function FabricLinesEditor({ lines, onChange, lists, componentOptions, sa
           </button>
         </div>
       ))}
-      <button type="button" className="btn" onClick={() => onChange([...lines, newFabricLine()])}>
+      <button type="button" className="btn btn--add" onClick={() => onChange([...lines, newFabricLine()])}>
         Add fabric
       </button>
     </div>

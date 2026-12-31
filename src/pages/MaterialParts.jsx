@@ -1190,7 +1190,7 @@ export function MaterialListDialog({ entry, sample, kind, data, canEdit, isAdmin
         {canEdit && !starting && (
           <button
             type="button"
-            className="btn"
+            className="btn btn--add"
             onClick={() => setLines((previous) => [...previous, { ...(fabric ? newFabricItem() : newAccessoryItem(sizes)), startOpen: true }])}
           >
             {fabric ? 'Add fabric' : 'Add accessory'}

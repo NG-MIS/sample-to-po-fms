@@ -55,6 +55,7 @@ Next to discuss: the CAD stage (CAD drawing and its approval).
 
 | Date | What |
 |---|---|
+| 31 Dec 2026 | Inside of the list boxes made modern: start cards on the empty CAD accessory list, tidy bars for button rows, one dashed Add button. 42 checks with stand-in data pass, the app builds. Looked at in a real browser with stand-in data: the CAD accessory list box empty and with a line on a computer, and empty at phone width |
 | 31 Dec 2026 | Modern look for every popup box; start cards on an empty material list. Screens: 42 checks with stand-in data pass, and the app builds. Looked at in a real browser with stand-in data: the primary accessory list box empty and with a line on a computer, empty at phone width, and the New CAD box. Not looked at: every other popup one by one |
 | 31 Dec 2026 | Demo PO-501 deleted from live after Nihal's yes; PO counter back to 501. Read back afterwards: no PO left, the demo sample, 3 drawings, 2 wishlist items and 5 materials all there |
 | 31 Dec 2026 | Bug fixed: two drawings of one sample could have the same name. Database rule tried on live inside a trial that was undone; form checked with stand-in data |
