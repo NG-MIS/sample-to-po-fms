@@ -458,9 +458,15 @@ export function CadForm({ cad, start, data, onClose, onSaved, onPrimary, trail }
   const save = async (event) => {
     event.preventDefault()
     if (!sampleId) return setError('Choose the sample.')
+    // a drawing name is used once in a sample: not by another drawing saved for it, and not twice here
+    const sameName = (a, b) => a.trim().replace(/\s+/g, ' ').toLowerCase() === b.trim().replace(/\s+/g, ' ').toLowerCase()
+    const savedNames = (sample?.cads ?? []).filter((other) => other.name && !tables.some((table) => table.id === other.id)).map((other) => other.name)
     for (const [index, table] of tables.entries()) {
       const name = tables.length > 1 ? `CAD ${index + 1}: ` : ''
       if (!table.name.trim()) return setError(`${name}Give the drawing a name.`)
+      if (savedNames.some((other) => sameName(other, table.name)) || tables.some((other, at) => at < index && sameName(other.name, table.name))) {
+        return setError(`${name}This sample already has a drawing named ${table.name.trim()}. Give this drawing another name.`)
+      }
       if (!table.size_ratio_id) return setError(`${name}Choose the size, and the ratio when the size has ratios.`)
       const problem = checkCadRows(table.rows, sampleComponentIds)
       if (problem) return setError(name + problem)
