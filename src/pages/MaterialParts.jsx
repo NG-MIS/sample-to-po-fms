@@ -559,6 +559,8 @@ export function MaterialListDialog({ entry, sample, kind, data, canEdit, isAdmin
     if (vendor) byVendor.set(vendor, (byVendor.get(vendor) ?? 0) + 1)
   })
   const withoutVendor = saved.filter((item) => itemState(item) === 'open' && !vendorOfItem(item)).length
+  // an empty list that can be filled shows its ways to start as cards, in place of a row of buttons
+  const starting = canEdit && lines.length === 0
   const allVendors = family === 'fabric' ? data.fabricVendors : data.accessoryVendors
 
   return (
@@ -720,7 +722,7 @@ export function MaterialListDialog({ entry, sample, kind, data, canEdit, isAdmin
             )}
           </p>
         )}
-        {canEdit && fabric && (
+        {canEdit && fabric && !starting && (
           <div className="material-bring">
             <button
               type="button"
@@ -742,7 +744,7 @@ export function MaterialListDialog({ entry, sample, kind, data, canEdit, isAdmin
             </span>
           </div>
         )}
-        {canEdit && kind === 'primary_accessory' && (
+        {canEdit && kind === 'primary_accessory' && !starting && (
           <div className="material-bring">
             <button
               type="button"
@@ -802,8 +804,99 @@ export function MaterialListDialog({ entry, sample, kind, data, canEdit, isAdmin
             </div>
           </div>
         )}
-        {lines.length === 0 && <p className="hint">Nothing is on this list yet.</p>}
-        {earlier && lines.length === 0 && !skipped && (
+        {lines.length === 0 && !starting && <p className="hint">Nothing is on this list yet.</p>}
+        {starting && (
+          <section className="start-choices" data-start-choices aria-label="Ways to start this list">
+            <h3 className="start-title">Nothing is on this list yet. How do you want to start?</h3>
+            <p className="hint">Pick one. Whatever comes in can be changed before you save.</p>
+            <div className="start-grid">
+              {earlier && !skipped && (
+                <div className="start-tile" data-copy-earlier>
+                  <strong>Copy from an earlier item</strong>
+                  <span className="start-text">
+                    {earlier.wishlist_no} has {itemsOf(earlier, kind).length} {itemsOf(earlier, kind).length === 1 ? 'line' : 'lines'}. {itemsOf(earlier, kind).length === 1 ? 'It comes' : 'They come'} in as a draft.
+                  </span>
+                  <button type="button" className="btn btn--primary" onClick={copyEarlier}>
+                    Copy from {earlier.wishlist_no} ({itemsOf(earlier, kind).length})
+                  </button>
+                </div>
+              )}
+              {fabric && (
+                <div className="start-tile" data-start-bring>
+                  <strong>Bring in from the drawing</strong>
+                  <span className="start-text">
+                    {assignedCads.length === 0
+                      ? 'No CAD has been made for this sample, size and ratio yet.'
+                      : !drawing
+                        ? 'Choose the drawing first.'
+                        : cadRows.ready.length === 0
+                          ? `No ${levelOf(kind)} drawing row of ${drawing.cad_no} has a fabric yet.`
+                          : `${levelOf(kind) === 'primary' ? 'Primary' : 'Secondary'} drawing rows of ${drawing.cad_no}.`}
+                    {cadRows.withoutFabric > 0 && ` ${cadRows.withoutFabric} drawing ${cadRows.withoutFabric === 1 ? 'row has' : 'rows have'} no fabric yet and cannot be brought in.`}
+                  </span>
+                  <button
+                    type="button"
+                    className={earlier && !skipped ? 'btn' : 'btn btn--primary'}
+                    disabled={cadRows.ready.length === 0}
+                    onClick={() => setLines((previous) => [...previous, ...cadRows.ready.map(fabricItemFromCadRow)])}
+                  >
+                    Bring in from {drawing && assignedCads.length > 1 ? drawing.cad_no : 'CADs'}{cadRows.ready.length ? ` (${cadRows.ready.length})` : ''}
+                  </button>
+                </div>
+              )}
+              {kind === 'primary_accessory' && (
+                <div className="start-tile" data-start-bring>
+                  <strong>Bring in the CAD accessory list</strong>
+                  <span className="start-text">
+                    {primaryList.length === 0
+                      ? 'No primary accessory list has been set up with the CADs for this size yet.'
+                      : primaryToBring.length === 0
+                        ? 'Nothing on the CAD accessory list can be brought in yet.'
+                        : 'The list set up with the CADs. Review it, then add the vendor and rate.'}
+                    {primaryWaiting.length > 0 && (
+                      <strong data-primary-waiting>
+                        {' '}
+                        {primaryWaiting.length} {primaryWaiting.length === 1 ? 'accessory has' : 'accessories have'} details pending on the CAD list and
+                        cannot be brought in yet: {primaryWaiting.map((line) => data.accessories.find((item) => item.id === line.accessory_id)?.name).join(', ')}.
+                      </strong>
+                    )}
+                  </span>
+                  <span className="start-buttons">
+                    {(primaryToBring.length > 0 || !data.access.cad) && (
+                      <button
+                        type="button"
+                        className={earlier && !skipped ? 'btn' : 'btn btn--primary'}
+                        disabled={primaryToBring.length === 0}
+                        onClick={() => setLines((previous) => [...previous, ...primaryToBring.map((line) => accessoryItemFromPrimaryLine(line, sizes))])}
+                      >
+                        Bring in primary accessory list{primaryToBring.length ? ` (${primaryToBring.length})` : ''}
+                      </button>
+                    )}
+                    {data.access.cad && (
+                      <button type="button" className="btn" data-cad-list-here onClick={() => setCadList(true)}>
+                        {primaryList.length === 0 ? 'Set up the CAD accessory list' : 'Change the CAD accessory list'}
+                      </button>
+                    )}
+                  </span>
+                </div>
+              )}
+              <div className="start-tile" data-start-hand>
+                <strong>Add by hand</strong>
+                <span className="start-text">
+                  {fabric ? 'Pick a fabric and fill in its vendor and rate yourself.' : 'Pick an accessory and fill in its vendor, quantity and rate yourself.'}
+                </span>
+                <button
+                  type="button"
+                  className="btn"
+                  onClick={() => setLines((previous) => [...previous, { ...(fabric ? newFabricItem() : newAccessoryItem(sizes)), startOpen: true }])}
+                >
+                  {fabric ? 'Add fabric' : 'Add accessory'}
+                </button>
+              </div>
+            </div>
+          </section>
+        )}
+        {earlier && lines.length === 0 && !skipped && !starting && (
           <div className="material-bring" data-copy-earlier>
             <button type="button" className="btn" onClick={copyEarlier}>
               Copy from {earlier.wishlist_no} ({itemsOf(earlier, kind).length})
@@ -1094,7 +1187,7 @@ export function MaterialListDialog({ entry, sample, kind, data, canEdit, isAdmin
           </table>
         )}
 
-        {canEdit && (
+        {canEdit && !starting && (
           <button
             type="button"
             className="btn"

@@ -4305,3 +4305,138 @@ p.access-note {
 .po-grocery-under--wrap {
   white-space: normal;
 }
+
+/* ---------- The modern look of every popup box (31 Dec 2026) ----------
+   A rounder box, a clean heading with a round close button, the facts of the box in one strip,
+   and a tinted bar at the bottom with larger buttons. */
+.modal,
+.confirm {
+  border-radius: 18px;
+  box-shadow: 0 18px 60px rgba(13, 40, 32, 0.22);
+}
+.modal-head {
+  padding: 18px 22px 14px;
+  border-bottom: 0;
+  border-radius: 18px 18px 0 0;
+  background: var(--surface);
+  gap: 12px;
+}
+.modal-title {
+  font-size: 19px;
+  font-weight: 700;
+}
+.modal-head .icon-btn {
+  flex: none;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 0;
+  background: var(--surface-2);
+}
+.modal-head .icon-btn:hover {
+  background: var(--ok-soft);
+}
+.modal-body {
+  padding: 6px 22px 22px;
+}
+.modal-foot {
+  padding: 14px 22px;
+  border-radius: 0 0 18px 18px;
+  background: var(--surface-2);
+  flex-wrap: wrap;
+}
+.modal-foot .btn,
+.confirm-actions .btn {
+  min-height: 40px;
+  padding-left: 16px;
+  padding-right: 16px;
+  border-radius: 10px;
+  font-weight: 600;
+}
+/* the facts of a box (sample, size, qty…) as one strip of cells with thin lines between */
+.modal .details:not(.details--stacked) {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 0;
+  margin: 0 0 16px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface-2);
+  overflow: hidden;
+}
+.modal .details:not(.details--stacked) > div {
+  min-width: 0;
+  padding: 10px 16px;
+  box-shadow: 1px 0 0 var(--border), 0 1px 0 var(--border);
+}
+.modal .details:not(.details--stacked) dt {
+  margin-bottom: 2px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+.modal .details:not(.details--stacked) dd {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+/* an empty list: its ways to start, as cards side by side */
+.start-choices {
+  margin: 4px 0 14px;
+}
+.start-title {
+  margin: 0 0 2px;
+  font-size: 16px;
+}
+.start-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  gap: 14px;
+  margin-top: 12px;
+}
+.start-tile {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  min-width: 0;
+  padding: 16px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--surface);
+}
+.start-tile:hover {
+  border-color: var(--ok);
+  box-shadow: 0 4px 18px rgba(8, 128, 93, 0.12);
+}
+.start-tile > strong {
+  font-size: 15px;
+}
+.start-text {
+  font-size: 13px;
+  color: var(--text-muted);
+  line-height: 1.45;
+}
+.start-tile > .btn,
+.start-buttons {
+  margin-top: auto;
+}
+.start-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+@media (max-width: 640px) {
+  .modal-head {
+    padding: 14px 16px 10px;
+  }
+  .modal-body {
+    padding: 4px 16px 16px;
+  }
+  .modal-foot {
+    padding: 12px 16px;
+  }
+  .modal-foot .btn {
+    flex: 1 1 auto;
+  }
+}

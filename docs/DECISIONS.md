@@ -5,6 +5,7 @@ Newest first. A changed decision is not deleted: a new entry is added that repla
 
 | Date | Decision | Reason |
 |---|---|---|
+| 31 Dec 2026 | Every popup form takes the modern layout of the approved mock | Nihal: "this type of layout is cumbersome... can you make modern layout", then "yeah good, and make this layout in every popping form" |
 | 30 Dec 2026 | The PO form shows its live figures as clear labels: needed for the lot, pieces covered, extra or short, and what the whole PO covers | Nihal: "in label it should show how much qty is required for that qty and how much pcs is possible", "i want more clearly" |
 | 30 Dec 2026 | Mark completed STAGE is one sign: circle while both pieces are pending, triangle when only the 2nd is | Nihal: "only one symbol...not two", then "use something circle for both pending and triangle for 2nd pending only" |
 | 30 Dec 2026 | Rejected samples (initial No or final No) are not shown on the work tabs of Samples; one with a piece at a vendor stays on Process until received | Nihal: "for every screen that needed to be updated in samples, dont show the rejected". The Process exception is kept so a piece that is out is not forgotten |
