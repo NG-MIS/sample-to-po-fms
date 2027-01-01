@@ -6,6 +6,7 @@ import DataTable from '../components/DataTable.jsx'
 import HoverCard from '../components/HoverCard.jsx'
 import ImportButton from '../components/ImportButton.jsx'
 import Modal from '../components/Modal.jsx'
+import PickList from '../components/PickList.jsx'
 import { Badge, Field, Tick } from '../components/Field.jsx'
 import { PageHead } from '../components/Layout.jsx'
 import { useAuth } from '../lib/auth.jsx'
@@ -38,6 +39,10 @@ const IMPORT_FIELDS = [
 //              empty. tidy(typed) gives { value } or { error }.
 //   choice   - optional { key, label, header, options: [{ value, label, word }] }: one
 //              required pick from a few fixed answers. `word` is how it is typed in an import.
+//              With `optional: true` it may be left unsaid.
+//   picks    - optional { key, table, label, header, hint }: several ticks from another list
+//              (`table`), kept as a list of its ids; may be left empty. In an import: the names,
+//              with commas between them.
 //   usage    - optional { rpc, header, label }: a column that counts how many times each item is
 //              used. `rpc` is a database routine giving rows of { reference_id, times_used,
 //              sample_nos }; the sample numbers show on hover, under `label`.
@@ -51,24 +56,28 @@ export default function SimpleListPage({
   extra,
   optional,
   choice,
+  picks,
   usage,
   nameLabel = 'Name',
   nameHeader = 'NAME',
 }) {
   const { isAdmin } = useAuth()
   const { data, loading, error, reload } = useLoad(async () => {
-    const [rows, people, used] = await Promise.all([
+    const [rows, people, used, pickRows] = await Promise.all([
       fetchRows(table),
       fetchRows('app_users'),
       usage ? fetchRoutineRows(usage.rpc, 'reference_id') : [],
+      picks ? fetchRows(picks.table) : [],
     ])
-    return { rows, people: nameMap(people), used: new Map(used.map((item) => [item.reference_id, item])) }
+    return { rows, people: nameMap(people), used: new Map(used.map((item) => [item.reference_id, item])), pickRows }
   })
   const [editing, setEditing] = useState(null) // null = closed, {} = new, row = edit
 
   const rows = data?.rows ?? []
   const people = data?.people
   const used = data?.used
+  const pickRows = useMemo(() => data?.pickRows ?? [], [data])
+  const pickNames = (ids) => (ids ?? []).map((id) => pickRows.find((item) => item.id === id)?.name).filter(Boolean).sort((a, b) => a.localeCompare(b))
 
   const prepareImport = (cells, memo) => {
     const name = hash ? cleanTagName(cells[nameHeader]) : cells[nameHeader]
@@ -95,8 +104,18 @@ export default function SimpleListPage({
     if (choice) {
       const typed = (cells[choice.header] ?? '').trim().toLowerCase()
       const option = choice.options.find((item) => item.word.toLowerCase() === typed || item.label.toLowerCase() === typed)
-      if (!option) return { error: `${choice.header} must be ${choice.options.map((item) => item.word).join(' or ')}.` }
-      picked[choice.key] = option.value
+      if (!option && !(choice.optional && typed === '')) return { error: `${choice.header} must be ${choice.options.map((item) => item.word).join(' or ')}.` }
+      picked[choice.key] = option?.value ?? null
+    }
+    if (picks) {
+      const typedNames = (cells[picks.header] ?? '').split(',').map((part) => part.trim()).filter(Boolean)
+      const ids = []
+      for (const typedName of typedNames) {
+        const found = pickRows.find((item) => item.name.trim().toLowerCase() === typedName.toLowerCase())
+        if (!found) return { error: `${picks.header}: "${typedName}" is not in the ${picks.label.toLowerCase()} list.` }
+        if (!ids.includes(found.id)) ids.push(found.id)
+      }
+      picked[picks.key] = ids
     }
     if (extra) {
       const value = cells[extra.header]
@@ -130,6 +149,7 @@ export default function SimpleListPage({
       ...(choice
         ? [{ key: choice.key, header: choice.header, value: (row) => choice.options.find((item) => item.value === row[choice.key])?.label ?? '' }]
         : []),
+      ...(picks ? [{ key: picks.key, header: picks.header, value: (row) => pickNames(row[picks.key]).join(', ') }] : []),
       ...(picture
         ? [
             {
@@ -201,7 +221,9 @@ export default function SimpleListPage({
       })
     }
     return list
-  }, [people, used, usage, isAdmin, picture, hash, extra, optional, choice, nameHeader])
+  // pickNames reads pickRows
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [people, used, usage, isAdmin, picture, hash, extra, optional, choice, picks, pickRows, nameHeader])
 
   // The import template follows the list: its own heading for the name, the
   // extra text when there is one, and a note about pictures.
@@ -216,7 +238,8 @@ export default function SimpleListPage({
       nameField,
       ...(extra ? [{ header: extra.header, required: true, hint: `${extra.hint ?? ''} Each one can be used once.`.trim() }] : []),
       ...(optional ? [{ header: optional.header, required: false, hint: optional.hint ?? '' }] : []),
-      ...(choice ? [{ header: choice.header, required: true, hint: `${choice.options.map((item) => item.word).join(' or ')}.` }] : []),
+      ...(choice ? [{ header: choice.header, required: !choice.optional, hint: `${choice.options.map((item) => item.word).join(' or ')}.${choice.optional ? ' May be left blank.' : ''}` }] : []),
+      ...(picks ? [{ header: picks.header, required: false, hint: `Optional. Names from the ${picks.label.toLowerCase()} list, with commas between them.` }] : []),
       ...(picture
         ? [
             {
@@ -272,6 +295,8 @@ export default function SimpleListPage({
           extra={extra}
           optional={optional}
           choice={choice}
+          picks={picks}
+          pickRows={pickRows}
           nameLabel={nameLabel}
           row={editing}
           onClose={() => setEditing(null)}
@@ -285,12 +310,13 @@ export default function SimpleListPage({
   )
 }
 
-function SimpleListForm({ table, singular, picture, hash, extra, optional, choice, nameLabel, row, onClose, onSaved }) {
+function SimpleListForm({ table, singular, picture, hash, extra, optional, choice, picks, pickRows = [], nameLabel, row, onClose, onSaved }) {
   const isNew = !row.id
   const [name, setName] = useState(row.name ?? '')
   const [extraValue, setExtraValue] = useState((extra && row[extra.key]) ?? '')
   const [optionalValue, setOptionalValue] = useState((optional && row[optional.key]) ?? '')
   const [picked, setPicked] = useState((choice && row[choice.key]) ?? null)
+  const [ticked, setTicked] = useState((picks && row[picks.key]) ?? [])
   const [imagePath, setImagePath] = useState(row.image_path ?? null)
   const [imageFile, setImageFile] = useState(null)
   const [isActive, setIsActive] = useState(row.is_active ?? true)
@@ -302,6 +328,7 @@ function SimpleListForm({ table, singular, picture, hash, extra, optional, choic
     extraValue !== ((extra && row[extra.key]) ?? '') ||
     isActive !== (row.is_active ?? true) ||
     picked !== ((choice && row[choice.key]) ?? null) ||
+    JSON.stringify([...ticked].sort()) !== JSON.stringify([...((picks && row[picks.key]) ?? [])].sort()) ||
     optionalValue !== ((optional && row[optional.key]) ?? '') ||
     imageFile !== null ||
     imagePath !== (row.image_path ?? null)
@@ -314,7 +341,7 @@ function SimpleListForm({ table, singular, picture, hash, extra, optional, choic
     if (extra && !extraValue.trim()) return setError(`${extra.label} is required.`)
     const tidied = optional ? optional.tidy(optionalValue) : null
     if (tidied?.error) return setError(tidied.error)
-    if (choice && !picked) return setError(`Choose: ${choice.label.toLowerCase()}.`)
+    if (choice && !choice.optional && !picked) return setError(`Choose: ${choice.label.toLowerCase()}.`)
     if (picture && !imageFile && !imagePath) return setError('Add the picture.')
     setBusy(true)
     setError('')
@@ -322,6 +349,7 @@ function SimpleListForm({ table, singular, picture, hash, extra, optional, choic
       const values = { name: clean, is_active: isActive }
       if (extra) values[extra.key] = extraValue.trim()
       if (choice) values[choice.key] = picked
+      if (picks) values[picks.key] = ticked
       if (optional) values[optional.key] = tidied.value
       if (picture) values.image_path = imageFile ? await uploadFile(picture.bucket, imageFile, picture.folder) : imagePath
       const { error: failure } = isNew
@@ -380,8 +408,14 @@ function SimpleListForm({ table, singular, picture, hash, extra, optional, choic
           </Field>
         )}
         {choice && (
-          <Field label={choice.label} required>
+          <Field label={choice.label} required={!choice.optional}>
             <div className="editor-compress" role="radiogroup" aria-label={choice.label}>
+              {choice.optional && (
+                <label className={`editor-preset ${picked === null ? 'editor-preset--on' : ''}`}>
+                  <input type="radio" name={`${formId}-${choice.key}`} checked={picked === null} onChange={() => setPicked(null)} />
+                  <span>Not said</span>
+                </label>
+              )}
               {choice.options.map((option) => (
                 <label key={option.value} className={`editor-preset ${picked === option.value ? 'editor-preset--on' : ''}`}>
                   <input type="radio" name={`${formId}-${choice.key}`} checked={picked === option.value} onChange={() => setPicked(option.value)} />
@@ -389,6 +423,21 @@ function SimpleListForm({ table, singular, picture, hash, extra, optional, choic
                 </label>
               ))}
             </div>
+          </Field>
+        )}
+        {picks && (
+          <Field label={picks.label} htmlFor={`${formId}-${picks.key}`} hint={picks.hint}>
+            <PickList
+              id={`${formId}-${picks.key}`}
+              multiple
+              options={pickRows
+                .filter((item) => item.is_active || ticked.includes(item.id))
+                .map((item) => ({ value: item.id, label: item.is_active ? item.name : `${item.name} (inactive)` }))
+                .sort((a, b) => a.label.localeCompare(b.label))}
+              value={ticked}
+              onChange={setTicked}
+              placeholder="Tick…"
+            />
           </Field>
         )}
         {picture && (

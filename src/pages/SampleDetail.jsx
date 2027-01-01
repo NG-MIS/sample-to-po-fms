@@ -757,6 +757,8 @@ export function EntryDialog({ mode, sample, data, entry, piece, pieces, onClose,
   const initial = useMemo(
     () => ({
       piece: entry?.piece ?? piece ?? pieces?.[0]?.value ?? null,
+      // on sending: the pieces ticked, one or both
+      pieces: [piece ?? pieces?.[0]?.value].filter(Boolean),
       process_id: entry?.process_id ?? null,
       vendor_id: entry?.vendor_id ?? null,
       sent_date: entry?.sent_date ?? today,
@@ -800,10 +802,22 @@ export function EntryDialog({ mode, sample, data, entry, piece, pieces, onClose,
       .map((item) => ({ value: item.id, label: item.is_active ? item.name : `${item.name} (inactive)` }))
       .sort((a, b) => a.label.localeCompare(b.label))
 
+  // Vendors are tied to processes in the Vendors master: once a process is chosen, only its
+  // vendors are offered. A vendor with no process ticked there is offered for every process.
+  const vendorDoes = (vendorId, processId) => {
+    const vendor = data.vendors.find((item) => item.id === vendorId)
+    return !vendor || !processId || !(vendor.process_ids ?? []).length || vendor.process_ids.includes(processId)
+  }
+  const PLACE = { inhouse: 'In-house', outhouse: 'Out-house' }
+  const vendorOptions = data.vendors
+    .filter((item) => (item.is_active && vendorDoes(item.id, form.process_id)) || item.id === entry?.vendor_id)
+    .map((item) => ({ value: item.id, label: [item.is_active ? item.name : `${item.name} (inactive)`, PLACE[item.place]].filter(Boolean).join(' · ') }))
+    .sort((a, b) => a.label.localeCompare(b.label))
+
   const save = async (event) => {
     event.preventDefault()
     if (mode !== 'receive') {
-      if (!form.piece) return setError('Choose the piece.')
+      if (mode === 'send' ? form.pieces.length === 0 : !form.piece) return setError(mode === 'send' ? 'Choose the piece: 1st sample, 2nd sample, or both.' : 'Choose the piece.')
       if (!form.process_id) return setError('Choose the process.')
       if (!form.vendor_id) return setError('Choose the vendor.')
       if (!form.sent_date) return setError('Sent date is required.')
@@ -828,13 +842,16 @@ export function EntryDialog({ mode, sample, data, entry, piece, pieces, onClose,
     setError('')
     try {
       if (mode === 'send') {
-        await call('send_sample_to_process', {
+        // one entry for each piece ticked, saved together or not at all
+        await call('send_sample_pieces_to_process', {
           p_sample_id: sample.id,
-          p_piece: form.piece,
+          p_pieces: [...form.pieces].sort(),
           p_process_id: form.process_id,
           p_vendor_id: form.vendor_id,
           p_sent_date: form.sent_date,
-          ...extra,
+          p_wash_type_ids: extra.p_wash_type_ids,
+          p_wash_type_2_id: extra.p_wash_type_2_id,
+          p_remarks: extra.p_remarks,
         })
       } else if (mode === 'receive') {
         await call('receive_sample_process', { p_entry_id: entry.id, p_received_date: form.received_date })
@@ -850,7 +867,7 @@ export function EntryDialog({ mode, sample, data, entry, piece, pieces, onClose,
         })
       }
       const processName = names.process.get(mode === 'receive' ? entry.process_id : form.process_id) ?? 'process'
-      notify(mode === 'send' ? `${sample.sample_no} sent to ${processName}.` : mode === 'receive' ? `${sample.sample_no} received from ${processName}.` : `${processName} entry of ${sample.sample_no} corrected.`)
+      notify(mode === 'send' ? `${sample.sample_no}${form.pieces.length > 1 ? ', both pieces,' : ''} sent to ${processName}.` : mode === 'receive' ? `${sample.sample_no} received from ${processName}.` : `${processName} entry of ${sample.sample_no} corrected.`)
       await onSaved()
     } catch (failure) {
       setError(friendlyError(failure))
@@ -894,9 +911,15 @@ export function EntryDialog({ mode, sample, data, entry, piece, pieces, onClose,
           </dl>
         ) : (
           <>
-            <Field label="Piece" htmlFor="entry-piece" required>
-              <PickList id="entry-piece" clearable={false} options={pieces} value={form.piece} onChange={set('piece')} />
-            </Field>
+            {mode === 'send' ? (
+              <Field label="Piece" htmlFor="entry-piece" required hint={pieces.length > 1 ? 'Tick one or both. Each piece gets its own entry.' : null}>
+                <PickList id="entry-piece" multiple options={pieces} value={form.pieces} onChange={set('pieces')} />
+              </Field>
+            ) : (
+              <Field label="Piece" htmlFor="entry-piece" required>
+                <PickList id="entry-piece" clearable={false} options={pieces} value={form.piece} onChange={set('piece')} />
+              </Field>
+            )}
             <Field label="Sent date" htmlFor="entry-sent" required>
               <input
                 id="entry-sent"
@@ -913,7 +936,7 @@ export function EntryDialog({ mode, sample, data, entry, piece, pieces, onClose,
                 clearable={false}
                 options={options(data.processes, entry?.process_id)}
                 value={form.process_id}
-                onChange={set('process_id')}
+                onChange={(value) => setForm((previous) => ({ ...previous, process_id: value, vendor_id: vendorDoes(previous.vendor_id, value) ? previous.vendor_id : null }))}
                 placeholder={data.processes.some((item) => item.is_active) ? 'Select…' : 'No process in Masters yet'}
               />
             </Field>
@@ -921,10 +944,10 @@ export function EntryDialog({ mode, sample, data, entry, piece, pieces, onClose,
               <PickList
                 id="entry-vendor"
                 clearable={false}
-                options={options(data.vendors, entry?.vendor_id)}
+                options={vendorOptions}
                 value={form.vendor_id}
                 onChange={set('vendor_id')}
-                placeholder={data.vendors.some((item) => item.is_active) ? 'Select…' : 'No vendor in Masters yet'}
+                placeholder={!data.vendors.some((item) => item.is_active) ? 'No vendor in Masters yet' : vendorOptions.length ? 'Select…' : 'No vendor is tied to this process'}
               />
             </Field>
             {isWash && (

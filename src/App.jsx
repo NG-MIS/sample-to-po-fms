@@ -33,6 +33,25 @@ const VENDOR_WHATSAPP = {
   tidy: tidyWhatsapp,
 }
 
+// A process vendor: where the work is done, and which processes the vendor does.
+const VENDOR_PLACE = {
+  key: 'place',
+  label: 'In-house or out-house',
+  header: 'IN-HOUSE / OUT-HOUSE',
+  optional: true,
+  options: [
+    { value: 'inhouse', label: 'In-house', word: 'In-house' },
+    { value: 'outhouse', label: 'Out-house', word: 'Out-house' },
+  ],
+}
+const VENDOR_PROCESSES = {
+  key: 'process_ids',
+  table: 'processes',
+  label: 'Processes',
+  header: 'PROCESSES',
+  hint: 'Tick what this vendor does. On sending a sample, the vendor is offered only for these. With nothing ticked, the vendor is offered for every process.',
+}
+
 // Reference pictures live with the other sample pictures.
 const REFERENCE_PICTURE = { bucket: 'samples', folder: 'reference' }
 const REFERENCE_PIECE = {
@@ -91,7 +110,7 @@ export default function App() {
           />
           <Route
             path="/vendors"
-            element={<SimpleListPage key="vendors" table="vendors" title="Vendors" singular="vendor" />}
+            element={<SimpleListPage key="vendors" table="vendors" title="Vendors" singular="vendor" choice={VENDOR_PLACE} picks={VENDOR_PROCESSES} />}
           />
           <Route
             path="/components"
