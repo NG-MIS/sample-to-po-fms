@@ -102,6 +102,14 @@ export function ProcessTab({ data, onChanged, rows, lookups, loading, onOpen, on
       ...sampleColumns(lookups, onOpen, (row) => row.sample),
       ...pieceColumns(),
       {
+        // the two groups the list opens in: nothing at a vendor (to be sent), and at a vendor (to be received)
+        key: 'running',
+        header: 'PROCESS',
+        value: (row) => (row.open.length > 0 ? 'Process running' : 'No process running'),
+        sortValue: (row) => (row.open.length > 0 ? 1 : 0),
+        render: (row) => <span className={`badge badge--${row.open.length > 0 ? 'at_vendor' : 'pending'}`}>{row.open.length > 0 ? 'Running' : 'No process'}</span>,
+      },
+      {
         key: 'out_at',
         header: 'OUT AT',
         value: (row) => row.open.map((entry) => describeEntry(entry, lookups)),
@@ -150,9 +158,12 @@ export function ProcessTab({ data, onChanged, rows, lookups, loading, onOpen, on
       <TabNote>
         One row per sample that still has a piece which is not completed. Send a piece to a process, and receive it
         here when it comes back. A rejected sample is listed only while a piece is still at a vendor, to be received.
+        The list opens in two groups: samples with no process running, then samples with a process running. Search
+        looks in both.
       </TabNote>
       <DataTable
         tableId="samples-process-by-sample-bars"
+        defaultGroup={['running']}
         {...barProps((row) => row.sample, data, onChanged)}
         title="Samples in process"
         columns={columns}

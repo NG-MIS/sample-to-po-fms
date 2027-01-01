@@ -449,6 +449,8 @@ export default function DataTable({
   rowLabel = (row) => String(row[rowKey]),
   quietRow,
   defaultHidden = [],
+  // the columns the list is grouped by when the person has not chosen a grouping of their own
+  defaultGroup = [],
   toolbar,
   loading = false,
   emptyText = 'Nothing here yet.',
@@ -475,7 +477,7 @@ export default function DataTable({
     const added = columns.filter((column) => (known ? defaultHidden.includes(column.key) && !known.includes(column.key) : column.newlyHidden)).map((column) => column.key)
     return new Set([...saved, ...added])
   })
-  const [group, setGroup] = useState(() => (memoryKey ? recall(`${memoryKey}:group`, []) : []))
+  const [group, setGroup] = useState(() => (memoryKey ? recall(`${memoryKey}:group`, defaultGroup) : defaultGroup))
   const [foldedGroups, setFoldedGroups] = useState(() => new Set())
   const [openRows, setOpenRows] = useState(() => new Set()) // the bars that are open
   const [panel, setPanel] = useState(null) // null | 'columns' | 'phone' | 'group' | 'export'
