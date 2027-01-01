@@ -322,7 +322,9 @@ export async function loadSampleData(profile) {
   // a sending to a wash carries its wash types; their names are kept on the entry as one text
   const washName = new Map(washTypes.map((row) => [row.id, row.name]))
   entries.forEach((entry) => {
-    entry.washText = [entry.wash_type_id, entry.wash_type_2_id].map((id) => washName.get(id)).filter(Boolean).join(' + ')
+    // the first wash types (one or more) with commas, then " + " and the second
+    const first = (entry.wash_type_ids?.length ? entry.wash_type_ids : [entry.wash_type_id]).map((id) => washName.get(id)).filter(Boolean).join(', ')
+    entry.washText = [first, washName.get(entry.wash_type_2_id)].filter(Boolean).join(' + ')
   })
   const entriesBySample = groupBy(entries, 'sample_id')
   const completionsBySample = groupBy(completions, 'sample_id')

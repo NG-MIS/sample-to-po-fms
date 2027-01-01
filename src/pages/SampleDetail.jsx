@@ -761,7 +761,8 @@ export function EntryDialog({ mode, sample, data, entry, piece, pieces, onClose,
       vendor_id: entry?.vendor_id ?? null,
       sent_date: entry?.sent_date ?? today,
       received_date: mode === 'receive' ? today : (entry?.received_date ?? ''),
-      wash_type_id: entry?.wash_type_id ?? null,
+      // the first wash types: one or more, in the order ticked
+      wash_type_ids: entry?.wash_type_ids?.length ? entry.wash_type_ids : entry?.wash_type_id ? [entry.wash_type_id] : [],
       wash_type_2_id: entry?.wash_type_2_id ?? null,
       remarks: entry?.remarks ?? '',
     }),
@@ -777,21 +778,25 @@ export function EntryDialog({ mode, sample, data, entry, piece, pieces, onClose,
   // wash types added from this form, until the screen is loaded again
   const [addedWash, setAddedWash] = useState([])
   const washTypes = useMemo(() => [...(data.washTypes ?? []), ...addedWash], [data, addedWash])
-  const addWash = (key) => async (text) => {
+  // A wash type typed new is added to the master at once. In the tick list of the first wash
+  // types, names typed with commas come as a list and each is added and ticked.
+  const addWash = (key) => async (typed) => {
     setError('')
     try {
-      const id = await call('add_wash_type', { p_name: text, p_sample_id: sample.id })
-      const name = text.trim().replace(/\s+/g, ' ')
-      setAddedWash((previous) => (previous.some((item) => item.id === id) || (data.washTypes ?? []).some((item) => item.id === id) ? previous : [...previous, { id, name, is_active: true }]))
-      setForm((previous) => ({ ...previous, [key]: id }))
+      for (const text of [].concat(typed)) {
+        const id = await call('add_wash_type', { p_name: text, p_sample_id: sample.id })
+        const name = text.trim().replace(/\s+/g, ' ').toUpperCase()
+        setAddedWash((previous) => (previous.some((item) => item.id === id) || (data.washTypes ?? []).some((item) => item.id === id) ? previous : [...previous, { id, name, is_active: true }]))
+        setForm((previous) => (key === 'wash_type_ids' ? { ...previous, wash_type_ids: previous.wash_type_ids.includes(id) ? previous.wash_type_ids : [...previous.wash_type_ids, id] } : { ...previous, [key]: id }))
+      }
     } catch (failure) {
       setError(friendlyError(failure))
     }
   }
 
-  const options = (items, currentId) =>
+  const options = (items, current) =>
     items
-      .filter((item) => item.is_active || item.id === currentId)
+      .filter((item) => item.is_active || [].concat(current ?? []).includes(item.id))
       .map((item) => ({ value: item.id, label: item.is_active ? item.name : `${item.name} (inactive)` }))
       .sort((a, b) => a.label.localeCompare(b.label))
 
@@ -803,12 +808,13 @@ export function EntryDialog({ mode, sample, data, entry, piece, pieces, onClose,
       if (!form.vendor_id) return setError('Choose the vendor.')
       if (!form.sent_date) return setError('Sent date is required.')
       if (form.sent_date > today) return setError('Sent date cannot be in the future.')
-      if (isWash && !form.wash_type_id) return setError('Choose the wash type.')
-      if (isWash && form.wash_type_2_id && form.wash_type_2_id === form.wash_type_id) return setError('The second wash type must be different from the first.')
+      if (isWash && form.wash_type_ids.length === 0) return setError('Choose the wash type.')
+      if (isWash && form.wash_type_2_id && form.wash_type_ids.includes(form.wash_type_2_id)) return setError('The second wash type must be different from the first ones.')
       if (form.remarks.trim().length > 500) return setError('Remarks can be up to 500 letters.')
     }
     const extra = {
-      p_wash_type_id: isWash ? form.wash_type_id : null,
+      p_wash_type_id: isWash ? (form.wash_type_ids[0] ?? null) : null,
+      p_wash_type_ids: isWash ? form.wash_type_ids : null,
       p_wash_type_2_id: isWash ? form.wash_type_2_id : null,
       p_remarks: form.remarks.trim() || null,
     }
@@ -923,20 +929,20 @@ export function EntryDialog({ mode, sample, data, entry, piece, pieces, onClose,
             </Field>
             {isWash && (
               <>
-                <Field label="Wash type" htmlFor="entry-wash" required>
+                <Field label="Wash type" htmlFor="entry-wash" required hint="Tick one or more.">
                   <PickList
                     id="entry-wash"
-                    clearable={false}
-                    options={options(washTypes, entry?.wash_type_id)}
-                    value={form.wash_type_id}
-                    onChange={set('wash_type_id')}
-                    onCreate={addWash('wash_type_id')}
+                    multiple
+                    options={options(washTypes, form.wash_type_ids).filter((item) => item.value !== form.wash_type_2_id)}
+                    value={form.wash_type_ids}
+                    onChange={set('wash_type_ids')}
+                    onCreate={addWash('wash_type_ids')}
                   />
                 </Field>
                 <Field label="Wash type" htmlFor="entry-wash-2" hint="A second wash, if the piece gets two.">
                   <PickList
                     id="entry-wash-2"
-                    options={options(washTypes, entry?.wash_type_2_id).filter((item) => item.value !== form.wash_type_id)}
+                    options={options(washTypes, entry?.wash_type_2_id).filter((item) => !form.wash_type_ids.includes(item.value))}
                     value={form.wash_type_2_id}
                     onChange={set('wash_type_2_id')}
                     onCreate={addWash('wash_type_2_id')}

@@ -55,6 +55,7 @@ Next to discuss: the CAD stage (CAD drawing and its approval).
 
 | Date | What |
 |---|---|
+| 1 Jan 2027 | First wash type on sending to a wash is a tick list of several. Database rules 7 of 7 on live inside a trial that was undone. Screens checked with stand-in data |
 | 31 Dec 2026 | Names in capitals everywhere (database rule on 19 lists) and comma-typed names split in tick lists. Tried first on live inside a trial that was undone, then applied; read back: no master name is left outside capitals. Screens: 44 checks with stand-in data (2 new). One older check (the next screen showing kept data) fails now and then because of its own timing, not the app; it passes on rerun |
 | 31 Dec 2026 | Inside of the list boxes made modern: start cards on the empty CAD accessory list, tidy bars for button rows, one dashed Add button. 42 checks with stand-in data pass, the app builds. Looked at in a real browser with stand-in data: the CAD accessory list box empty and with a line on a computer, and empty at phone width |
 | 31 Dec 2026 | Modern look for every popup box; start cards on an empty material list. Screens: 42 checks with stand-in data pass, and the app builds. Looked at in a real browser with stand-in data: the primary accessory list box empty and with a line on a computer, empty at phone width, and the New CAD box. Not looked at: every other popup one by one |

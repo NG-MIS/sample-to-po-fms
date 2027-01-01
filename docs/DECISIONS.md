@@ -5,6 +5,7 @@ Newest first. A changed decision is not deleted: a new entry is added that repla
 
 | Date | Decision | Reason |
 |---|---|---|
+| 1 Jan 2027 | The first wash type on a sending to a wash can be several; the second stays one | Nihal: "in sample process send, in the wash type make the 1st one multi selection" |
 | 31 Dec 2026 | Everything users create in the masters is stored in capitals, person names too | Nihal: "all the master should store in caps like fabric names or tags or others that the users are creating... make this as a rule"; person names: "yes" |
 | 31 Dec 2026 | Names added in a tick list with commas are split into separate names | Nihal: "when in add new checkboxes we are adding something with commas they should be splitted... make this as a rule too" |
 | 31 Dec 2026 | Built-in names (departments, the role Designer, the designation CAD master) stay as they are | The app finds them by name and does not let them be renamed; Claude's choice, told to Nihal |
