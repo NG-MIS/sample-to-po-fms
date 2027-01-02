@@ -5,6 +5,7 @@ Newest first. A changed decision is not deleted: a new entry is added that repla
 
 | Date | Decision | Reason |
 |---|---|---|
+| 2-1-27 | A vendor code is optional; with no code the full name is shown in its place everywhere. | Codes are not final yet; work must not wait for them. |
 | 2-1-27 | Several masters are saved all or none; several samples are created one after another, and a refused one does not undo the ones before it. | A sample is complete on its own and its number is already given; masters are one simple list. |
 | 2-1-27 | Everyone who can see a PO or a sample can add a follow-up; notes are only added; authority All removes a wrong one. | Nihal's word. A history that cannot be edited can be trusted. |
 | 2-1-27 | When to call again comes from the newest note only: a newer note without a date clears the older date. | The newest talk with the vendor is what counts. |

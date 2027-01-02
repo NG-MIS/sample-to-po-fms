@@ -322,6 +322,16 @@ export async function loadSampleData(profile) {
       }),
     )
   // a sending to a wash carries its wash types; their names are kept on the entry as one text
+  // A vendor code is optional (from 2 Jan 2027). Wherever a vendor is shown by its code, the full
+  // name is shown when there is no code: `code` is made to hold what is shown, `has_code` says
+  // whether a real code exists.
+  ;[fabricVendors, accessoryVendors].forEach((list) =>
+    list.forEach((vendor) => {
+      if (vendor.has_code !== undefined) return // already done
+      vendor.has_code = Boolean(vendor.code)
+      vendor.code = vendor.code || vendor.name
+    }),
+  )
   const washName = new Map(washTypes.map((row) => [row.id, row.name]))
   const followupsByEntry = groupBy(entryFollowups, 'entry_id')
   entries.forEach((entry) => {

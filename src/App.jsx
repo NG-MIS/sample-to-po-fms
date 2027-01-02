@@ -23,7 +23,7 @@ import { tidyWhatsapp } from './lib/poMessage.js'
 import UsersPage from './pages/UsersPage.jsx'
 
 // A fabric vendor is a name plus a code; the sample screens show the code.
-const VENDOR_CODE = { key: 'code', label: 'Vendor code', header: 'VENDOR CODE', hint: 'Shown on samples in place of the vendor name.' }
+const VENDOR_CODE = { key: 'code', label: 'Vendor code', header: 'VENDOR CODE', optional: true, hint: 'Optional. Shown in place of the vendor name; with no code, the full name is shown.' }
 
 const ACCESSORY_VENDOR_CODE = { ...VENDOR_CODE }
 const VENDOR_WHATSAPP = {

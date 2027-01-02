@@ -34,7 +34,8 @@ const IMPORT_FIELDS = [
 //   singular - one item, e.g. "department"
 //   picture  - optional { bucket, folder }: every item also carries one picture
 //   hash     - optional: names are tags, shown with a # in front
-//   extra    - optional { key, label, header, hint }: a second required text
+//   extra    - optional { key, label, header, hint, optional }: a second text, required
+//              unless `optional: true` (then it may be left blank; kept as nothing)
 //              that must also be different on every item, such as a code
 //   optional - optional { key, label, header, hint, tidy }: one more text that may be left
 //              empty. tidy(typed) gives { value } or { error }.
@@ -120,6 +121,7 @@ export default function SimpleListPage({
     }
     if (extra) {
       const value = cells[extra.header]
+      if (!value && extra.optional) return { record: { name, [extra.key]: null, ...picked, is_active: isActive } }
       if (!value) return { error: `${extra.header} is empty.` }
       const valueKey = value.toLowerCase()
       memo.extras ??= new Set()
@@ -237,7 +239,7 @@ export default function SimpleListPage({
     }
     return [
       nameField,
-      ...(extra ? [{ header: extra.header, required: true, hint: `${extra.hint ?? ''} Each one can be used once.`.trim() }] : []),
+      ...(extra ? [{ header: extra.header, required: !extra.optional, hint: `${extra.hint ?? ''} Each one can be used once.`.trim() }] : []),
       ...(optional ? [{ header: optional.header, required: false, hint: optional.hint ?? '' }] : []),
       ...(choice ? [{ header: choice.header, required: !choice.optional, hint: `${choice.options.map((item) => item.word).join(' or ')}.${choice.optional ? ' May be left blank.' : ''}` }] : []),
       ...(picks ? [{ header: picks.header, required: false, hint: `Optional. Names from the ${picks.label.toLowerCase()} list, with commas between them.` }] : []),
@@ -363,7 +365,7 @@ function SimpleListForm({ table, singular, plural, picture, hash, extra, optiona
   // what is wrong with one entry, in words; '' when it can be saved
   const problemOf = (entry) => {
     if (!cleanOf(entry)) return `${nameLabel} is required.`
-    if (extra && !entry.extraValue.trim()) return `${extra.label} is required.`
+    if (extra && !extra.optional && !entry.extraValue.trim()) return `${extra.label} is required.`
     const tidied = optional ? optional.tidy(entry.optionalValue) : null
     if (tidied?.error) return tidied.error
     if (choice && !choice.optional && !entry.picked) return `Choose: ${choice.label.toLowerCase()}.`
@@ -413,7 +415,7 @@ function SimpleListForm({ table, singular, plural, picture, hash, extra, optiona
       const rowsToSave = []
       for (const { entry } of wanted) {
         const values = { name: cleanOf(entry), is_active: entry.isActive }
-        if (extra) values[extra.key] = entry.extraValue.trim()
+        if (extra) values[extra.key] = entry.extraValue.trim() || null
         if (choice) values[choice.key] = entry.picked
         if (picks) values[picks.key] = entry.ticked
         if (optional) values[optional.key] = optional.tidy(entry.optionalValue).value
@@ -463,7 +465,7 @@ function SimpleListForm({ table, singular, plural, picture, hash, extra, optiona
           />
         </Field>
         {extra && (
-          <Field label={extra.label} htmlFor={`${formId}-${extra.key}`} required hint={extra.hint}>
+          <Field label={extra.label} htmlFor={`${formId}-${extra.key}`} required={!extra.optional} hint={extra.hint}>
             <input
               id={`${formId}-${extra.key}`}
               className="input"

@@ -667,5 +667,6 @@ export const poVendor = (po, lookups) =>
   po.kind === 'fabric' ? lookups.fabricVendor.get(po.fabric_vendor_id) : lookups.accessoryVendor.get(po.accessory_vendor_id)
 export const poLineName = (line, lookups) =>
   (line.fabric_id ? lookups.fabric.get(line.fabric_id)?.name : lookups.accessory.get(line.accessory_id)?.name) ?? ''
-export const vendorLabel = (vendor) => (vendor ? `${vendor.code} – ${vendor.name}` : '')
+// "CODE – NAME", or the name alone when the vendor has no code
+export const vendorLabel = (vendor) => (vendor ? (vendor.has_code === false || vendor.code === vendor.name ? vendor.name : `${vendor.code} – ${vendor.name}`) : '')
 

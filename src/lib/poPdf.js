@@ -20,7 +20,7 @@ export async function exportPoPdf(po, lookups) {
   doc.setTextColor(60)
   const facts = [
     `Order date: ${formatDate(po.order_date)}`,
-    `Vendor: ${vendor ? `${vendor.name} (${vendor.code})` : ''}`,
+    `Vendor: ${vendor ? (vendor.code && vendor.code !== vendor.name ? `${vendor.name} (${vendor.code})` : vendor.name) : ''}`,
     `${PO_KIND_LABEL[po.kind]}${po.is_open ? ', open order' : ''}`,
     entry ? `Wishlist item: ${entry.wishlist_no}` : sample ? `Sample: ${sample.sample_no}` : '',
     sample?.design_no ? `Design no: ${sample.design_no}` : '',
