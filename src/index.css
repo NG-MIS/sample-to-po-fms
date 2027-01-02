@@ -4503,3 +4503,84 @@ p.access-note {
   border: 0;
   background: none;
 }
+
+/* ---------- Several at once in one box: the folded bars ---------- */
+.many-bars {
+  display: grid;
+  gap: 6px;
+  margin: 0 0 14px;
+  padding: 0;
+  list-style: none;
+}
+.form-grid > .many-bars {
+  grid-column: 1 / -1;
+}
+.many-bar {
+  display: flex;
+  align-items: stretch;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface);
+  overflow: hidden;
+}
+.many-bar--open {
+  border-color: var(--ok);
+  background: var(--ok-soft);
+}
+.many-bar-open {
+  display: flex;
+  flex: 1 1 auto;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  padding: 8px 12px;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.many-bar-open:disabled {
+  cursor: default;
+}
+.many-bar-no {
+  display: grid;
+  flex: 0 0 24px;
+  place-items: center;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--ok);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 700;
+}
+.many-bar-label {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.many-bar-state {
+  flex: 0 0 auto;
+  color: var(--ok);
+  font-size: 12px;
+  font-weight: 600;
+}
+.many-bar-remove {
+  flex: 0 0 38px;
+  border: 0;
+  border-left: 1px solid var(--border);
+  background: none;
+  color: inherit;
+  font-size: 18px;
+  cursor: pointer;
+}
+.many-bar-remove:hover {
+  background: var(--bad-soft);
+}
+.form-grid > .btn--add {
+  grid-column: 1 / -1;
+}

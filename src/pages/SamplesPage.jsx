@@ -3,7 +3,8 @@ import InfoTip from '../components/InfoTip.jsx'
 import OldDesignImport from './OldDesignImport.jsx'
 import DesignNumberDialog from './DesignNumberDialog.jsx'
 import BulkDesignNumbers from './BulkDesignNumbers.jsx'
-import { useCallback, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import ManyBars from '../components/ManyBars.jsx'
 import { useSearchParams } from 'react-router-dom'
 import ClickableImage from '../components/ClickableImage.jsx'
 import DataTable from '../components/DataTable.jsx'
@@ -746,7 +747,13 @@ export default function SamplesPage() {
         />
       )}
       {created && (
-        <DoneBox title="Sample created" text="The sample was created. Its sample number is" number={created.number} note={created.note} onClose={() => setCreated(null)} />
+        <DoneBox
+          title={created.count > 1 ? `${created.count} samples created` : 'Sample created'}
+          text={created.count > 1 ? 'The samples were created. Their sample numbers are' : 'The sample was created. Its sample number is'}
+          number={created.number}
+          note={created.note}
+          onClose={() => setCreated(null)}
+        />
       )}
       {editing && (
         <SampleForm
@@ -754,11 +761,12 @@ export default function SamplesPage() {
           lists={data}
           isAdmin={isAdmin}
           onClose={() => setEditing(null)}
-          onSaved={async (sampleNo, designNo) => {
+          onCreatedSome={reload}
+          onSaved={async (sampleNo, designNo, count = 1) => {
             const wasNew = !editing.id
             setEditing(null)
-            notify(wasNew ? `Sample ${sampleNo} created.` : `Sample ${sampleNo} updated.`)
-            if (wasNew) setCreated({ number: sampleNo, note: designNo ? `Pre-approved. Design number ${designNo}.` : undefined })
+            notify(!wasNew ? `Sample ${sampleNo} updated.` : count > 1 ? `${count} samples created.` : `Sample ${sampleNo} created.`)
+            if (wasNew) setCreated({ number: sampleNo, count, note: designNo ? `Pre-approved. Design number ${designNo}.` : undefined })
             await reload()
           }}
         />
@@ -767,7 +775,7 @@ export default function SamplesPage() {
   )
 }
 
-function SampleForm({ sample, lists, isAdmin = false, onClose, onSaved }) {
+function SampleForm({ sample, lists, isAdmin = false, onClose, onSaved, onCreatedSome }) {
   const isNew = !sample.id
   // Pre-approved (authority All, new samples only): saved as final approved with its design
   // number, skipping the process, piece and approval steps.
@@ -818,10 +826,22 @@ function SampleForm({ sample, lists, isAdmin = false, onClose, onSaved }) {
   const [draft, setDraft] = useState('')
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
+  // several samples in one go: the ones being made (see further down), and which one is open
+  const nextKey = useRef(2)
+  const [drafts, setDrafts] = useState([{ key: 1 }])
+  const [at, setAt] = useState(0)
+  // when another sample is opened, the box goes back to its top, where the bars are
+  const openKey = drafts[at].key
+  const firstShow = useRef(true)
+  useEffect(() => {
+    if (firstShow.current) firstShow.current = false
+    else document.getElementById('sample-form')?.scrollIntoView({ block: 'start' })
+  }, [openKey])
 
   const set = (key) => (value) => setForm((previous) => ({ ...previous, [key]: value }))
 
   const dirty =
+    drafts.length > 1 ||
     preApproved ||
     conceptFile !== null ||
     newTags.length > 0 ||
@@ -935,65 +955,180 @@ function SampleForm({ sample, lists, isAdmin = false, onClose, onSaved }) {
   const productTypeOptions = listOptions(lists.productTypes, sample.product_type_id)
   const collectionOptions = listOptions(lists.collections, sample.collection_id)
 
-  const save = async (event) => {
-    event.preventDefault()
-    if (isNew && !form.series_id) return setError('Choose a series.')
+  // ---------- Several samples in one go (new samples only) ----------
+  // Everything typed for one sample, as one bundle. The open sample lives in the boxes of
+  // this form; the others wait in `drafts` as folded bars and can be opened again until saved.
+  const snapshot = () => ({ form, conceptFile, newTags, fabricLines, accessoryLines, remarks, draft, preApproved, designNo })
+  const load = (one) => {
+    setForm(one.form)
+    setConceptFile(one.conceptFile)
+    setNewTags(one.newTags)
+    setFabricLines(one.fabricLines)
+    setAccessoryLines(one.accessoryLines)
+    setRemarks(one.remarks)
+    setDraft(one.draft)
+    setPreApproved(one.preApproved)
+    setDesignNo(one.designNo)
+  }
+  // every sample being made, the open one with what is in the boxes right now
+  const everyDraft = () => drafts.map((one, position) => (position === at ? { ...snapshot(), key: one.key } : one))
+  // a fresh form: the series, date and designer of the one before are kept, as they mostly repeat
+  const freshDraft = (from) => ({
+    form: { ...initial, series_id: from.form.series_id, creation_date: from.form.creation_date, designer_id: from.form.designer_id },
+    conceptFile: null,
+    newTags: [],
+    fabricLines: initialFabrics,
+    accessoryLines: initialAccessories,
+    remarks: [],
+    draft: '',
+    preApproved: false,
+    designNo: '',
+  })
+  // nothing of its own typed yet (only what was carried over): left out when the others are saved
+  const untouched = (one) =>
+    one.form.component_ids.length === 0 &&
+    !one.form.denim_type &&
+    !one.form.product_type_id &&
+    !one.form.collection_id &&
+    !one.conceptFile &&
+    !one.form.concept_image_path &&
+    one.form.reference_ids.length + one.form.reference_sample_ids.length + one.form.tag_ids.length + one.newTags.length + one.remarks.length === 0 &&
+    !one.draft.trim() &&
+    !one.preApproved
+
+  // What is wrong with one sample, in words; '' when it can be saved.
+  const problemOf = (one) => {
+    if (isNew && !one.form.series_id) return 'Choose a series.'
     // An old design may be saved without what it never had.
     const old = Boolean(sample.is_old)
-    if (!old && !form.creation_date) return setError('Creation date is required.')
-    if (form.creation_date > todayLocal()) return setError('Creation date cannot be in the future.')
-    if (!old && !form.designer_id) return setError('Choose a designer.')
-    if (!old && form.component_ids.length === 0) return setError('Choose at least one component.')
-    if (!old && !form.denim_type) return setError('Choose the denim type.')
-    if (!old && !form.product_type_id) return setError('Choose the product type.')
-    if (!old && !form.collection_id) return setError('Choose the collection.')
-    if (!old && !conceptFile && !form.concept_image_path) return setError('Add the concept image.')
-    if (preApproved && !designNo.trim()) return setError('Type the design number of this pre-approved sample.')
-    const fabricProblem = fabricsLocked ? '' : checkFabricLines(fabricLines)
-    if (fabricProblem) return setError(fabricProblem)
-    const accessoryProblem = fabricsLocked ? '' : checkAccessoryLines(accessoryLines)
-    if (accessoryProblem) return setError(accessoryProblem)
+    if (!old && !one.form.creation_date) return 'Creation date is required.'
+    if (one.form.creation_date > todayLocal()) return 'Creation date cannot be in the future.'
+    if (!old && !one.form.designer_id) return 'Choose a designer.'
+    if (!old && one.form.component_ids.length === 0) return 'Choose at least one component.'
+    if (!old && !one.form.denim_type) return 'Choose the denim type.'
+    if (!old && !one.form.product_type_id) return 'Choose the product type.'
+    if (!old && !one.form.collection_id) return 'Choose the collection.'
+    if (!old && !one.conceptFile && !one.form.concept_image_path) return 'Add the concept image.'
+    if (one.preApproved && !one.designNo.trim()) return 'Type the design number of this pre-approved sample.'
+    const fabricProblem = fabricsLocked ? '' : checkFabricLines(one.fabricLines)
+    if (fabricProblem) return fabricProblem
+    return fabricsLocked ? '' : checkAccessoryLines(one.accessoryLines)
+  }
+  const nameOf = (list, id) => list.find((item) => item.id === id)?.name
+  const barLabel = (one) =>
+    untouched(one)
+      ? ''
+      : [nameOf(lists.series, one.form.series_id), nameOf(lists.productTypes, one.form.product_type_id), nameOf(lists.collections, one.form.collection_id), nameOf(lists.people, one.form.designer_id), one.preApproved && `Pre-approved ${one.designNo.trim()}`]
+          .filter(Boolean)
+          .join(' · ')
+  // "+ Add another sample": the open one is folded into a bar (it must be complete first) and a fresh form opens
+  const addAnother = () => {
+    const open = snapshot()
+    const problem = problemOf(open)
+    if (problem) return setError(problem)
+    setError('')
+    setDrafts([...everyDraft(), { key: nextKey.current++ }])
+    load(freshDraft(open))
+    setAt(drafts.length)
+  }
+  const openAt = (position) => {
+    const all = everyDraft()
+    setError('')
+    setDrafts(all)
+    load(all[position])
+    setAt(position)
+  }
+  const removeAt = (position) => {
+    const all = everyDraft()
+    const left = all.filter((_, index) => index !== position)
+    const next = position < at ? at - 1 : Math.min(at, left.length - 1)
+    setError('')
+    setDrafts(left)
+    if (position === at) load(left[next])
+    setAt(next)
+  }
+
+  // Saves one sample; gives back what the database answered.
+  const saveOne = async (one) => {
+    const conceptPath = one.conceptFile ? await uploadFile(BUCKET, one.conceptFile, 'concept') : one.form.concept_image_path
+
+    // A note that was typed but not added yet still counts.
+    const all = one.draft.trim() ? [...one.remarks, { kind: 'text', body: one.draft.trim() }] : one.remarks
+    const payload = []
+    for (const remark of all) {
+      if (remark.id) payload.push({ id: remark.id })
+      else if (remark.kind === 'text') payload.push({ kind: 'text', body: remark.body })
+      else payload.push({ kind: remark.kind, file_path: await uploadFile(BUCKET, remark.file, 'remarks') })
+    }
+
+    const { data: saved, error: failure } = await supabase.rpc(one.preApproved ? 'save_pre_approved_sample' : 'save_sample_with_materials', {
+      ...(one.preApproved ? { p_design_no: one.designNo.trim() } : { p_id: sample.id ?? null }),
+      p_series_id: one.form.series_id,
+      p_creation_date: one.form.creation_date || null,
+      p_designer_id: one.form.designer_id,
+      p_concept_image_path: conceptPath,
+      p_reference_ids: one.form.reference_ids,
+      p_remarks: payload,
+      p_component_ids: one.form.component_ids,
+      p_denim_type: one.form.denim_type,
+      p_product_type_id: one.form.product_type_id,
+      p_collection_id: one.form.collection_id,
+      p_tag_ids: one.form.tag_ids,
+      p_new_tags: one.newTags,
+      p_fabrics: fabricsLocked ? null : fabricPayload(one.fabricLines),
+      p_accessories: fabricsLocked ? null : accessoryPayload(one.accessoryLines),
+      p_reference_sample_ids: one.form.reference_sample_ids,
+    })
+    if (failure) throw failure
+    return one.preApproved ? saved : { sample_no: saved, design_no: null }
+  }
+
+  const save = async (event) => {
+    event.preventDefault()
+    const all = everyDraft()
+    // an untouched form left open is not a sample, when there are others
+    const wanted = all.map((one, position) => ({ one, position })).filter((item) => all.length === 1 || !untouched(item.one))
+    for (const item of wanted) {
+      const problem = problemOf(item.one)
+      if (problem) {
+        if (item.position !== at) openAt(item.position)
+        return setError(wanted.length > 1 ? `Sample ${item.position + 1}: ${problem}` : problem)
+      }
+    }
+    const designNumbers = wanted.filter((item) => item.one.preApproved).map((item) => item.one.designNo.trim().toUpperCase())
+    const twice = designNumbers.find((one, index) => designNumbers.indexOf(one) !== index)
+    if (twice) return setError(`Design number ${twice} is typed on more than one sample.`)
 
     setBusy(true)
     setError('')
+    const made = []
     try {
-      const conceptPath = conceptFile ? await uploadFile(BUCKET, conceptFile, 'concept') : form.concept_image_path
-
-      // A note that was typed but not added yet still counts.
-      const all = draft.trim() ? [...remarks, { kind: 'text', body: draft.trim() }] : remarks
-      const payload = []
-      for (const remark of all) {
-        if (remark.id) payload.push({ id: remark.id })
-        else if (remark.kind === 'text') payload.push({ kind: 'text', body: remark.body })
-        else payload.push({ kind: remark.kind, file_path: await uploadFile(BUCKET, remark.file, 'remarks') })
-      }
-
-      const { data: saved, error: failure } = await supabase.rpc(preApproved ? 'save_pre_approved_sample' : 'save_sample_with_materials', {
-        ...(preApproved ? { p_design_no: designNo.trim() } : { p_id: sample.id ?? null }),
-        p_series_id: form.series_id,
-        p_creation_date: form.creation_date || null,
-        p_designer_id: form.designer_id,
-        p_concept_image_path: conceptPath,
-        p_reference_ids: form.reference_ids,
-        p_remarks: payload,
-        p_component_ids: form.component_ids,
-        p_denim_type: form.denim_type,
-        p_product_type_id: form.product_type_id,
-        p_collection_id: form.collection_id,
-        p_tag_ids: form.tag_ids,
-        p_new_tags: newTags,
-        p_fabrics: fabricsLocked ? null : fabricPayload(fabricLines),
-        p_accessories: fabricsLocked ? null : accessoryPayload(accessoryLines),
-        p_reference_sample_ids: form.reference_sample_ids,
-      })
-      if (failure) throw failure
-      if (preApproved) await onSaved(saved.sample_no, saved.design_no)
-      else await onSaved(saved)
+      // one after another, so the sample numbers follow the order of the bars
+      for (const item of wanted) made.push(await saveOne(item.one))
+      if (made.length === 1) await onSaved(made[0].sample_no, made[0].design_no)
+      else await onSaved(made.map((one) => one.sample_no).join(', '), null, made.length)
     } catch (failure) {
-      setError(friendlyError(failure))
+      // the ones already created stay created: they leave the box, the one that failed is opened
+      const left = wanted.slice(made.length).map((item) => item.one)
+      if (made.length > 0) {
+        setDrafts(left)
+        load(left[0])
+        setAt(0)
+        onCreatedSome?.()
+      } else if (wanted[0].position !== at) {
+        openAt(wanted[0].position)
+      }
+      setError(
+        made.length > 0
+          ? `${made.length} created (${made.map((one) => one.sample_no).join(', ')}). The next one was not: ${friendlyError(failure)}`
+          : friendlyError(failure),
+      )
       setBusy(false)
     }
   }
+  const beingMade = drafts.length > 1 ? everyDraft().filter((one) => !untouched(one)).length : 1
+  // samples of the same series in the bars before this one take the numbers before it
+  const sameSeriesBefore = drafts.length > 1 ? everyDraft().slice(0, at).filter((one) => one.form.series_id === form.series_id && !untouched(one)).length : 0
 
   return (
     <Modal
@@ -1007,13 +1142,14 @@ function SampleForm({ sample, lists, isAdmin = false, onClose, onSaved }) {
             Cancel
           </button>
           <button type="submit" form="sample-form" className="btn btn--primary" disabled={busy}>
-            {busy ? 'Saving…' : preApproved ? 'Create pre-approved sample' : isNew ? 'Create sample' : 'Save'}
+            {busy ? 'Saving…' : beingMade > 1 ? `Create ${beingMade} samples` : preApproved ? 'Create pre-approved sample' : isNew ? 'Create sample' : 'Save'}
           </button>
         </>
       )}
     >
-      <form id="sample-form" className="form-grid" onSubmit={save}>
-        <h3 className="section-title form-wide">Sample details</h3>
+      <form id="sample-form" key={drafts[at].key} className="form-grid" onSubmit={save}>
+        <ManyBars items={everyDraft().map((one) => ({ key: one.key, label: barLabel(one) }))} at={at} noun="sample" onOpen={openAt} onRemove={removeAt} disabled={busy} />
+        <h3 className="section-title form-wide">Sample details{drafts.length > 1 ? `: sample ${at + 1} of ${drafts.length}` : ''}</h3>
         {isNew && isAdmin && (
           <div className="form-wide pre-approved-box" data-pre-approved-box>
             <Tick
@@ -1042,7 +1178,7 @@ function SampleForm({ sample, lists, isAdmin = false, onClose, onSaved }) {
             htmlFor="sample-prefix"
             required
             hint="The sample number is made from the prefix of the series."
-            note={chosenSeries ? `Next number: ${nextSampleNo(chosenSeries)}` : null}
+            note={chosenSeries ? (sameSeriesBefore > 0 ? `Gets the number ${sameSeriesBefore} after ${nextSampleNo(chosenSeries)}, as ${sameSeriesBefore} before this one ${sameSeriesBefore === 1 ? 'is' : 'are'} of the same series.` : `Next number: ${nextSampleNo(chosenSeries)}`) : null}
           >
             <PickList
               id="sample-prefix"
@@ -1249,6 +1385,11 @@ function SampleForm({ sample, lists, isAdmin = false, onClose, onSaved }) {
           <p className="alert alert--error form-wide" role="alert">
             {error}
           </p>
+        )}
+        {isNew && (
+          <button type="button" className="btn btn--add" data-add-another disabled={busy} onClick={addAnother} title="Folds this sample into a bar on top and opens a fresh form. All are created together with the Create button.">
+            Add another sample
+          </button>
         )}
       </form>
     </Modal>

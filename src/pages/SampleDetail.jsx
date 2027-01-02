@@ -687,7 +687,9 @@ function StageTile({ sample, stage, canWork, people, onSaved, onError }) {
   const path = stageImagePath(sample, stage.key)
   const record = sample.stageImages[stage.key]
   const isMain = latestImage(sample)?.key === stage.key
-  const canUpload = canWork && stage.key !== 'concept'
+  // the concept picture is replaced by authority All only; the other pictures by the people who work on the sample
+  const { isAdmin } = useAuth()
+  const canUpload = stage.key === 'concept' ? isAdmin : canWork
 
   return (
     <div className={`stage-tile ${isMain ? 'stage-tile--main' : ''}`} data-stage={stage.key}>
@@ -728,9 +730,14 @@ export function StageImageButton({ sample, stage, onSaved, onError, label }) {
     setEditing(null)
     setBusy(true)
     try {
-      const filePath = await uploadFile(BUCKET, file, 'stage')
-      await call('set_sample_stage_image', { p_sample_id: sample.id, p_stage: stage.key, p_file_path: filePath })
-      notify(`${stage.label} picture of ${sample.sample_no} added.`)
+      if (stage.key === 'concept') {
+        const filePath = await uploadFile(BUCKET, file, 'concept')
+        await call('set_sample_concept_image', { p_sample_id: sample.id, p_file_path: filePath })
+      } else {
+        const filePath = await uploadFile(BUCKET, file, 'stage')
+        await call('set_sample_stage_image', { p_sample_id: sample.id, p_stage: stage.key, p_file_path: filePath })
+      }
+      notify(`${stage.label} picture of ${sample.sample_no} ${path ? 'replaced' : 'added'}.`)
       await onSaved()
     } catch (failure) {
       onError(friendlyError(failure))

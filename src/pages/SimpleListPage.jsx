@@ -1,5 +1,6 @@
 import EditButton from '../components/EditButton.jsx'
-import { useMemo, useState } from 'react'
+import { useMemo, useRef, useState } from 'react'
+import ManyBars from '../components/ManyBars.jsx'
 import ClickableImage from '../components/ClickableImage.jsx'
 import ImageUpload from '../components/ImageUpload.jsx'
 import DataTable from '../components/DataTable.jsx'
@@ -298,6 +299,7 @@ export default function SimpleListPage({
           picks={picks}
           pickRows={pickRows}
           nameLabel={nameLabel}
+          plural={title.toLowerCase()}
           row={editing}
           onClose={() => setEditing(null)}
           onSaved={() => {
@@ -310,20 +312,41 @@ export default function SimpleListPage({
   )
 }
 
-function SimpleListForm({ table, singular, picture, hash, extra, optional, choice, picks, pickRows = [], nameLabel, row, onClose, onSaved }) {
+function SimpleListForm({ table, singular, plural, picture, hash, extra, optional, choice, picks, pickRows = [], nameLabel, row, onClose, onSaved }) {
   const isNew = !row.id
-  const [name, setName] = useState(row.name ?? '')
-  const [extraValue, setExtraValue] = useState((extra && row[extra.key]) ?? '')
-  const [optionalValue, setOptionalValue] = useState((optional && row[optional.key]) ?? '')
-  const [picked, setPicked] = useState((choice && row[choice.key]) ?? null)
-  const [ticked, setTicked] = useState((picks && row[picks.key]) ?? [])
-  const [imagePath, setImagePath] = useState(row.image_path ?? null)
-  const [imageFile, setImageFile] = useState(null)
-  const [isActive, setIsActive] = useState(row.is_active ?? true)
+  // Several can be added in one go: `list` holds every entry being added, `at` the one that is
+  // open. The others are folded bars on top; any can be opened again until everything is saved.
+  const nextKey = useRef(2)
+  const emptyEntry = (key) => ({ key, name: '', extraValue: '', optionalValue: '', picked: null, ticked: [], imagePath: null, imageFile: null, isActive: true })
+  const [list, setList] = useState(() => [
+    {
+      key: 1,
+      name: row.name ?? '',
+      extraValue: (extra && row[extra.key]) ?? '',
+      optionalValue: (optional && row[optional.key]) ?? '',
+      picked: (choice && row[choice.key]) ?? null,
+      ticked: (picks && row[picks.key]) ?? [],
+      imagePath: row.image_path ?? null,
+      imageFile: null,
+      isActive: row.is_active ?? true,
+    },
+  ])
+  const [at, setAt] = useState(0)
+  const change = (field) => (value) => setList((previous) => previous.map((entry, position) => (position === at ? { ...entry, [field]: value } : entry)))
+  const { name, extraValue, optionalValue, picked, ticked, imagePath, imageFile, isActive } = list[at]
+  const setName = change('name')
+  const setExtraValue = change('extraValue')
+  const setOptionalValue = change('optionalValue')
+  const setPicked = change('picked')
+  const setTicked = change('ticked')
+  const setImagePath = change('imagePath')
+  const setImageFile = change('imageFile')
+  const setIsActive = change('isActive')
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
 
   const dirty =
+    list.length > 1 ||
     name !== (row.name ?? '') ||
     extraValue !== ((extra && row[extra.key]) ?? '') ||
     isActive !== (row.is_active ?? true) ||
@@ -333,30 +356,76 @@ function SimpleListForm({ table, singular, picture, hash, extra, optional, choic
     imageFile !== null ||
     imagePath !== (row.image_path ?? null)
 
+  // names are kept in capitals (the database does the same)
+  const cleanOf = (entry) => (hash ? cleanTagName(entry.name) : entry.name.trim().replace(/\s+/g, ' ')).toUpperCase()
+  // nothing typed in it at all: such an entry is left out when the others are saved
+  const untouched = (entry) => !entry.name.trim() && !entry.extraValue.trim() && !entry.optionalValue.trim() && !entry.imageFile && !entry.imagePath && entry.ticked.length === 0 && entry.picked === null
+  // what is wrong with one entry, in words; '' when it can be saved
+  const problemOf = (entry) => {
+    if (!cleanOf(entry)) return `${nameLabel} is required.`
+    if (extra && !entry.extraValue.trim()) return `${extra.label} is required.`
+    const tidied = optional ? optional.tidy(entry.optionalValue) : null
+    if (tidied?.error) return tidied.error
+    if (choice && !choice.optional && !entry.picked) return `Choose: ${choice.label.toLowerCase()}.`
+    if (picture && !entry.imageFile && !entry.imagePath) return 'Add the picture.'
+    return ''
+  }
+  const barLabel = (entry) =>
+    [cleanOf(entry), extra && entry.extraValue.trim(), choice && choice.options.find((option) => option.value === entry.picked)?.label, picks && entry.ticked.length > 0 && `${entry.ticked.length} ${picks.label.toLowerCase()}`]
+      .filter(Boolean)
+      .join(' · ')
+  // "+ Add another": the open one is folded into a bar (it must be complete first) and a fresh form opens
+  const addAnother = () => {
+    const problem = problemOf(list[at])
+    if (problem) return setError(problem)
+    if (list.some((entry, position) => position !== at && cleanOf(entry) === cleanOf(list[at]))) return setError(`${cleanOf(list[at])} is already in this list of new ones.`)
+    setError('')
+    setList((previous) => [...previous, emptyEntry(nextKey.current++)])
+    setAt(list.length)
+  }
+  const openAt = (position) => {
+    setError('')
+    setAt(position)
+  }
+  const removeAt = (position) => {
+    setError('')
+    setList((previous) => previous.filter((_, index) => index !== position))
+    setAt((current) => (position < current ? current - 1 : Math.min(current, list.length - 2)))
+  }
+
   const save = async (event) => {
     event.preventDefault()
-    // names are kept in capitals (the database does the same)
-    const clean = (hash ? cleanTagName(name) : name.trim().replace(/\s+/g, ' ')).toUpperCase()
-    if (!clean) return setError(`${nameLabel} is required.`)
-    if (extra && !extraValue.trim()) return setError(`${extra.label} is required.`)
-    const tidied = optional ? optional.tidy(optionalValue) : null
-    if (tidied?.error) return setError(tidied.error)
-    if (choice && !choice.optional && !picked) return setError(`Choose: ${choice.label.toLowerCase()}.`)
-    if (picture && !imageFile && !imagePath) return setError('Add the picture.')
+    // an untouched form left open is not an entry, when there are others
+    const wanted = list.map((entry, position) => ({ entry, position })).filter((item) => list.length === 1 || !untouched(item.entry))
+    for (const item of wanted) {
+      const problem = problemOf(item.entry)
+      if (problem) {
+        setAt(item.position)
+        return setError(wanted.length > 1 ? `${singular[0].toUpperCase()}${singular.slice(1)} ${item.position + 1}: ${problem}` : problem)
+      }
+    }
+    const names = wanted.map((item) => cleanOf(item.entry))
+    const twice = names.find((one, index) => names.indexOf(one) !== index)
+    if (twice) return setError(`${twice} is written more than once.`)
     setBusy(true)
     setError('')
     try {
-      const values = { name: clean, is_active: isActive }
-      if (extra) values[extra.key] = extraValue.trim()
-      if (choice) values[choice.key] = picked
-      if (picks) values[picks.key] = ticked
-      if (optional) values[optional.key] = tidied.value
-      if (picture) values.image_path = imageFile ? await uploadFile(picture.bucket, imageFile, picture.folder) : imagePath
+      const rowsToSave = []
+      for (const { entry } of wanted) {
+        const values = { name: cleanOf(entry), is_active: entry.isActive }
+        if (extra) values[extra.key] = entry.extraValue.trim()
+        if (choice) values[choice.key] = entry.picked
+        if (picks) values[picks.key] = entry.ticked
+        if (optional) values[optional.key] = optional.tidy(entry.optionalValue).value
+        if (picture) values.image_path = entry.imageFile ? await uploadFile(picture.bucket, entry.imageFile, picture.folder) : entry.imagePath
+        rowsToSave.push(values)
+      }
+      // several new ones go in together: all are saved, or none
       const { error: failure } = isNew
-        ? await supabase.from(table).insert(values)
-        : await supabase.from(table).update(values).eq('id', row.id)
+        ? await supabase.from(table).insert(rowsToSave.length === 1 ? rowsToSave[0] : rowsToSave)
+        : await supabase.from(table).update(rowsToSave[0]).eq('id', row.id)
       if (failure) throw failure
-      notify(`${clean} ${isNew ? 'added' : 'saved'}.`)
+      notify(rowsToSave.length > 1 ? `${rowsToSave.length} ${plural} added.` : `${rowsToSave[0].name} ${isNew ? 'added' : 'saved'}.`)
       onSaved()
     } catch (failure) {
       setError(friendlyError(failure))
@@ -378,12 +447,13 @@ function SimpleListForm({ table, singular, picture, hash, extra, optional, choic
             Cancel
           </button>
           <button type="submit" form={formId} className="btn btn--primary" disabled={busy}>
-            {busy ? 'Saving…' : 'Save'}
+            {busy ? 'Saving…' : list.length > 1 ? `Save all ${list.filter((entry) => !untouched(entry)).length}` : 'Save'}
           </button>
         </>
       )}
     >
-      <form id={formId} onSubmit={save}>
+      <ManyBars items={list.map((entry) => ({ key: entry.key, label: barLabel(entry) }))} at={at} noun={singular} onOpen={openAt} onRemove={removeAt} disabled={busy} />
+      <form id={formId} key={list[at].key} onSubmit={save}>
         <Field label={nameLabel} htmlFor={`${formId}-name`} required hint={hash ? 'With or without the # sign.' : null}>
           <input
             id={`${formId}-name`}
@@ -467,6 +537,11 @@ function SimpleListForm({ table, singular, picture, hash, extra, optional, choic
           <p className="alert alert--error" role="alert">
             {error}
           </p>
+        )}
+        {isNew && (
+          <button type="button" className="btn btn--add" data-add-another disabled={busy} onClick={addAnother} title={`Folds this one into a bar above and opens a fresh form. Everything is saved together with Save.`}>
+            Add another {singular}
+          </button>
         )}
       </form>
     </Modal>

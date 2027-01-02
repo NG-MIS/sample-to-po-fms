@@ -55,6 +55,7 @@ Next to discuss: the CAD stage (CAD drawing and its approval).
 
 | Date | What |
 |---|---|
+| 2-1-27 | Add several at once in masters and in New sample (folded bars, + Add another); Replace picture on the concept picture for authority All. DB trial 3 of 3 (undone), screen checks 53 of 53, build passes; the vendor box with bars and the bottom of the New sample box looked at in a browser with stand-in data. |
 | 2-1-27 | Follow-ups: "follow up again on" date, open to everyone who sees the PO, removal by authority All, follow-ups for sample pieces out at a vendor, Follow-ups screen, sheet tabs. DB trial 11 of 11 as a signed-in person (undone), screen checks 50 of 50, build passes; Follow-ups screen and PO box looked at in a browser with stand-in data (PC and phone width). Not looked at: the sample box and Process log button in a browser. |
 | 1-1-27 | Process tab opens in two groups (no process running / process running); vendors master filled from file; RKVK removed from process vendors. Screen checks 47 of 47, build passes. |
 | 1-1-27 | Fix: saving a vendor said "You do not have permission" because the screen was not yet allowed to save the two new boxes (processes, in-house or out-house). Allowed now (migration `20270101101500_vendor_processes_may_be_saved.sql`); tried as a signed-in authority All person: edit and add both save (undone). Lesson: a new box on a master needs its save permission in the same change. |
