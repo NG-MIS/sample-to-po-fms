@@ -12,6 +12,7 @@ import SamplesPage from './pages/SamplesPage.jsx'
 import CadPage from './pages/CadPage.jsx'
 import MaterialsPage from './pages/MaterialsPage.jsx'
 import PurchaseOrdersPage from './pages/PurchaseOrdersPage.jsx'
+import FollowupsPage from './pages/FollowupsPage.jsx'
 import ReceivingPage from './pages/ReceivingPage.jsx'
 import MastersPage from './pages/MastersPage.jsx'
 import SizeRatiosPage from './pages/SizeRatiosPage.jsx'
@@ -95,6 +96,7 @@ export default function App() {
         <Route path="/purchase-orders" element={<Navigate to="/fabric-pos" replace />} />
         <Route path="/fabric-receiving" element={<ReceivingPage key="fabric" kind="fabric" />} />
         <Route path="/accessory-receiving" element={<ReceivingPage key="accessory" kind="accessory" />} />
+        <Route path="/follow-ups" element={<FollowupsPage />} />
         {/* Every master is a tab of the one Masters screen */}
         <Route path="/masters" element={<Navigate to={MASTERS[0].path} replace />} />
         <Route element={<MastersLayout />}>

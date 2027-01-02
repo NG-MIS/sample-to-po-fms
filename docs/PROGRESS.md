@@ -55,6 +55,7 @@ Next to discuss: the CAD stage (CAD drawing and its approval).
 
 | Date | What |
 |---|---|
+| 2-1-27 | Follow-ups: "follow up again on" date, open to everyone who sees the PO, removal by authority All, follow-ups for sample pieces out at a vendor, Follow-ups screen, sheet tabs. DB trial 11 of 11 as a signed-in person (undone), screen checks 50 of 50, build passes; Follow-ups screen and PO box looked at in a browser with stand-in data (PC and phone width). Not looked at: the sample box and Process log button in a browser. |
 | 1-1-27 | Process tab opens in two groups (no process running / process running); vendors master filled from file; RKVK removed from process vendors. Screen checks 47 of 47, build passes. |
 | 1-1-27 | Fix: saving a vendor said "You do not have permission" because the screen was not yet allowed to save the two new boxes (processes, in-house or out-house). Allowed now (migration `20270101101500_vendor_processes_may_be_saved.sql`); tried as a signed-in authority All person: edit and add both save (undone). Lesson: a new box on a master needs its save permission in the same change. |
 | 1-1-27 | Send both pieces to a process in one go; vendors tied to one or more processes; in-house or out-house on vendors. DB trial 7 of 7 (undone), screen checks 46 of 46, build passes. Not looked at in a real browser. |

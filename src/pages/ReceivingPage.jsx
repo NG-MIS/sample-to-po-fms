@@ -117,6 +117,7 @@ export default function ReceivingPage({ kind }) {
       { key: 'receipts', header: 'RECEIPTS', align: 'right', value: (row) => row.receipts.length || '' },
       { key: 'followups', header: 'FOLLOW-UPS', align: 'right', value: (row) => row.followups.length || '' },
       { key: 'last_followup', header: 'LAST FOLLOW-UP', value: (row) => (lastFollowup(row) ? `${formatDate(lastFollowup(row).followup_date)}: ${lastFollowup(row).remark}` : '') },
+      { key: 'again', header: 'FOLLOW UP AGAIN ON', value: (row) => formatDate(lastFollowup(row)?.next_date), sortValue: (row) => lastFollowup(row)?.next_date ?? '' },
       {
         key: 'actions',
         header: '',
@@ -178,7 +179,7 @@ export default function ReceivingPage({ kind }) {
     <>
       <PageHead
         title={`${info.label} receiving`}
-        note={`${info.label} POs: follow-ups with the vendor, receiving in one go or in parts, and lot numbers. Material is received by the ${info.department} department; follow-ups can also be added by the people who raised the PO.`}
+        note={`${info.label} POs: follow-ups with the vendor, receiving in one go or in parts, and lot numbers. Material is received by the ${info.department} department; a follow-up can be added by everyone who can see the PO.`}
       />
       {error && (
         <p className="alert alert--error" role="alert">

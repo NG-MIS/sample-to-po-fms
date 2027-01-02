@@ -610,11 +610,22 @@ series name, prefix, starting number; prefix and starting number lock once used.
 - A PO is Pending (nothing came), Partly received, or Received (every item received or
   closed short).
 
-**Follow-ups.** Date, what the vendor said, and a new promised date when given. Added by the
-store people of that kind, whoever raised the PO, and the people who may raise POs for its
-sample. The promised date of a PO is the one from the latest follow-up that gave one,
-otherwise the latest promised date on the PO. A PO is Late when today is past it and the
-PO is not fully received.
+**Follow-ups (changed 2 Jan 2027).** A note of a talk with the vendor: date, what the vendor
+said, a new promised date when given, and a date to **follow up again on** when set. Added by
+**everyone who can see the PO**, while it is not fully received; notes are only added, never
+changed; authority All can remove a wrong one. The promised date of a PO is the one from the
+latest follow-up that gave one, otherwise the latest promised date on the PO. A PO is Late when
+today is past it and the PO is not fully received. The same follow-ups exist for a **sample
+piece that is out at a process vendor** (from the Process tab of Samples, the Process log and
+the Follow-ups screen), until the piece is received back.
+
+**Follow-ups screen** (menu Sampling > Follow-ups). Two tabs: Purchase orders (every raised PO
+not fully received, fabric and accessory) and Samples at vendors (every piece not received
+back). Column DUE says when to call: Overdue by N days, Today, No follow-up yet, No date set,
+or On D-M-YY; it comes from the "follow up again on" date of the newest note. The list opens
+with overdue on top, then today. A line leaves the list by itself when the PO is fully
+received or the piece comes back; its notes stay. Shared pieces: `src/lib/followups.js`,
+`FollowupBox` in `src/pages/FollowupParts.jsx` (one box for both kinds).
 
 **After receiving.** A PO with a receipt can no longer be changed or cancelled. Only
 authority All can remove a wrong receipt (its quantities stop counting; lot numbers given
@@ -804,9 +815,10 @@ revised approval rules by
 
 | `po_receipts`, `po_receipt_items` | Every receipt against a PO and the quantity of each colour; the lot number and received item are kept on the PO line |
 | `po_followups` | Follow-ups with the vendor |
+| `sample_process_followups` | Follow-ups with the process vendor while a sample piece is out |
 | `lot_series` | The lot number series for fabric and accessories |
 
-Receiving is written only through `save_po_receipt`, `delete_po_receipt`, `complete_po_line` and `add_po_followup`.
+Receiving is written only through `save_po_receipt`, `delete_po_receipt`, `complete_po_line` and `add_po_followup`. Follow-ups: `add_po_followup`, `delete_po_followup`, `add_process_followup`, `delete_process_followup`.
 
 Material lists and POs are written only through `save_material_list`,
 `mark_material_not_required`, `save_purchase_order` and `cancel_purchase_order`.
@@ -942,6 +954,7 @@ Newest first.
 
 | Date | Change |
 |---|---|
+| 2 Jan 2027 | **Follow-ups for POs and for samples at vendors, with a Follow-ups screen (see 2.8).** PO follow-ups were already there; now (1) every follow-up can carry a date to **follow up again on**, (2) **everyone who can see the PO** can add one (before: store people and PO raisers), (3) authority All can remove a wrong one, (4) the same follow-ups exist for a **sample piece out at a process vendor**: Follow up button on the Process tab of Samples and in the Process log, with FOLLOW-UPS, LAST FOLLOW-UP and FOLLOW UP AGAIN ON columns, (5) a new **Follow-ups** screen lists what is open, due and overdue on top. Google Sheet copy: PO follow-ups tab gets FOLLOW UP AGAIN ON, new tab **Sample follow-ups**; the script is not changed (it writes whatever tabs the app gives), so no re-copy. Migration `20270102070000_followups_for_pos_and_samples_at_vendors.sql`. Not built yet, on purpose: quick-remark chips, one note for several POs of a vendor, WhatsApp reminder (in FUTURE). |
 | 1-1-27 | **Samples, Process tab: two groups.** A new column PROCESS says "No process" (nothing at a vendor, to be sent) or "Running" (a piece is at a vendor, to be received). The list opens grouped by it, no process running first; search, sort and filter work across both groups. The person can still change the grouping (their own choice is remembered). `DataTable` has a new `defaultGroup` prop for lists that should open grouped. Vendors master filled from Nihal's file (25 vendors, place and processes); RKVK removed from process vendors (never used). |
 | 1-1-27 | **Both pieces at once, vendors tied to processes, in-house or out-house.** Sending to a process: the Piece box is a tick list, so the 1st sample, the 2nd sample or both go in one save (one entry for each piece, saved together or not at all; routine `send_sample_pieces_to_process`). Vendors master: two new things on a vendor, **Processes** (tick one or more) and **In-house or out-house** (may be left unsaid). On sending or correcting, only the vendors tied to the chosen process are offered, with In-house / Out-house beside the name; a vendor with no process ticked is offered for every process. The database refuses a vendor that is tied to other processes only. First guess filled in for 9 vendors from their names (… WASH, … STICKER). Google Sheet: Masters tab shows a vendor's place and processes in its CODE column; no script re-copy. Migration `20270101100500_vendor_processes_and_both_pieces.sql`. |
 | 1 Jan 2027 | **Sending to a wash: the first wash type can be several.** On Send to process and on Correct, the first Wash type box is a tick list: one or more wash types, kept in the order ticked (at least one for a wash). A new wash type can still be typed there, and names typed with commas are added separately. The second wash type is unchanged, and cannot be one of the first ones. Everywhere the wash is shown it reads like "ENZYME, RX, OD + DEEP": the first ones with commas, then + and the second. Database: a new list `wash_type_ids` on the process entry (the old single value stays as the first of them), `send_sample_to_process` and `correct_sample_entry` take the list. **Google Sheet copy:** the WASH TYPE column of the Process log tab shows the same text; same columns, so the script does not need copying again. Added by `supabase/migrations/20270101082500_several_first_wash_types.sql`. Code: `EntryDialog` in `pages/SampleDetail.jsx`, `washText` in `lib/sampleData.js` |

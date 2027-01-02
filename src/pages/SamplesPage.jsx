@@ -72,6 +72,7 @@ import {
   ReceiveChooser,
 } from './SampleWorkTabs.jsx'
 import { notify } from '../lib/notice.js'
+import { EntryFollowupBox } from './FollowupParts.jsx'
 
 // The references of a sample, each with its picture from Masters.
 function ReferenceList({ references, size, stacked = false }) {
@@ -228,6 +229,9 @@ export default function SamplesPage() {
   const tab = tabs.some((item) => item.key === wanted) ? wanted : 'all'
 
   const openSample = useCallback((sample) => setViewingId(sample.id), [])
+  // the piece being followed up, read afresh so the box shows a note just added or removed
+  const followingSample = work?.type === 'followup' ? data?.samples.find((sample) => sample.id === work.sample.id) : null
+  const followingEntry = followingSample?.entries.find((entry) => entry.id === work.entryId)
   const sendFrom = useCallback((row) => setWork({ type: 'send', sample: row.sample, pieces: row.sendPieces }), [])
   const receiveFrom = useCallback(
     (row) =>
@@ -238,6 +242,7 @@ export default function SamplesPage() {
       ),
     [],
   )
+  const followFrom = useCallback((row) => setWork(row.open.length === 1 ? { type: 'followup', sample: row.sample, entryId: row.open[0].id } : { type: 'choose-followup', row }), [])
   const completeFrom = useCallback((row) => setWork({ type: 'complete', sample: row.sample, piece: row.piece }), [])
   const fabricsFrom = useCallback((sample) => setWork({ type: 'fabrics', sample }), [])
   const accessoriesFrom = useCallback((sample) => setWork({ type: 'accessories', sample }), [])
@@ -554,7 +559,7 @@ export default function SamplesPage() {
         onChange={(key) => setParams(key === 'all' ? {} : { tab: key }, { replace: true })}
       />
       {tab === 'process' && (
-        <ProcessTab data={data} onChanged={reload} rows={waiting.process} lookups={lookups} loading={loading} onOpen={openSample} onSend={sendFrom} onReceive={receiveFrom} />
+        <ProcessTab data={data} onChanged={reload} rows={waiting.process} lookups={lookups} loading={loading} onOpen={openSample} onSend={sendFrom} onReceive={receiveFrom} onFollowUp={followFrom} />
       )}
       {tab === 'complete' && (
         <CompleteTab data={data} onChanged={reload} rows={waiting.complete} lookups={lookups} loading={loading} onOpen={openSample} onComplete={completeFrom} />
@@ -647,6 +652,19 @@ export default function SamplesPage() {
           onClose={() => setWork(null)}
           onPick={(entry) => setWork({ type: 'receive', sample: work.row.sample, entry })}
         />
+      )}
+      {work?.type === 'choose-followup' && (
+        <ReceiveChooser
+          row={work.row}
+          lookups={lookups}
+          question="which one to follow up?"
+          action="Follow up"
+          onClose={() => setWork(null)}
+          onPick={(entry) => setWork({ type: 'followup', sample: work.row.sample, entryId: entry.id })}
+        />
+      )}
+      {work?.type === 'followup' && followingEntry && (
+        <EntryFollowupBox entry={followingEntry} sample={followingSample} data={data} isAdmin={isAdmin} onClose={() => setWork(null)} onChanged={reload} />
       )}
       {work?.type === 'receive' && (
         <EntryDialog mode="receive" sample={work.sample} data={data} entry={work.entry} onClose={() => setWork(null)} onSaved={workSaved} />

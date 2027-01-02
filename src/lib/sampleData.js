@@ -164,6 +164,7 @@ export async function loadSampleData(profile) {
     poReceiptItems,
     poFollowups,
     entries,
+    entryFollowups,
     completions,
     stageImages,
     approvals,
@@ -220,6 +221,7 @@ export async function loadSampleData(profile) {
     fetchRows('po_receipt_items', null),
     fetchRows('po_followups'),
     fetchRows('sample_process_entries'),
+    fetchRows('sample_process_followups'),
     fetchRows('sample_piece_completions', null),
     fetchRows('sample_stage_images', null),
     fetchRows('sample_approvals', null),
@@ -321,7 +323,10 @@ export async function loadSampleData(profile) {
     )
   // a sending to a wash carries its wash types; their names are kept on the entry as one text
   const washName = new Map(washTypes.map((row) => [row.id, row.name]))
+  const followupsByEntry = groupBy(entryFollowups, 'entry_id')
   entries.forEach((entry) => {
+    // the follow-ups with the vendor while the piece is out
+    entry.followups = followupsByEntry.get(entry.id) ?? []
     // the first wash types (one or more) with commas, then " + " and the second
     const first = (entry.wash_type_ids?.length ? entry.wash_type_ids : [entry.wash_type_id]).map((id) => washName.get(id)).filter(Boolean).join(', ')
     entry.washText = [first, washName.get(entry.wash_type_2_id)].filter(Boolean).join(' + ')

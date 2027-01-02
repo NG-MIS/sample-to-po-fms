@@ -102,14 +102,8 @@ export function daysLate(po, allowance, today) {
 // The next lot number a series would give.
 export const nextLotNo = (series) => `${series.prefix}-${(series.last_number ?? series.start_number - 1) + 1}`
 
-// May this person add a follow-up to this PO: the store people of its kind,
-// whoever raised it, and the people who may raise POs for its sample.
-export function canFollowUp(po, data, profile) {
-  if (data.access.receive[po.kind] || po.created_by === profile.id) return true
-  const sample = data.samples.find((item) => item.id === po.sample_id)
-  if (sample) return data.access.manages || sample.designer_id === profile.id
-  return data.access.manages || data.samples.some((item) => item.designer_id === profile.id)
-}
+// May this person add a follow-up to this PO: everyone who can see it (from 2 Jan 2027).
+export const canFollowUp = () => true
 
 // The name of what actually came on a line (it can differ from what was ordered).
 export const receivedName = (line, lookups) =>

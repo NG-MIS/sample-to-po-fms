@@ -26,6 +26,7 @@ import {
   receivedName,
 } from '../lib/receiving.js'
 import { BUCKET, callSampleAction } from '../lib/sampleData.js'
+import { PoFollowupBox } from './FollowupParts.jsx'
 
 const numberOnly = numberTyped
 const decimal = (value) => /^\d{1,10}(\.\d{1,2})?$/.test(value.trim())
@@ -259,65 +260,6 @@ export function ReceiveDialog({ po, data, onClose, onSaved }) {
   )
 }
 
-// ---------- A follow-up with the vendor ----------
-function FollowupDialog({ po, onClose, onSaved }) {
-  const [date, setDate] = useState(todayLocal())
-  const [remark, setRemark] = useState('')
-  const [promised, setPromised] = useState('')
-  const [busy, setBusy] = useState(false)
-  const [error, setError] = useState('')
-  const save = async (event) => {
-    event.preventDefault()
-    if (!date) return setError('Enter the follow-up date.')
-    if (date > todayLocal()) return setError('Follow-up date cannot be in the future.')
-    if (!remark.trim()) return setError('Write what the vendor said.')
-    setBusy(true)
-    setError('')
-    try {
-      await callSampleAction('add_po_followup', { p_po_id: po.id, p_date: date, p_remark: remark, p_promised_date: promised || null })
-      await onSaved()
-    } catch (failure) {
-      setError(friendlyError(failure))
-      setBusy(false)
-    }
-  }
-  return (
-    <Modal
-      title={`Follow-up: ${po.po_no}`}
-      onClose={onClose}
-      dirty={remark.trim() !== '' || promised !== ''}
-      width={460}
-      footer={(requestClose) => (
-        <>
-          <button type="button" className="btn" onClick={requestClose}>
-            Cancel
-          </button>
-          <button type="submit" form="followup-form" className="btn btn--primary" disabled={busy}>
-            {busy ? 'Saving…' : 'Save follow-up'}
-          </button>
-        </>
-      )}
-    >
-      <form id="followup-form" onSubmit={save} noValidate>
-        <Field label="Follow-up date" htmlFor="followup-date" required>
-          <input id="followup-date" type="date" className="input" max={todayLocal()} value={date} onChange={(event) => setDate(event.target.value)} />
-        </Field>
-        <Field label="What the vendor said" htmlFor="followup-remark" required>
-          <textarea id="followup-remark" className="input" rows={3} value={remark} onChange={(event) => setRemark(event.target.value)} />
-        </Field>
-        <Field label="New promised date" htmlFor="followup-promised" hint="Only when the vendor gave a new date. The PO is then counted late against this date.">
-          <input id="followup-promised" type="date" className="input" value={promised} onChange={(event) => setPromised(event.target.value)} />
-        </Field>
-        {error && (
-          <p className="alert alert--error" role="alert">
-            {error}
-          </p>
-        )}
-      </form>
-    </Modal>
-  )
-}
-
 // ---------- Marking an item complete although it came short ----------
 function CompleteDialog({ line, name, onClose, onSaved }) {
   const [remark, setRemark] = useState('')
@@ -379,8 +321,8 @@ export function PoTrackDialog({ po, data, profile, isAdmin, onClose, onChanged }
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
   const canReceive = data.access.receive[po.kind] && po.status === 'raised'
-  const canFollow = canFollowUp(po, data, profile) && po.status === 'raised'
   const status = poReceiveStatus(po, allowance)
+  const canFollow = canFollowUp(po, data, profile) && po.status === 'raised' && status !== 'received'
   const promised = promisedDateOf(po)
   const late = daysLate(po, allowance, todayLocal())
   const hasOpenLine = po.lines.some((line) => !line.completed_at)
@@ -581,6 +523,7 @@ export function PoTrackDialog({ po, data, profile, isAdmin, onClose, onChanged }
                   <th>DATE</th>
                   <th>WHAT THE VENDOR SAID</th>
                   <th>NEW PROMISED DATE</th>
+                  <th>FOLLOW UP AGAIN ON</th>
                   <th>ENTERED BY</th>
                 </tr>
               </thead>
@@ -590,6 +533,7 @@ export function PoTrackDialog({ po, data, profile, isAdmin, onClose, onChanged }
                     <td>{formatDate(followup.followup_date)}</td>
                     <td>{followup.remark}</td>
                     <td>{formatDate(followup.promised_date)}</td>
+                    <td>{formatDate(followup.next_date)}</td>
                     <td>
                       {person(followup.created_by)}, {formatDateTime(followup.created_at)}
                     </td>
@@ -603,7 +547,7 @@ export function PoTrackDialog({ po, data, profile, isAdmin, onClose, onChanged }
       {dialog?.type === 'receive' && (
         <ReceiveDialog po={po} data={data} onClose={() => setDialog(null)} onSaved={(lots) => done(`${po.po_no} received. Lot ${lots}.`)} />
       )}
-      {dialog?.type === 'followup' && <FollowupDialog po={po} onClose={() => setDialog(null)} onSaved={() => done(`Follow-up added to ${po.po_no}.`)} />}
+      {dialog?.type === 'followup' && <PoFollowupBox po={po} data={data} isAdmin={isAdmin} onClose={() => setDialog(null)} onChanged={onChanged} />}
       {dialog?.type === 'complete' && (
         <CompleteDialog line={dialog.line} name={dialog.name} onClose={() => setDialog(null)} onSaved={() => done(`${dialog.name} marked complete.`)} />
       )}

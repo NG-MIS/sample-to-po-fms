@@ -23,6 +23,7 @@ const MENU = [
       { to: '/accessory-pos', label: 'Accessory POs' },
       { to: '/fabric-receiving', label: 'Fabric receiving' },
       { to: '/accessory-receiving', label: 'Accessory receiving' },
+      { to: '/follow-ups', label: 'Follow-ups' },
     ],
   },
   {

@@ -12,11 +12,14 @@ import { Field } from '../components/Field.jsx'
 import { PIECES, PIECE_LABEL, canWorkOn, daysOut, isClosed, loadSampleData } from '../lib/sampleData.js'
 import SampleDetail, { EntryDialog } from './SampleDetail.jsx'
 import TabNote from '../components/TabNote.jsx'
+import { followAgainOn, lastFollowupText } from '../lib/followups.js'
+import { EntryFollowupBox } from './FollowupParts.jsx'
 
 // Every process entry of every sample the person can see, in one list.
 // Tabs: All, Completed (received back), Running (still at the vendor).
 export default function ProcessLogPage() {
-  const { profile } = useAuth()
+  const { profile, isAdmin } = useAuth()
+  const [followingId, setFollowingId] = useState(null) // the entry whose follow-ups are open
   const { data, loading, error, reload } = useLoad(() => loadSampleData(profile), `sample-data:${profile.id}`)
   const [viewingId, setViewingId] = useState(null)
   const [sending, setSending] = useState(null) // null, or { sampleId } while a process is being sent from here
@@ -26,6 +29,7 @@ export default function ProcessLogPage() {
     [data],
   )
   const viewing = data?.samples.find((sample) => sample.id === viewingId)
+  const following = followingId && rows.find((row) => row.id === followingId)
   // The samples this person may send to a process: theirs to work on, not closed,
   // with at least one piece not yet completed.
   const openPieces = (sample) => PIECES.filter((piece) => !sample.completions[piece.value])
@@ -90,6 +94,14 @@ export default function ProcessLogPage() {
       { key: 'days', header: 'DAYS', value: (row) => daysOut(row) },
       { key: 'wash', header: 'WASH TYPE', value: (row) => row.washText ?? '' },
       { key: 'remarks', header: 'REMARKS', value: (row) => row.remarks ?? '' },
+      { key: 'followups', header: 'FOLLOW-UPS', align: 'right', value: (row) => row.followups.length || '' },
+      { key: 'last_followup', header: 'LAST FOLLOW-UP', value: (row) => lastFollowupText(row.followups) },
+      {
+        key: 'again',
+        header: 'FOLLOW UP AGAIN ON',
+        value: (row) => (row.received_date ? '' : formatDate(followAgainOn(row.followups))),
+        sortValue: (row) => (row.received_date ? '' : (followAgainOn(row.followups) ?? '')),
+      },
       { key: 'designer', header: 'DESIGNER', value: (row) => person.get(row.sample.designer_id) ?? '' },
       { key: 'sent_by', header: 'SENT BY', value: (row) => person.get(row.created_by) ?? '' },
       { key: 'received_by', header: 'RECD BY', value: (row) => person.get(row.received_by) ?? '' },
@@ -99,12 +111,23 @@ export default function ProcessLogPage() {
         value: (row) => formatDateTime(row.created_at),
         sortValue: (row) => row.created_at,
       },
+      {
+        key: 'actions',
+        header: '',
+        align: 'right',
+        render: (row) =>
+          (!row.received_date || row.followups.length > 0) && (
+            <button type="button" className="btn btn--small" onClick={() => setFollowingId(row.id)}>
+              {row.received_date ? 'Follow-ups' : 'Follow up'}
+            </button>
+          ),
+      },
     ]
   }, [data])
 
   return (
     <>
-      <PageHead title="Process log" note="Send a sample to a process from here, or open a sample to receive it back or mark a piece completed." />
+      <PageHead title="Process log" note="Send a sample to a process from here, follow up a piece that is out, or open a sample to receive it back or mark a piece completed." />
       {error && (
         <p className="alert alert--error" role="alert">
           {friendlyError(error)}
@@ -175,6 +198,7 @@ export default function ProcessLogPage() {
           }}
         />
       )}
+      {following && <EntryFollowupBox entry={following} sample={following.sample} data={data} isAdmin={isAdmin} onClose={() => setFollowingId(null)} onChanged={reload} />}
       {viewing && (
         <SampleDetail sample={viewing} data={data} onChanged={reload} onClose={() => setViewingId(null)} />
       )}

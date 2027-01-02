@@ -5,6 +5,7 @@ import HoverCard from '../components/HoverCard.jsx'
 import Modal from '../components/Modal.jsx'
 import StatusSymbol from '../components/StatusSymbol.jsx'
 import { formatDate } from '../lib/format.js'
+import { lastFollowupText } from '../lib/followups.js'
 import {
   BUCKET,
   ACCESSORY_STATUS_BADGE,
@@ -96,7 +97,7 @@ const pieceColumns = () =>
 
 // ---------- Process tab: send and receive ----------
 
-export function ProcessTab({ data, onChanged, rows, lookups, loading, onOpen, onSend, onReceive }) {
+export function ProcessTab({ data, onChanged, rows, lookups, loading, onOpen, onSend, onReceive, onFollowUp }) {
   const columns = useMemo(
     () => [
       ...sampleColumns(lookups, onOpen, (row) => row.sample),
@@ -129,6 +130,12 @@ export function ProcessTab({ data, onChanged, rows, lookups, loading, onOpen, on
         header: 'DAYS OUT',
         value: (row) => (row.open.length ? Math.max(...row.open.map(daysOut)) : ''),
       },
+      {
+        // what the vendor said last, for each piece that is out
+        key: 'last_followup',
+        header: 'LAST FOLLOW-UP',
+        value: (row) => row.open.map((entry) => lastFollowupText(entry.followups)).filter(Boolean),
+      },
       ...contextColumns(lookups, (row) => row.sample),
       {
         key: 'actions',
@@ -141,6 +148,11 @@ export function ProcessTab({ data, onChanged, rows, lookups, loading, onOpen, on
                 Send
               </button>
             )}
+            {row.open.length > 0 && onFollowUp && (
+              <button type="button" className="btn btn--small" onClick={() => onFollowUp(row)}>
+                Follow up
+              </button>
+            )}
             {row.open.length > 0 && (
               <button type="button" className="btn btn--small btn--primary" onClick={() => onReceive(row)}>
                 Receive
@@ -150,7 +162,7 @@ export function ProcessTab({ data, onChanged, rows, lookups, loading, onOpen, on
         ),
       },
     ],
-    [lookups, onOpen, onSend, onReceive],
+    [lookups, onOpen, onSend, onReceive, onFollowUp],
   )
 
   return (
@@ -176,11 +188,12 @@ export function ProcessTab({ data, onChanged, rows, lookups, loading, onOpen, on
   )
 }
 
-// Shown when more than one process is out for a sample: pick which one came back.
-export function ReceiveChooser({ row, lookups, onPick, onClose }) {
+// Shown when more than one process is out for a sample: pick which one came back
+// (or, with `question` and `action`, which one to follow up).
+export function ReceiveChooser({ row, lookups, onPick, onClose, question = 'which one came back?', action = 'Receive' }) {
   return (
     <Modal
-      title={`${row.sample.sample_no}: which one came back?`}
+      title={`${row.sample.sample_no}: ${question}`}
       onClose={onClose}
       width={560}
       footer={() => (
@@ -196,7 +209,7 @@ export function ReceiveChooser({ row, lookups, onPick, onClose }) {
               {describeEntry(entry, lookups)}, sent {formatDate(entry.sent_date)}
             </span>
             <button type="button" className="btn btn--small btn--primary" onClick={() => onPick(entry)}>
-              Receive
+              {action}
             </button>
           </li>
         ))}
