@@ -4353,8 +4353,9 @@ p.access-note {
   border-radius: 10px;
   font-weight: 600;
 }
-/* the facts of a box (sample, size, qty…) as one strip of cells with thin lines between */
-.modal .details:not(.details--stacked) {
+/* the facts of a box or of an opened bar (sample, size, qty…) as one strip of cells with thin
+   lines between: in every popup and on every screen */
+.details:not(.details--stacked) {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
   gap: 0;
@@ -4364,21 +4365,29 @@ p.access-note {
   background: var(--surface-2);
   overflow: hidden;
 }
-.modal .details:not(.details--stacked) > div {
+.details:not(.details--stacked) > div {
   min-width: 0;
   padding: 10px 16px;
   box-shadow: 1px 0 0 var(--border), 0 1px 0 var(--border);
 }
-.modal .details:not(.details--stacked) dt {
+.details:not(.details--stacked) dt {
   margin-bottom: 2px;
   font-size: 11px;
   font-weight: 600;
   letter-spacing: 0.05em;
   text-transform: uppercase;
 }
-.modal .details:not(.details--stacked) dd {
+.details:not(.details--stacked) dd {
   font-weight: 600;
   overflow-wrap: anywhere;
+}
+/* "Not set" stays light */
+.details:not(.details--stacked) dd .hint {
+  font-weight: 400;
+}
+/* inside an opened bar of a list the strip sits on the bar's own background */
+.wishlist-body.details {
+  margin: 0;
 }
 /* an empty list: its ways to start, as cards side by side */
 .start-choices {
